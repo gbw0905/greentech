@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { IntelligencePage } from "@/components/IntelligencePage";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { capture } from "@/features/analytics/client";
 import { SignInPrompt } from "@/features/auth/components/SignInPrompt";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import type { DocumentAnalysis } from "@/features/documents/contracts";
@@ -42,6 +43,12 @@ function relativeTime(iso: string) {
   const days = Math.floor(hours / 24);
   if (days < 30) return `${days}d ago`;
   return new Date(iso).toLocaleDateString();
+}
+
+const fileExtension = (name: string) => name.toLowerCase().split(".").pop() ?? "unknown";
+
+function track(event: string, properties?: Record<string, unknown>) {
+  capture(event, { feature: "document_analyzer", ...properties });
 }
 
 /** Parse "Page 3, section 2" → { page: 3 } */
@@ -105,6 +112,10 @@ export function DocumentAnalyzerPage() {
     if (signedIn && !authLoading) fetchHistory();
   }, [signedIn, authLoading, fetchHistory]);
 
+  useEffect(() => {
+    if (!authLoading && !signedIn) track("document_analyzer_sign_in_prompt_shown");
+  }, [authLoading, signedIn]);
+
   const loadHistoryItem = async (entry: HistoryEntry) => {
     setLoadingHistoryId(entry.id);
     setError("");
@@ -117,6 +128,12 @@ export function DocumentAnalyzerPage() {
       );
       if (!response.ok) throw new Error("Failed to load analysis.");
       const result = (await response.json()) as DocumentAnalysis;
+      track("document_history_item_loaded", {
+        file_type: entry.file_type.toLowerCase(),
+        age_days: Math.floor((Date.now() - new Date(entry.created_at).getTime()) / 86_400_000),
+        has_viewer: !!result.fileUrl,
+        history_count: history.length,
+      });
       setAnalysis(result);
       setFile(null);
       if (inputRef.current) inputRef.current.value = "";
@@ -146,6 +163,7 @@ export function DocumentAnalyzerPage() {
       });
       if (response.ok) {
         setHistory((prev) => prev.filter((item) => item.id !== id));
+        track("document_history_item_deleted", { history_count: history.length - 1 });
       }
     } catch {
       // silent
@@ -154,7 +172,7 @@ export function DocumentAnalyzerPage() {
     }
   };
 
-  const chooseFile = (next: File | null) => {
+  const chooseFile = (next: File | null, method: "picker" | "drop" | "remove" = "picker") => {
     setAnalysis(null);
     setViewerSource(null);
     setActiveRef(null);
@@ -168,7 +186,26 @@ export function DocumentAnalyzerPage() {
       setFile(null);
       setError("Choose a non-empty PDF, Word, XLSX, CSV or text file up to 15 MB.");
       if (inputRef.current) inputRef.current.value = "";
+      track("document_file_rejected", {
+        method,
+        file_type: fileExtension(next.name),
+        file_size_kb: Math.round(next.size / 1024),
+        reason:
+          next.size === 0
+            ? "empty"
+            : next.size > 15 * 1024 * 1024
+              ? "too_large"
+              : "unsupported_type",
+      });
       return;
+    }
+    if (next) {
+      track("document_file_selected", {
+        method,
+        file_type: fileExtension(next.name),
+        file_size_kb: Math.round(next.size / 1024),
+        replaced: !!file,
+      });
     }
     setFile(next);
   };
@@ -177,8 +214,19 @@ export function DocumentAnalyzerPage() {
     event.preventDefault();
     if (!file || keywords.length < 5) {
       setError("Choose a document and enter at least 5 distinct keywords or short phrases.");
+      track("document_analysis_blocked", {
+        reason: !file ? "no_file" : "too_few_keywords",
+        keyword_count: keywords.length,
+      });
       return;
     }
+    const tracked = {
+      file_type: fileExtension(file.name),
+      file_size_kb: Math.round(file.size / 1024),
+      keyword_count: keywords.length,
+    };
+    track("document_analysis_submitted", tracked);
+    const startedAt = performance.now();
     setLoading(true);
     setError("");
     setAnalysis(null);
@@ -198,7 +246,29 @@ export function DocumentAnalyzerPage() {
         : ({
             error: `Document analysis failed on the server (${response.status}). Check the Vercel function logs for /api/document-analyze.`,
           } as DocumentAnalysis & { error?: string });
-      if (!response.ok) throw new Error(payload.error || "Analysis failed.");
+      if (!response.ok) {
+        track("document_analysis_error_shown", {
+          ...tracked,
+          status: response.status,
+          error: (payload.error || "Analysis failed.").slice(0, 200),
+          client_duration_ms: Math.round(performance.now() - startedAt),
+        });
+        throw new Error(payload.error || "Analysis failed.");
+      }
+      track("document_analysis_result_shown", {
+        ...tracked,
+        found: payload.found,
+        analysis_mode: payload.analysisMode,
+        citation_count: payload.citations.length,
+        key_point_count: payload.keyPoints.length,
+        connection_count: payload.connections.length,
+        keyword_coverage_pct: payload.keywordsUsed.length
+          ? Math.round(
+              (payload.keywordCoverage.supported.length / payload.keywordsUsed.length) * 100,
+            )
+          : 0,
+        client_duration_ms: Math.round(performance.now() - startedAt),
+      });
       setAnalysis(payload);
       // Keep the file object for the viewer
       const ext = file.name.toLowerCase().split(".").pop() ?? "pdf";
@@ -206,6 +276,15 @@ export function DocumentAnalyzerPage() {
       setViewerFileType(ext);
       fetchHistory();
     } catch (cause) {
+      // A network failure never reaches the server, so it has no server-side event.
+      if (!(cause instanceof Error) || cause.name === "TypeError") {
+        track("document_analysis_error_shown", {
+          ...tracked,
+          status: 0,
+          error: "network",
+          client_duration_ms: Math.round(performance.now() - startedAt),
+        });
+      }
       setError(cause instanceof Error ? cause.message : "Analysis failed.");
     } finally {
       setLoading(false);
@@ -213,6 +292,7 @@ export function DocumentAnalyzerPage() {
   }
 
   const resetAll = () => {
+    track("document_analyzer_reset", { had_result: !!analysis });
     setAnalysis(null);
     setFile(null);
     setQuery("");
@@ -224,6 +304,12 @@ export function DocumentAnalyzerPage() {
 
   const handleCitationClick = (citation: { source: string; excerpt: string }) => {
     const page = parseSourcePage(citation.source);
+    track("document_citation_clicked", {
+      page,
+      citation_index: analysis?.citations.indexOf(citation) ?? -1,
+      citation_count: analysis?.citations.length ?? 0,
+      file_type: viewerFileType,
+    });
     setActiveRef({ page, excerpt: citation.excerpt, source: citation.source });
   };
 
@@ -305,7 +391,7 @@ export function DocumentAnalyzerPage() {
                     event.preventDefault();
                     setDragging(false);
                     if (!loading && signedIn && !authLoading)
-                      chooseFile(event.dataTransfer.files[0] ?? null);
+                      chooseFile(event.dataTransfer.files[0] ?? null, "drop");
                   }}
                   onClick={() => inputRef.current?.click()}
                   className="analyzer-dropzone"
@@ -334,7 +420,7 @@ export function DocumentAnalyzerPage() {
                       disabled={loading || authLoading || !signedIn}
                       type="button"
                       onClick={() => {
-                        chooseFile(null);
+                        chooseFile(null, "remove");
                         if (inputRef.current) inputRef.current.value = "";
                       }}
                     >
@@ -428,7 +514,11 @@ export function DocumentAnalyzerPage() {
                   <button
                     type="button"
                     className="analyzer-history-toggle"
-                    onClick={() => setHistoryOpen((prev) => !prev)}
+                    onClick={() => {
+                      if (!historyOpen)
+                        track("document_history_opened", { history_count: history.length });
+                      setHistoryOpen((prev) => !prev);
+                    }}
                     aria-expanded={historyOpen}
                   >
                     <span className="flex items-center gap-2">

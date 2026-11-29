@@ -209,6 +209,7 @@
   if (!persist(remaining,$('removePlantError'))) return;
   plants = remaining;
   queueDelete(plant);
+  civantaTrack('civanta_plant_removed', {plant_id: plant.id, was_calculated: plant.model?.calculated === true, plant_count: plants.length});
   pendingRemoval = null;
   removeDialog.close();
   renderList();
@@ -307,6 +308,8 @@
   const resumeStage = !sel.id ? 0 : !baseline ? 1 :
    [1, 2, 3].includes(savedStage) ? savedStage : hasScenario ? 2 : 1;
   show(exporting ? 1 : restoring && savedStage === 0 ? 0 : resumeStage);
+  civantaTrack('civanta_plant_opened', {plant_id: plant.id, restored: restoring, was_calculated: !!baseline,
+   pathway_id: sel.id || null, resume_stage_name: civantaStageNames[stage], plant_count: plants.length, signed_in: !!remoteUser});
   restoreCreditInputs();
   if (!restoring) $('activePlantName').focus({preventScroll: true});
  }
@@ -338,6 +341,7 @@
   if (!persist(next,$('plantFormError'))) return;
   plants = next;
   markChanged(plant);
+  civantaTrack('civanta_plant_created', {plant_id: plant.id, duplicated: !!duplicate, plant_count: plants.length, signed_in: !!remoteUser});
   status.textContent = '';
   formDialog.close();
   openPlant(plant);

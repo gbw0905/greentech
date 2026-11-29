@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
+import { capture } from "@/features/analytics/client";
 
 export const Route = createFileRoute("/civanta")({
   head: () => ({
@@ -29,6 +30,19 @@ function CivantaPage() {
   const [workspaceState, setWorkspaceState] = useState<WorkspaceState>("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const ready = workspaceState === "portfolio" || workspaceState === "plant";
+  const loadStartedAt = useRef(performance.now());
+  const loadReported = useRef(-1);
+  useEffect(() => {
+    if (loadReported.current === loadAttempt || workspaceState === "loading") return;
+    loadReported.current = loadAttempt;
+    capture(ready ? "civanta_workspace_loaded" : "civanta_workspace_load_failed", {
+      feature: "civanta",
+      load_ms: Math.round(performance.now() - loadStartedAt.current),
+      initial_view: ready ? workspaceState : null,
+      attempt: loadAttempt + 1,
+      signed_in: !!user,
+    });
+  }, [workspaceState, ready, loadAttempt, user]);
   useEffect(() => {
     if (!authLoading && ready) {
       frame.current?.contentWindow?.postMessage(
@@ -93,6 +107,12 @@ function CivantaPage() {
 
       if (event.data?.type === "civanta-workspace-ready") {
         observeWorkspace();
+      } else if (
+        event.data?.type === "civanta-analytics" &&
+        typeof event.data.event === "string" &&
+        event.data.event.startsWith("civanta_")
+      ) {
+        capture(event.data.event, { ...event.data.properties, feature: "civanta" });
       } else if (event.data?.type === "civanta-scroll") {
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         workspace?.scrollIntoView({
@@ -114,6 +134,7 @@ function CivantaPage() {
   }, [loadAttempt]);
 
   function retry() {
+    loadStartedAt.current = performance.now();
     setWorkspaceState("loading");
     setLoadAttempt((attempt) => attempt + 1);
   }

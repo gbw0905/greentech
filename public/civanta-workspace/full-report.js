@@ -777,9 +777,11 @@ async function downloadCivantaExcel(options = {}) {
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
   setExcelDownloadStatus('');
+  civantaTrack('civanta_excel_downloaded', {pathway_id: run.baseline.path.id, stage_name: civantaStageNames[stage], ci: civantaRound(baseline.ci), ...civantaScenario()});
   return true;
  } catch (error) {
   setExcelDownloadStatus('Excel download could not start. ' + error.message);
+  civantaTrack('civanta_excel_download_failed', {pathway_id: sel.id || null, error: String(error.message).slice(0, 200)});
   return false;
  } finally {
   excelDownloadPending = false;
