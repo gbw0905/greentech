@@ -232,10 +232,23 @@ export function tokenUsage(payload: unknown) {
   };
 }
 
+/** Filled in by analyzeDocument for product analytics; never returned to the client. */
+export type DocumentAnalysisTrace = {
+  traceId: string;
+  extractMs?: number;
+  modelMs?: number;
+  totalSections?: number;
+  evidenceCharacters?: number;
+  modelCitations?: number;
+  modelConnections?: number;
+  finishReason?: string | undefined;
+};
+
 export async function analyzeDocument(
   file: File,
   query: string,
   distinctId?: string,
+  trace: DocumentAnalysisTrace = { traceId: crypto.randomUUID() },
 ): Promise<DocumentAnalysis> {
   const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey) throw new Error("GEMINI_API_KEY is not configured on the server.");
@@ -247,12 +260,16 @@ export async function analyzeDocument(
   if (keywords.some((keyword) => keyword.length > 60))
     throw new Error("Keep each keyword or phrase under 60 characters.");
 
+  const extractStartedAt = Date.now();
   const extracted = await extractDocument(file);
+  trace.extractMs = Date.now() - extractStartedAt;
+  trace.totalSections = extracted.sections.length;
   const selection = selectEvidence(extracted.sections, keywords);
   const evidence = selection.sections;
   const evidenceText = evidence
     .map((item) => `[SOURCE: ${item.source}]\n${item.text}`)
     .join("\n\n");
+  trace.evidenceCharacters = evidenceText.length;
   const analysisMode = selection.expanded || keywords.length > 12 ? "expanded" : "standard";
   const resultLimits =
     analysisMode === "expanded"
@@ -331,6 +348,9 @@ ${evidenceText}`;
     throw new Error(`Gemini request failed (${response.status}): ${detail}`);
   }
   const responsePayload = await response.json();
+  trace.modelMs = Date.now() - startedAt;
+  trace.finishReason = (responsePayload as { candidates?: { finishReason?: string }[] })
+    .candidates?.[0]?.finishReason;
   const raw = responseText(responsePayload);
   if (!raw) throw new Error("Gemini returned an empty response.");
   await captureGeminiGeneration({
@@ -339,6 +359,7 @@ ${evidenceText}`;
     response: responsePayload,
     startedAt,
     distinctId,
+    traceId: trace.traceId,
     maxTokens: 4096,
   });
   let parsed: Pick<
@@ -352,6 +373,8 @@ ${evidenceText}`;
       "Gemini returned an incomplete structured response. Please retry the analysis.",
     );
   }
+  trace.modelCitations = Array.isArray(parsed.citations) ? parsed.citations.length : 0;
+  trace.modelConnections = Array.isArray(parsed.connections) ? parsed.connections.length : 0;
   const validSources = new Set(evidence.map((item) => item.source));
   const citations = Array.isArray(parsed.citations)
     ? parsed.citations

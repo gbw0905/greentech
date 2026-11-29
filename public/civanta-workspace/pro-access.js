@@ -51,6 +51,8 @@ const civantaPro = (() => {
  }
  async function enter(index, onAllowed) {
   const allowed = await refresh();
+  const feature = index === 'download' ? 'excel' : index === 3 ? 'credits' : 'optimize';
+  const gate = reason => civantaTrack('civanta_pro_gate_shown', {feature, reason, signed_in: signedIn, has_result: !!baseline, pathway_id: sel.id || null});
   const upgrade = dialog.querySelector('.civanta-pro-upgrade');
   upgrade.hidden = allowed;
   upgrade.href = signedIn ? '/pricing' : '/auth?next=%2Fcivanta';
@@ -58,6 +60,7 @@ const civantaPro = (() => {
   if (!signedIn) {
    title.textContent = 'Sign in to continue';
    detail.textContent = 'Sign in first to access CIVanta Pro features, including Optimize CI, Credit Potential and Excel downloads.';
+   gate('signed_out');
    if (!dialog.open) openWorkspaceDialog(dialog);
    return;
   }
@@ -65,11 +68,13 @@ const civantaPro = (() => {
   if (allowed) {
    title.textContent = 'Run CI first';
    detail.textContent = 'Choose a pathway, enter your inputs and run CI before opening optimization or credit potential.';
+   gate('run_ci_first');
    if (!dialog.open) openWorkspaceDialog(dialog);
    return;
   }
   title.textContent = index === 'download' ? 'Excel downloads are a Pro feature' : index === 3 ? 'Credit Potential is a Pro feature' : 'Optimize CI is a Pro feature';
   detail.textContent = 'Upgrade to CIVanta Pro to optimize your CI and explore credit potential. You can keep building pathways and calculating baseline CI.';
+  gate('upgrade_required');
   if (!dialog.open) openWorkspaceDialog(dialog);
  }
  document.getElementById('closeCivantaPro').onclick = () => dialog.close();

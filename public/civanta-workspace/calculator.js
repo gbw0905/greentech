@@ -109,6 +109,9 @@ function reviewPathway({routes}, onClose) {
  $('pathwayReviewBack').onclick = () => review.close();
  $('toInput').onclick = () => {
   const route = routes.find(item => item.id === reviewChoice.value);
+  civantaTrack('civanta_pathway_selected', {pathway_id: route.id, pathway_name: route.name, fuel: route.group,
+   feedstock: route.feedstock, technology: route.technology, previous_pathway_id: sel.id || null,
+   changed: sel.id !== route.id, route_options: routes.length});
   if (sel.id !== route.id) {
    sel = {fuel: route.group, feed: route.feedstock, tech: route.technology, id: route.id};
    generic = {};

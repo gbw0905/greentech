@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Copy, Check, Loader2, Sparkles, X } from "lucide-react";
+import { capture } from "@/features/analytics/client";
 import type { ExplainSelectionRequest, SelectionExplanation } from "@/features/documents/contracts";
 import { readableText } from "./text-match";
 
@@ -21,6 +22,15 @@ const MAX_SELECTION = 2_000;
 const CONTEXT_RADIUS = 2_000;
 
 const squash = (value: string) => value.replace(/\s+/g, " ").trim();
+
+/** Where a selection sits, without the sheet or section names a document may contain. */
+function locationProperties(location: string) {
+  const page = location.match(/page\s+(\d+)/i);
+  return {
+    location_type: page ? "page" : /sheet/i.test(location) ? "sheet" : location ? "other" : "none",
+    page: page ? Number(page[1]) : null,
+  };
+}
 
 /** Surrounding text of the selection, read from its nearest context root. */
 function selectionContext(range: Range, selection: string) {
@@ -106,15 +116,22 @@ export function SelectionExplain({
     window.getSelection()?.removeAllRanges();
     setCopied(false);
 
+    const tracked = {
+      feature: "document_analyzer",
+      selection_chars: selection.length,
+      ...locationProperties(location),
+    };
     const cacheKey = `${location}\n${selection}`;
     const cached = cache.current.get(cacheKey);
     if (cached) {
       setCard({ status: "done", selection, location, result: cached });
+      capture("document_selection_explained", { ...tracked, cached: true });
       return;
     }
 
     const id = ++requestId.current;
     setCard({ status: "loading", selection, location });
+    const startedAt = performance.now();
     try {
       const response = await fetch("/api/document-explain", {
         method: "POST",
@@ -127,9 +144,21 @@ export function SelectionExplain({
       };
       if (!response.ok) throw new Error(payload.error || "Could not explain this passage.");
       cache.current.set(cacheKey, payload);
+      capture("document_selection_explained", {
+        ...tracked,
+        cached: false,
+        duration_ms: Math.round(performance.now() - startedAt),
+        term_count: payload.terms?.length ?? 0,
+        related_keyword_count: payload.relatedKeywords?.length ?? 0,
+      });
       if (id === requestId.current)
         setCard({ status: "done", selection, location, result: payload });
     } catch (cause) {
+      capture("document_selection_explain_failed", {
+        ...tracked,
+        duration_ms: Math.round(performance.now() - startedAt),
+        error: cause instanceof Error ? cause.message.slice(0, 200) : "unknown",
+      });
       if (id === requestId.current) {
         setCard({
           status: "error",
@@ -156,6 +185,7 @@ export function SelectionExplain({
     try {
       await navigator.clipboard.writeText(lines.join("\n").trim());
       setCopied(true);
+      capture("document_explanation_copied", { feature: "document_analyzer" });
     } catch {
       // clipboard may be blocked; nothing to do
     }

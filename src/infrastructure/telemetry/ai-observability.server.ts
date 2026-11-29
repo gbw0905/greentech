@@ -18,6 +18,8 @@ type CaptureGeminiGenerationInput = {
   startedAt: number;
   distinctId?: string | undefined;
   sessionId?: string | null;
+  /** Lets product events about the same request join this generation. */
+  traceId?: string;
   maxTokens?: number;
   temperature?: number;
 };
@@ -30,6 +32,7 @@ export async function captureGeminiGeneration({
   startedAt,
   distinctId,
   sessionId = null,
+  traceId = crypto.randomUUID(),
   maxTokens,
   temperature,
 }: CaptureGeminiGenerationInput) {
@@ -37,7 +40,6 @@ export async function captureGeminiGeneration({
   if (!posthog) return;
 
   const usage = (response as GeminiUsagePayload).usageMetadata;
-  const traceId = crypto.randomUUID();
   try {
     posthog.capture({
       distinctId: distinctId ?? sessionId ?? traceId,
