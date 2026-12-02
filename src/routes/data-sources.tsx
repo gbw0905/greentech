@@ -50,7 +50,7 @@ const COMPILATION_NOTES = [
   },
   {
     title: "Market prices",
-    text: "Fuel benchmark prices are U.S. EIA daily spot prices, LCFS credit prices come from CARB's monthly transfer reports and ethanol prices from USDA's weekly ethanol report. Company share charts on the home page are delayed TradingView embeds. None of these are part of the curated datasets.",
+    text: "Fuel benchmark prices are U.S. EIA daily spot prices, LCFS credit prices come from CARB's monthly transfer reports and ethanol prices from USDA's weekly ethanol report. TradingView provides share-price widgets for biofuel stocks and charts for four fuel benchmarks. None of these are part of the curated datasets.",
   },
 ];
 

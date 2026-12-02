@@ -28,13 +28,13 @@ export function contentSecurityPolicy(nonce?: string) {
     "frame-ancestors 'self'",
     "form-action 'self'",
     nonce
-      ? `script-src 'self' 'nonce-${nonce}' https://s3.tradingview.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com 'wasm-unsafe-eval'`
+      ? `script-src 'self' 'nonce-${nonce}' https://s3.tradingview.com https://widgets.tradingview-widget.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com 'wasm-unsafe-eval'`
       : "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' https: data: blob:",
     `connect-src 'self' ${[...origins].join(" ")} https://us.i.posthog.com https://eu.i.posthog.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com`,
-    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://s.tradingview.com https://www.tradingview-widget.com https://www.tradingview.com",
+    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://s.tradingview.com https://www.tradingview-widget.com https://widgets.tradingview-widget.com",
     "worker-src 'self' blob:",
     "media-src 'self' blob:",
   ].join("; ");

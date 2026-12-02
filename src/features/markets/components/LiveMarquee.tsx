@@ -43,15 +43,10 @@ function PricePill({
   );
 }
 
-export function LiveMarquee({
-  initialMarket,
-}: {
-  initialMarket?: Awaited<ReturnType<typeof getOilPricesFn>> | null;
-}) {
+export function LiveMarquee() {
   const { data: oilData } = useQuery({
     queryKey: ["oil-prices"],
     queryFn: () => getOilPricesFn(),
-    initialData: initialMarket ?? undefined,
     refetchInterval: 30 * 60_000,
     staleTime: 10 * 60_000,
   });

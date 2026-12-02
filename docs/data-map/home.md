@@ -22,38 +22,29 @@ Header, sliding ribbon and footer are covered in `00-every-page.md`.
 **Code:** `src/features/home/components/HomeHero.tsx`, `src/features/home/components/DottedPolicyGlobe.tsx`, `src/features/home/components/HeroFlow.tsx`, `src/features/home/home-stats.ts`, `src/features/home/bioenergy-market-value.ts`
 
 ### 2. "Markets that move biofuel economics"
-**What the user sees:** A header "Daily · U.S. EIA" with "Prices for <date of last observation>", and three tabs: **Benchmark markets**, **Credits & ethanol** and **Biofuel stocks**.
+**What the user sees:** A header "Daily · U.S. EIA" with "Prices for <date of last observation>", and two tabs, **Fuel benchmarks** and **Biofuel stocks**.
 
-**Tab "Benchmark markets"** (the default)
+**Tab "Fuel benchmarks"** (the default)
 
 | Piece | Shows | Comes from | How it gets here | Refreshes | Status |
 |---|---|---|---|---|---|
-| 5 market cards | WTI Crude, Brent Crude, Henry Hub Gas, Diesel (NY Harbor ULSD), Jet Fuel (US Gulf Coast): daily spot price and day-over-day change | U.S. EIA daily spot prices read from the public tables on eia.gov (`getOilPricesFn`, `official/eia.server.ts`). Pre-loaded on the server for the first view | Live. Kept 6 h in server memory and in Supabase `official_price_cache`; the last good copy is shown if eia.gov is down | Every 30 min in browser | 🟢 |
+| 5 market cards | WTI Crude, Brent Crude, Henry Hub Gas, Diesel (NY Harbor ULSD), Jet Fuel (US Gulf Coast): daily spot price and day-over-day change | U.S. EIA daily spot prices read from the public tables on eia.gov (`getOilPricesFn`, `official/eia.server.ts`). The chart and news ribbon share a browser query that starts after hydration | Live. Kept 6 h in server memory and in Supabase `official_price_cache`; the last good copy is shown if eia.gov is down | Every 30 min in browser | 🟢 |
 | Detail panel | Price, unit, "30-day change" | Same EIA data | Live | Same | 🟢 |
-| Price chart + range buttons | Daily prices for 1 month. Longer ranges (3 months / 1 year / 5 years / max) are cut from the same EIA history when you pick them. "Max" is weekly | EIA history (`getMarketHistoryFn`) | Live (same cache) | When you change range | 🟢 |
-| "Compare with" buttons | Indexed chart of two benchmarks (start = 100) | Same EIA data | Live | When clicked | 🟢 |
+| Price chart and range buttons | 1 month, 3 months, 1 year, 5 years and all available history | TradingView embeds four EIA spot series via FRED. NY Harbor diesel uses the site chart and EIA history (`getMarketHistoryFn`) | Browser embed or EIA history query | When you change range | 🟢 |
+| NY Harbor diesel comparison selector | Indexed chart of two benchmarks (start = 100) | Same EIA data | Live | When selected | 🟢 |
 | "Recent comparison" slider | % change over 1-30 days | EIA 1-year history | Live | 5 min | 🟢 |
-| "Why it matters" text | One fixed sentence per benchmark | Code | Hand-written | Never | ⚪ |
+| EIA source badge | Link to the selected spot-price series | EIA series metadata | Link in the benchmark detail footer | On selection | 🟢 |
 | "AI market outlook" (click to open) | About 150 words of commentary, a "Regenerate" button, and an "AI-generated… may contain errors" note | Google Gemini (`gemini-3.8-flash`), given the latest 30-day EIA price series. You must be signed in, and there's a per-user limit. | AI | Only when clicked. Not saved anywhere. | 🟡 (AI text on 🟢 data) |
 
-**Tab "Credits & ethanol"** (`BioenergyPricesPanel.tsx`)
+**Tab "Biofuel stocks"**
 
 | Piece | Shows | Comes from | How it gets here | Refreshes | Status |
 |---|---|---|---|---|---|
-| California LCFS credit price | Monthly volume-weighted average price per credit, number of transfers and credits, by month / quarter / year | California Air Resources Board monthly "credit transfer" PDF (`official/carb-lcfs.server.ts`) | Live. Kept 24 h in server memory and `official_price_cache` | Every hour in browser | 🟢 |
-| U.S. ethanol (plant gate) | Average $/gal across state quotes, with low / high | USDA AMS "National Weekly Ethanol Report" (AMS 3616) PDF (`official/usda-ethanol.server.ts`) | Live. Kept 12 h in the same cache | Every hour in browser | 🟢 |
-| Dried distillers grains (DDGS) and distillers corn oil | Weekly average and year-ago value | Same USDA report | Live | Same | 🟢 |
-| Source link and publication date | "Source: USDA AMS…, published <date>", and a note if the copy is stale | Same | Live | Same | 🟢 |
+| List of 10 companies | Valero, Bunge, ADM, Darling, Neste, Verbio, Green Plains, Aemetis, Gevo, Alto: name and ticker | `BIOFUEL_STOCKS` list in `oil-server-functions.ts` | Hand-written | Never | ⚪ |
+| Share prices, daily moves and charts | Quotes and selectable charts for all ten companies, with preset comparison periods | Official TradingView widgets with attribution | Browser embeds | Exchange-dependent delay | 🟢 (official embed) |
+| AI market outlook | On-demand summary for the selected stock with dated source links | GBW archive, recent SEC filings and curated issuer reports for Neste and Verbio | Signed-in AI request using the shared outlook quota | On request. Update the curated reports when new results are released. | 🟡 |
 
-**Tab "Biofuel stocks": "Biofuel company shares"**
-
-| Piece | Shows | Comes from | How it gets here | Refreshes | Status |
-|---|---|---|---|---|---|
-| List of 10 companies | Valero, Bunge, ADM, Darling, Neste, Verbio, Green Plains, Aemetis, Gevo, Alto: name, ticker, "focus" line | `BIOFUEL_STOCKS` list in `oil-server-functions.ts` | Hand-written | Never | ⚪ |
-| Company logos | Small logo next to each company | Image files in `public/market-logos/` | Hand-written | Never | ⚪ |
-| Share price chart for the selected company | TradingView "symbol overview" chart with price and % change. A note says prices are delayed by the exchanges | Free embeddable widget from TradingView (`TradingViewWidget.tsx`), loaded in the visitor's browser. The site does not store or serve the prices. TradingView's attribution link is kept | Live (third-party embed) | By TradingView | 🟢 (licensed embed) |
-
-**Code:** `src/features/markets/components/OilPricePanel.tsx`, `src/features/markets/components/BioenergyPricesPanel.tsx`, `src/features/markets/components/TradingViewWidget.tsx`, `src/features/markets/bioenergy-prices-server-functions.ts`, `src/features/markets/oil-server-functions.ts`, `src/features/markets/benchmarks.ts`, `src/features/markets/outlook-server-functions.ts`, `src/features/markets/official/` (`eia.server.ts`, `carb-lcfs.server.ts`, `usda-ethanol.server.ts`, `store.server.ts`)
+**Code:** `src/features/markets/components/OilPricePanel.tsx`, `src/features/markets/components/TradingViewWidget.tsx`, `src/features/markets/oil-server-functions.ts`, `src/features/markets/benchmarks.ts`, `src/features/markets/outlook-server-functions.ts`, `src/features/markets/stock-outlook.server.ts`, `src/features/markets/official/eia.server.ts`, `src/features/markets/official/store.server.ts`
 
 ### 3. "Programs & schemes"
 **What the user sees:** A sliding row of logos: US EPA (RFS), CORSIA, ISCC, 45Z, Verra, CARB, REDcert, Gold Standard, Puro.earth and others.
@@ -117,7 +108,7 @@ These items are **not** used on `/`. They appear on `/supply` and other pages in
 - **Benchmark prices are daily, not live.** EIA publishes one spot price per day, a few days behind. The header says "Daily · U.S. EIA" and shows the date of the last observation. The `official_price_cache` migration must be applied, or the cache is in server memory only.
 - **EPA RIN prices are not included.** EPA publishes them only in an interactive dashboard, so there is no safe file to read.
 - **Official pages are read as HTML and PDF.** The EIA tables, the CARB transfer PDF and the USDA AMS 3616 PDF are parsed with custom code. If a publisher changes the layout or the PDF link, that card stops updating and the last good copy (marked stale) is shown.
-- **TradingView is a third-party script.** The "Biofuel stocks" tab loads TradingView's embed in the visitor's browser. The Privacy Policy doesn't mention it (see `legal.md`). The prices are delayed and are not stored by us.
+- **TradingView is a third-party service.** Stock widgets and supported fuel charts load in the visitor's browser. The Privacy Policy describes this integration.
 - **Map counts and archive count don't match.** The "N updates" per country on the map comes from only the newest 1,000 updates. The hero's "Updates in archive" counts the whole table, so the two can disagree once the archive passes 1,000 items.
 - **Archive counts are lower after the news change.** Google News rows stay until they age out (180 days), but nothing new is added from them, so the counts and the "Latest updates" cards will thin out over time.
 - **Two sources for the country list.** "Jurisdictions" counts the `country_profiles` database table, but the map colours and pop-ups use the hand-typed `COUNTRIES` list in `taxonomy.ts`. If one is updated without the other, they drift apart.

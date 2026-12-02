@@ -94,3 +94,21 @@ export const marketOutlookFn = createServerFn({ method: "POST" })
     });
     return { outlook: text };
   });
+
+export const stockOutlookFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => {
+    const symbol = (input as { symbol?: unknown } | null)?.symbol;
+    if (typeof symbol !== "string") throw new Error("Invalid stock symbol");
+    return { symbol };
+  })
+  .handler(async ({ data, context }) => {
+    const { BIOFUEL_STOCKS } = await import("./oil-server-functions");
+    const stock = BIOFUEL_STOCKS.find(({ symbol }) => symbol === data.symbol);
+    if (!stock) throw new Error("Unknown biofuel stock");
+
+    const { assertAiQuota } = await import("@/infrastructure/ai/quota.server");
+    assertAiQuota(`outlook:${context.userId}`);
+    const { generateStockOutlook } = await import("./stock-outlook.server");
+    return generateStockOutlook(context.supabase, stock);
+  });

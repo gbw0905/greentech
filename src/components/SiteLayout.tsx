@@ -14,9 +14,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const matches = useMatches();
   // Seed the shared query with the existing route loader's feed before child components render.
   const loader = matches.find((match) => match.routeId === "/" || match.routeId === "/supply/")
-    ?.loaderData as
-    | { feed: PolicyFeed | null; market?: Parameters<typeof LiveMarquee>[0]["initialMarket"] }
-    | undefined;
+    ?.loaderData as { feed: PolicyFeed | null } | undefined;
   useQuery(feedQueryWithInitial(loader?.feed ?? null));
 
   return (
@@ -37,7 +35,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   : null
           }
         />
-        <LiveMarquee initialMarket={loader?.market ?? null} />
+        <LiveMarquee />
       </div>
       <PageMotion pathname={pathname}>{children}</PageMotion>
       <IntelligenceFooter />
