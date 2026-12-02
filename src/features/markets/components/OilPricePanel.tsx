@@ -1,11 +1,14 @@
 import { MARKET_BENCHMARKS as BENCHMARKS } from "@/features/markets/benchmarks";
-import { MotionReveal } from "@/components/MotionReveal";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ChevronDown,
+  Droplet,
+  Flame,
+  Fuel,
   Loader2,
   Minus,
+  Plane,
   RefreshCw,
   Sparkles,
   TrendingDown,
@@ -20,13 +23,12 @@ import {
   type MarketHistoryRange,
   type OilQuote,
 } from "@/features/markets/oil-server-functions";
-import { marketOutlookFn } from "@/features/markets/outlook-server-functions";
+import { marketOutlookFn, stockOutlookFn } from "@/features/markets/outlook-server-functions";
 import { windowChange } from "@/features/markets/lib/window-change";
 import { compareCloses } from "@/features/markets/lib/comparison";
-import { TradingViewWidget } from "./TradingViewWidget";
-import { BioenergyPricesPanel } from "./BioenergyPricesPanel";
 import benchmarkStyles from "./BenchmarkPanel.module.css";
 import periodStyles from "./MarketPeriod.module.css";
+import { TradingViewTicker, TradingViewWidget } from "./TradingViewWidget";
 
 const assetColor = (symbol: string) =>
   BENCHMARKS.find((benchmark) => benchmark.symbol === symbol)?.color ?? "#0e2a43";
@@ -74,22 +76,14 @@ const CHART_RANGES: Array<{ value: ChartRange; label: string; description: strin
   { value: "max", label: "All", description: "All available history" },
 ];
 
-function stats(q: OilQuote) {
-  const closes = q.series.map((point) => point.c);
-  const first = closes[0];
-  const last = closes.at(-1);
-  return {
-    low: closes.length ? Math.min(...closes) : null,
-    high: closes.length ? Math.max(...closes) : null,
-    last: last ?? null,
-    trend:
-      first !== undefined && first !== 0 && last !== undefined
-        ? ((last - first) / first) * 100
-        : null,
-  };
+function marketTrend(q: OilQuote) {
+  const first = q.series[0]?.c;
+  const last = q.series.at(-1)?.c;
+  return first !== undefined && first !== 0 && last !== undefined
+    ? ((last - first) / first) * 100
+    : null;
 }
 
-// Use the same daily-close series for both chart sizes; never substitute demo data.
 function curve(points: Array<[number, number]>) {
   return points
     .map(([x, y], i) => {
@@ -115,123 +109,85 @@ function curve(points: Array<[number, number]>) {
     .join(" ");
 }
 
-function DailyBadge({ q }: { q: OilQuote }) {
-  const Icon = q.change >= 0 ? TrendingUp : TrendingDown;
-  return (
-    <span className={"benchmark-badge " + (q.change >= 0 ? "positive" : "negative")}>
-      <Icon size={14} aria-hidden="true" />
-      {percent(q.changePct)}
-    </span>
-  );
-}
+const FUEL_TRADINGVIEW_SYMBOLS: Partial<Record<string, string>> = {
+  "eia:wti": "FRED:DCOILWTICO",
+  "eia:brent": "FRED:DCOILBRENTEU",
+  "eia:henry-hub": "FRED:DHHNGSP",
+  "eia:usgc-jet": "FRED:DJFUELUSGULF",
+};
+
+const benchmarkIcons = {
+  "eia:wti": Droplet,
+  "eia:brent": Droplet,
+  "eia:henry-hub": Flame,
+  "eia:nyh-ulsd": Fuel,
+  "eia:usgc-jet": Plane,
+};
 
 function MarketCard({
-  q,
+  benchmark,
+  quote,
   active,
+  loading,
   onSelect,
 }: {
-  q: OilQuote;
+  benchmark: (typeof BENCHMARKS)[number];
+  quote: OilQuote | undefined;
   active: boolean;
+  loading: boolean;
   onSelect: () => void;
 }) {
-  const { low, high, trend } = stats(q);
-  const points: Array<[number, number]> = q.series.map((point, i) => [
-    2 + (i / Math.max(1, q.series.length - 1)) * 276,
-    36 - ((point.c - (low ?? point.c)) / ((high ?? point.c) - (low ?? point.c) || 1)) * 30,
-  ]);
-  const line = curve(points);
+  const Icon = benchmarkIcons[benchmark.symbol];
   return (
-    <button
-      type="button"
-      className="benchmark-card"
-      aria-pressed={active}
-      aria-controls="benchmark-detail"
-      onClick={onSelect}
-      style={marketStyle(q.symbol)}
-    >
-      <span className="benchmark-card-row">
-        <span className="benchmark-card-name">{q.label}</span>
-        <span className="benchmark-symbol">{q.code}</span>
-      </span>
-      <span className="benchmark-card-row">
-        <span className="benchmark-card-price">
-          {price(q, q.price)}
-          <small>{q.unit}</small>
-        </span>
-        <DailyBadge q={q} />
-      </span>
-      <svg
-        className="benchmark-spark"
-        viewBox="0 0 280 42"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        {points.length > 1 && (
-          <path d={line + " L278,42 L2,42 Z"} className="benchmark-spark-area" />
-        )}
-        <path
-          d={line}
-          pathLength={1}
-          className="benchmark-spark-line"
-          vectorEffect="non-scaling-stroke"
-        />
-        {points.length === 1 && (
-          <circle cx={points[0]![0]} cy={points[0]![1]} r={3} fill="var(--market-color)" />
-        )}
-      </svg>
-      <span className="benchmark-card-row benchmark-card-foot">
-        <span>30-day trend</span>
-        <b className={trend !== null && trend < 0 ? "negative" : "positive"}>
-          {trend === null ? "—" : percent(trend)}
-        </b>
-      </span>
-    </button>
-  );
-}
-
-function UnavailableMarketCard({
-  benchmark,
-  loading,
-}: {
-  benchmark: (typeof BENCHMARKS)[number];
-  loading: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      className="benchmark-card benchmark-card-unavailable"
-      disabled
-      aria-label={`${benchmark.label}: ${loading ? "loading" : "data unavailable"}`}
+    <div
+      className="stock-row fuel-row"
+      data-selected={active}
       style={marketStyle(benchmark.symbol)}
     >
-      <span className="benchmark-card-row">
-        <span className="benchmark-card-name">{benchmark.label}</span>
-        <span className="benchmark-symbol">{benchmark.code}</span>
-      </span>
-      <span className="benchmark-card-row">
-        <span className="benchmark-card-price">
-          —<small>{benchmark.unit}</small>
+      <button
+        type="button"
+        className="fuel-quote"
+        aria-pressed={active}
+        aria-controls="benchmark-detail"
+        disabled={!quote}
+        onClick={onSelect}
+      >
+        <span className="fuel-quote-icon">
+          <Icon size={17} aria-hidden="true" />
         </span>
-      </span>
-      <span className="benchmark-missing-history">
-        {loading ? "Loading prices…" : "Price data unavailable"}
-      </span>
-      <span className="benchmark-card-row benchmark-card-foot">
-        <span>30-day trend</span>
-        <b>—</b>
-      </span>
-    </button>
+        <span className="fuel-quote-name">
+          <strong>{benchmark.label}</strong>
+          <small>{benchmark.code}</small>
+        </span>
+        <span className="fuel-quote-values">
+          <span>
+            {quote ? price(quote, quote.price) : "—"} <small>{benchmark.unit}</small>
+          </span>
+          {quote ? (
+            <small className={quote.change < 0 ? "negative" : quote.change > 0 ? "positive" : ""}>
+              {quote.change > 0 ? "+" : ""}
+              {number(quote.change)} · {quote.changePct === 0 ? "0.00%" : percent(quote.changePct)}
+            </small>
+          ) : (
+            <small>{loading ? "Loading…" : "Unavailable"}</small>
+          )}
+        </span>
+      </button>
+      <span className="fuel-quote-credit">Daily spot price · U.S. EIA</span>
+    </div>
   );
 }
 
 function MarketChart({
   q,
   comparison,
+  comparisonPicker,
   range,
   onRangeChange,
 }: {
   q: OilQuote;
   comparison: OilQuote | undefined;
+  comparisonPicker: ReactNode;
   range: ChartRange;
   onRangeChange: (range: ChartRange) => void;
 }) {
@@ -273,9 +229,10 @@ function MarketChart({
     setView(null);
     setHover(null);
   }, [range, q.symbol, comparison?.symbol]);
-  const primarySeries = primaryHistory.data?.quote?.series ?? (range === "1mo" ? q.series : []);
+  const useRecentCloses = range === "1mo";
+  const primarySeries = primaryHistory.data?.quote?.series ?? (useRecentCloses ? q.series : []);
   const secondarySeries = comparison
-    ? (comparisonHistory.data?.quote?.series ?? (range === "1mo" ? comparison.series : []))
+    ? (comparisonHistory.data?.quote?.series ?? (useRecentCloses ? comparison.series : []))
     : [];
   const granularity = primaryHistory.data?.quote?.granularity ?? "1d";
   const groupByMonth =
@@ -358,8 +315,8 @@ function MarketChart({
             ? "Quarterly"
             : "Historical";
   const historyLoading =
-    (range !== "1mo" && primaryHistory.isPending) ||
-    (!!comparison && range !== "1mo" && comparisonHistory.isPending);
+    (!useRecentCloses && primaryHistory.isPending) ||
+    (!!comparison && !useRecentCloses && comparisonHistory.isPending);
   const zoom = (factor: number) => {
     if (total < 7) return;
     const nextCount = Math.min(total, Math.max(6, Math.round(count * factor)));
@@ -423,7 +380,20 @@ function MarketChart({
             Reset
           </button>
         </div>
+        {comparisonPicker}
       </div>
+      {comparison && (
+        <div className="benchmark-comparison-legend" aria-live="polite">
+          <span style={marketStyle(q.symbol)}>
+            <i />
+            {q.label}
+          </span>
+          <span style={marketStyle(comparison.symbol)}>
+            <i />
+            {comparison.label}
+          </span>
+        </div>
+      )}
       <div
         ref={container}
         className="benchmark-chart-wrap"
@@ -641,7 +611,7 @@ function MarketChart({
 }
 
 function MarketStats({ q }: { q: OilQuote }) {
-  const { last } = stats(q);
+  const last = q.series.at(-1)?.c ?? null;
   const [days, setDays] = useState(14);
   const sliderId = useId();
   const olderCloses = useQuery({
@@ -750,118 +720,186 @@ function MarketStats({ q }: { q: OilQuote }) {
 }
 
 type Outlook = { text: string; loading: boolean; error?: string };
-type MarketView = "benchmarks" | "bioenergy" | "stocks";
-const MARKET_VIEWS: MarketView[] = ["benchmarks", "bioenergy", "stocks"];
+type MarketView = "benchmarks" | "stocks";
+const MARKET_VIEWS: MarketView[] = ["benchmarks", "stocks"];
+
+const STOCK_PERIODS = [
+  { label: "1D", value: "1D", description: "1 day" },
+  { label: "1M", value: "1M", description: "1 month" },
+  { label: "3M", value: "3M", description: "3 months" },
+  { label: "1Y", value: "12M", description: "1 year" },
+  { label: "5Y", value: "60M", description: "5 years" },
+  { label: "All", value: "ALL", description: "All history" },
+] as const;
 
 function BiofuelStockWorkspace() {
   const [selected, setSelected] = useState<string>(BIOFUEL_STOCKS[0].symbol);
   const active = BIOFUEL_STOCKS.find((stock) => stock.symbol === selected) ?? BIOFUEL_STOCKS[0];
+  const [period, setPeriod] = useState<(typeof STOCK_PERIODS)[number]["value"]>("1M");
+
+  const [outlookOpen, setOutlookOpen] = useState(false);
+  const outlookId = useId();
+  const outlook = useQuery({
+    queryKey: ["stock-outlook", active.symbol],
+    queryFn: () => stockOutlookFn({ data: { symbol: active.symbol } }),
+    enabled: outlookOpen,
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const signInRequired = /unauthori[sz]ed|401/i.test(outlook.error?.message ?? "");
+  const selectStock = (symbol: string) => {
+    if (symbol === active.symbol) return;
+    setSelected(symbol);
+    setOutlookOpen(false);
+  };
 
   return (
-    <div className="stock-workspace">
-      <div className="stock-workspace-heading">
-        <div>
-          <h3>Biofuel company shares</h3>
-          <p>
-            Ten listed companies from the Global Bioenergy Watch desk. Select one to see its share
-            price chart from TradingView (delayed exchange data).
-          </p>
+    <div className="benchmark-layout stock-workspace-grid">
+      <script
+        type="module"
+        src="https://widgets.tradingview-widget.com/w/en/tv-single-ticker.js"
+        async
+      />
+      <article
+        id="stock-chart-detail"
+        className="benchmark-panel stock-chart-panel"
+        aria-label={active.label + " share price details"}
+      >
+        <div className="benchmark-id stock-chart-id">
+          <h3>{active.label}</h3>
+          <span className="benchmark-symbol">{active.symbol}</span>
         </div>
-      </div>
-      <div className="stock-workspace-grid">
-        <MotionReveal
-          as="article"
-          key={active.symbol}
-          delay={0.12}
-          duration={0.9}
-          id="stock-chart-detail"
-          className="stock-chart-panel"
-        >
-          <div className="stock-chart-summary">
-            <div className="stock-chart-head">
-              <div className="stock-chart-name">
-                <img src={`/market-logos/${active.logo}.png`} alt="" aria-hidden="true" />
-                <div>
-                  <div className="stock-chart-id">
-                    <h4>{active.label}</h4>
-                    <span className="benchmark-symbol">{active.symbol}</span>
-                  </div>
-                  <p>{active.focus}</p>
-                </div>
-              </div>
+        <TradingViewWidget
+          key={active.symbol + ":" + period}
+          symbol={active.symbol}
+          label={active.label}
+          height={345}
+          period={period}
+          title={active.label + " share price chart"}
+        />
+        <div className={periodStyles["card"]}>
+          <div className="stock-comparison" role="group" aria-label="Recent comparison">
+            <span>Recent comparison</span>
+            <div className="market-range-tabs">
+              {STOCK_PERIODS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  title={option.description}
+                  aria-pressed={period === option.value}
+                  onClick={() => setPeriod(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
-          <TradingViewWidget
-            widget="symbol-overview"
-            height={420}
-            title={`${active.label} share price chart`}
-            config={{
-              symbols: [[active.label, `${active.symbol}|1M`]],
-              chartOnly: false,
-              width: "100%",
-              height: "100%",
-              locale: "en",
-              colorTheme: "light",
-              isTransparent: true,
-              autosize: true,
-              showVolume: false,
-              hideDateRanges: false,
-              scalePosition: "right",
-              scaleMode: "Normal",
-              chartType: "area",
-              changeMode: "price-and-percent",
-              dateRanges: ["1d|1", "1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"],
-            }}
-          />
-        </MotionReveal>
-        <MotionReveal className="stock-list-panel" delay={0.22} duration={0.9}>
-          <div className="stock-list-title">
-            <span>Company</span>
-            <span>Focus</span>
+        </div>
+        <div className="benchmark-outlook">
+          <div className="benchmark-footer stock-outlook-footer">
+            <p className="stock-delay-note">Quotes may be delayed depending on the exchange.</p>
+            <button
+              type="button"
+              className="benchmark-ai"
+              aria-expanded={outlookOpen}
+              aria-controls={outlookId}
+              onClick={() => setOutlookOpen(!outlookOpen)}
+            >
+              <Sparkles size={16} aria-hidden="true" />
+              AI market outlook
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
           </div>
-          <div className="stock-list" role="group" aria-label="Choose a biofuel stock">
-            {BIOFUEL_STOCKS.map((stock, index) => (
+          <div id={outlookId} hidden={!outlookOpen} className="benchmark-ai-content">
+            <div className="benchmark-ai-actions">
+              <span>{active.label}</span>
+              {!signInRequired && (
+                <button
+                  type="button"
+                  onClick={() => void outlook.refetch()}
+                  disabled={outlook.isFetching}
+                >
+                  <RefreshCw size={13} aria-hidden="true" />
+                  {outlook.isError ? "Retry" : "Regenerate"}
+                </button>
+              )}
+              <button type="button" onClick={() => setOutlookOpen(false)}>
+                <X size={13} aria-hidden="true" />
+                Close
+              </button>
+            </div>
+            <p aria-live="polite">
+              {outlook.isFetching ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                  Checking company reports and news…
+                </>
+              ) : signInRequired ? (
+                <a href="/auth">Sign in to generate an AI outlook.</a>
+              ) : outlook.isError ? (
+                outlook.error.message
+              ) : (
+                (outlook.data?.outlook ?? "No recent company reports or news are available.")
+              )}
+            </p>
+            {!outlook.isFetching && !outlook.isError && !!outlook.data?.sources.length && (
+              <>
+                <small>AI summary based on company filings and tracked news.</small>
+                <ul className="stock-outlook-sources" aria-label="Outlook sources">
+                  {outlook.data.sources.map((source) => (
+                    <li key={source.url}>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        {source.title}
+                      </a>
+                      <small>
+                        {source.source} ·{" "}
+                        <time dateTime={source.publishedAt}>{source.publishedAt}</time>
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      </article>
+      <div className="stock-list-panel" role="group" aria-label="Choose a biofuel stock">
+        <div className="benchmark-list-title" aria-hidden="true">
+          <span>Company</span>
+          <span>Price / day</span>
+        </div>
+        <div className="stock-list" tabIndex={0} role="region" aria-label="Biofuel stock prices">
+          {BIOFUEL_STOCKS.map((stock) => (
+            <div
+              key={stock.symbol}
+              className="stock-row"
+              data-selected={active.symbol === stock.symbol}
+            >
               <button
                 type="button"
-                key={stock.symbol}
-                className="stock-row"
-                style={{ "--row-index": index } as CSSProperties}
+                className="stock-row-select"
+                aria-label={stock.label}
                 aria-pressed={active.symbol === stock.symbol}
                 aria-controls="stock-chart-detail"
-                onClick={() => setSelected(stock.symbol)}
+                onClick={() => selectStock(stock.symbol)}
               >
-                <span className="stock-row-number">{String(index + 1).padStart(2, "0")}</span>
-                <img
-                  className="stock-row-logo"
-                  src={`/market-logos/${stock.logo}.png`}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                />
-                <span className="stock-row-identity">
-                  <strong>{stock.label}</strong>
-                  <small>
-                    {stock.symbol} · {stock.focus}
-                  </small>
-                </span>
+                {stock.label}
               </button>
-            ))}
-          </div>
-        </MotionReveal>
+              <TradingViewTicker symbol={stock.symbol} onSelect={() => selectStock(stock.symbol)} />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-export function OilPricePanel({
-  initialMarket,
-}: {
-  initialMarket?: Awaited<ReturnType<typeof getOilPricesFn>> | null;
-}) {
+export function OilPricePanel() {
   const { data, isLoading } = useQuery({
     queryKey: ["oil-prices"],
     queryFn: () => getOilPricesFn(),
-    initialData: initialMarket ?? undefined,
     refetchInterval: 30 * 60_000,
     placeholderData: keepPreviousData,
     staleTime: 10 * 60_000,
@@ -869,6 +907,11 @@ export function OilPricePanel({
   });
   const [selected, setSelected] = useState<string | null>(null);
   const [marketView, setMarketView] = useState<MarketView>("benchmarks");
+  const [stocksOpened, setStocksOpened] = useState(false);
+  const selectMarketView = (view: MarketView) => {
+    setMarketView(view);
+    if (view === "stocks") setStocksOpened(true);
+  };
   const [historyRange, setHistoryRange] = useState<ChartRange>("1mo");
   const [compareSymbol, setCompareSymbol] = useState<string | null>(null);
   const [outlookOpen, setOutlookOpen] = useState(false);
@@ -912,6 +955,7 @@ export function OilPricePanel({
   const comparison = quotes.find(
     (quote) => quote.symbol === compareSymbol && quote.symbol !== q?.symbol,
   );
+  const tradingViewSymbol = q && FUEL_TRADINGVIEW_SYMBOLS[q.symbol];
   const selectedOutlook = q ? outlook[q.symbol] : undefined;
   const stale = data?.stale ?? false;
   const asOf = data?.asOf ?? null;
@@ -923,32 +967,27 @@ export function OilPricePanel({
         timeZone: "UTC",
       })
     : "—";
-  const trend = q ? stats(q).trend : null;
+  const trend = q ? marketTrend(q) : null;
 
   return (
     <div className={`benchmark-inner ${benchmarkStyles["presentation"]}`}>
-      <MotionReveal as="header" className="benchmark-header">
+      <header className="benchmark-header">
         <div>
           <h2 id="markets-title">Markets that move biofuel economics</h2>
-          <p>
-            Official fuel benchmark prices, California LCFS credit and U.S. ethanol prices, and
-            listed biofuel company shares.
-          </p>
+          <p>Official fuel benchmark prices and share prices for listed biofuel companies.</p>
         </div>
-        {marketView === "benchmarks" && (
-          <div className="benchmark-meta">
-            <span className="benchmark-live">
-              <span
-                className={quotes.length && !stale ? "benchmark-live-dot" : "benchmark-offline-dot"}
-              />
-              {quotes.length ? "Daily · U.S. EIA" : isLoading ? "Loading" : "Unavailable"}
-            </span>
-            <span>
-              Prices for <b>{stamp}</b>
-            </span>
-          </div>
-        )}
-      </MotionReveal>
+        <div className="benchmark-meta" data-hidden={marketView !== "benchmarks"}>
+          <span className="benchmark-live">
+            <span
+              className={quotes.length && !stale ? "benchmark-live-dot" : "benchmark-offline-dot"}
+            />
+            {quotes.length ? "Daily · U.S. EIA" : isLoading ? "Loading" : "Unavailable"}
+          </span>
+          <span>
+            Prices for <b>{stamp}</b>
+          </span>
+        </div>
+      </header>
       <div
         className="market-view-tabs"
         role="tablist"
@@ -964,207 +1003,146 @@ export function OilPricePanel({
                 ? MARKET_VIEWS.length - 1
                 : (current + (event.key === "ArrowRight" ? 1 : MARKET_VIEWS.length - 1)) %
                   MARKET_VIEWS.length;
-          setMarketView(MARKET_VIEWS[nextIndex]!);
+          selectMarketView(MARKET_VIEWS[nextIndex]!);
           const tabs = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
           tabs[nextIndex]?.focus();
         }}
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={marketView === "benchmarks"}
-          aria-controls="market-benchmarks-panel"
-          onClick={() => setMarketView("benchmarks")}
-        >
-          Fuel benchmarks
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={marketView === "bioenergy"}
-          aria-controls="market-bioenergy-panel"
-          onClick={() => setMarketView("bioenergy")}
-        >
-          Credits &amp; ethanol
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={marketView === "stocks"}
-          aria-controls="market-stocks-panel"
-          onClick={() => setMarketView("stocks")}
-        >
-          Biofuel stocks
-        </button>
+        {MARKET_VIEWS.map((view) => (
+          <button
+            key={view}
+            id={`market-${view}-tab`}
+            type="button"
+            role="tab"
+            aria-selected={marketView === view}
+            aria-controls={`market-${view}-panel`}
+            tabIndex={marketView === view ? 0 : -1}
+            onClick={() => selectMarketView(view)}
+          >
+            {view === "benchmarks" ? "Fuel benchmarks" : "Biofuel stocks"}
+          </button>
+        ))}
       </div>
-      {marketView === "bioenergy" ? (
-        <div id="market-bioenergy-panel" role="tabpanel">
-          <BioenergyPricesPanel />
-        </div>
-      ) : marketView === "stocks" ? (
-        <div id="market-stocks-panel" role="tabpanel">
-          <BiofuelStockWorkspace />
-        </div>
-      ) : (
-        <div id="market-benchmarks-panel" role="tabpanel">
-          {isLoading && !quotes.length && (
-            <div className="benchmark-loading" role="status">
-              <Loader2 size={20} className="animate-spin" />
-              Loading benchmark markets…
+      <div
+        id="market-stocks-panel"
+        role="tabpanel"
+        aria-labelledby="market-stocks-tab"
+        hidden={marketView !== "stocks"}
+      >
+        {stocksOpened && <BiofuelStockWorkspace />}
+      </div>
+      <div
+        id="market-benchmarks-panel"
+        role="tabpanel"
+        aria-labelledby="market-benchmarks-tab"
+        hidden={marketView !== "benchmarks"}
+      >
+        <div className="benchmark-layout">
+          <div
+            className="stock-list-panel fuel-list-panel"
+            role="group"
+            aria-label="Choose a benchmark"
+          >
+            <div className="benchmark-list-title" aria-hidden="true">
+              <span>Market</span>
+              <span>Price / day</span>
             </div>
-          )}
-          {!isLoading && !quotes.length && (
-            <p className="benchmark-loading" role="status">
-              Price feed unavailable right now.
-            </p>
-          )}
-          <div className="benchmark-layout">
-            <div className="benchmark-cards" role="group" aria-label="Choose a benchmark">
-              <div className="benchmark-list-title" aria-hidden="true">
-                <span>Market</span>
-                <span>Price / day</span>
-              </div>
-              {BENCHMARKS.map((benchmark, index) => {
-                const quote = quotes.find((item) => item.symbol === benchmark.symbol);
-                return (
-                  <MotionReveal
-                    key={benchmark.symbol}
-                    delay={(index + 1) * 0.09}
-                    className="benchmark-card-reveal"
-                  >
-                    {quote ? (
-                      <MarketCard
-                        q={quote}
-                        active={q?.symbol === quote.symbol}
-                        onSelect={() => {
-                          if (q?.symbol !== quote.symbol) {
-                            setSelected(quote.symbol);
-                            setCompareSymbol(null);
-                            setOutlookOpen(false);
-                          }
-                        }}
-                      />
-                    ) : (
-                      <UnavailableMarketCard benchmark={benchmark} loading={isLoading} />
-                    )}
-                  </MotionReveal>
-                );
-              })}
+            <div className="stock-list" tabIndex={0} role="region" aria-label="Fuel market prices">
+              {BENCHMARKS.map((benchmark) => (
+                <MarketCard
+                  key={benchmark.symbol}
+                  benchmark={benchmark}
+                  quote={quotes.find((quote) => quote.symbol === benchmark.symbol)}
+                  active={q?.symbol === benchmark.symbol}
+                  loading={isLoading}
+                  onSelect={() => {
+                    if (q?.symbol === benchmark.symbol) return;
+                    setSelected(benchmark.symbol);
+                    setCompareSymbol(null);
+                    setOutlookOpen(false);
+                  }}
+                />
+              ))}
             </div>
-            {q && (
-              <MotionReveal
-                key={`${q.symbol}:${comparison?.symbol ?? "price"}`}
-                delay={0.18}
-                className="benchmark-panel-reveal"
+          </div>
+          <div className="benchmark-panel-reveal">
+            {q ? (
+              <article
+                className="benchmark-panel"
+                id="benchmark-detail"
+                aria-label={q.label + " market details"}
+                style={marketStyle(q.symbol)}
               >
-                <article
-                  className="benchmark-panel"
-                  id="benchmark-detail"
-                  aria-label={q.label + " market details"}
-                  style={marketStyle(q.symbol)}
-                >
-                  <div className="benchmark-body" key={q.symbol}>
-                    <div className="benchmark-panel-top">
-                      <div className="benchmark-id">
-                        <h3>{q.label}</h3>
-                        <span className="benchmark-symbol">{q.code}</span>
-                      </div>
-                      <span
-                        className={
-                          "benchmark-trend " +
-                          (trend !== null && trend < 0 ? "negative" : "positive")
-                        }
-                      >
-                        {trend === null ? "—" : percent(trend)} · 30-day change
-                      </span>
-                    </div>
-                    <div className="benchmark-price-row">
-                      <div className="benchmark-price">
-                        {price(q, q.price)}
-                        <small>{q.unit}</small>
-                      </div>
-                      <DailyBadge q={q} />
-                      <span className="benchmark-daily">
-                        Day change{" "}
-                        <b className={q.change >= 0 ? "positive" : "negative"}>
-                          {q.change >= 0 ? "+" : ""}
-                          {number(q.change)}
-                        </b>
-                      </span>
-                    </div>
-                    <div
-                      className="benchmark-compare"
-                      role="group"
-                      aria-label="Compare with another benchmark"
-                    >
-                      <span>Compare with</span>
-                      {BENCHMARKS.filter((benchmark) => benchmark.symbol !== q.symbol).map(
-                        (benchmark) => {
-                          const quote = quotes.find((item) => item.symbol === benchmark.symbol);
-                          return (
-                            <button
-                              type="button"
-                              key={benchmark.symbol}
-                              disabled={!quote}
-                              title={!quote ? "Price data unavailable" : undefined}
-                              aria-pressed={comparison?.symbol === benchmark.symbol}
-                              style={marketStyle(benchmark.symbol)}
-                              onClick={() =>
-                                setCompareSymbol((current) =>
-                                  current === benchmark.symbol ? null : benchmark.symbol,
-                                )
-                              }
-                            >
-                              <i aria-hidden="true" />
-                              {benchmark.label}
-                            </button>
-                          );
-                        },
-                      )}
-                    </div>
-                    {comparison && (
-                      <div className="benchmark-comparison-legend" aria-live="polite">
-                        <span style={marketStyle(q.symbol)}>
-                          <i />
-                          {q.label}
-                        </span>
-                        <span style={marketStyle(comparison.symbol)}>
-                          <i />
-                          {comparison.label}
-                        </span>
-                      </div>
-                    )}
+                <div className="benchmark-body" key={q.symbol}>
+                  <div className="benchmark-id stock-chart-id">
+                    <h3>{q.label}</h3>
+                    <span className="benchmark-symbol">{q.code}</span>
+                  </div>
+                  <div className="fuel-chart-quote">
+                    <b>{price(q, q.price)}</b> <small>{q.unit}</small>
+                  </div>
+                  {tradingViewSymbol ? (
+                    <TradingViewWidget
+                      key={tradingViewSymbol}
+                      symbol={tradingViewSymbol}
+                      label={q.label}
+                      height={272}
+                      title={q.label + " daily spot price chart"}
+                      dailySeries
+                    />
+                  ) : (
                     <MarketChart
-                      key={`${q.symbol}:${comparison?.symbol ?? "price"}`}
+                      key={q.symbol}
                       q={q}
                       comparison={comparison}
+                      comparisonPicker={
+                        <select
+                          className="benchmark-compare-select"
+                          aria-label="Compare with another benchmark"
+                          value={comparison?.symbol ?? ""}
+                          onChange={(event) => setCompareSymbol(event.currentTarget.value || null)}
+                        >
+                          <option value="">Compare with…</option>
+                          {BENCHMARKS.filter((benchmark) => benchmark.symbol !== q.symbol).map(
+                            (benchmark) => (
+                              <option
+                                key={benchmark.symbol}
+                                value={benchmark.symbol}
+                                disabled={
+                                  !quotes.some((quote) => quote.symbol === benchmark.symbol)
+                                }
+                              >
+                                {benchmark.label}
+                              </option>
+                            ),
+                          )}
+                        </select>
+                      }
                       range={historyRange}
                       onRangeChange={setHistoryRange}
                     />
-                    <MarketStats q={q} />
-                  </div>
-                  <p className="benchmark-why">
-                    <b>Why it matters:</b>{" "}
-                    {q.symbol === "eia:wti" || q.symbol === "eia:brent"
-                      ? "Crude oil prices help explain the relative economics of biodiesel, renewable diesel and ethanol blending."
-                      : q.symbol === "eia:nyh-ulsd"
-                        ? "Ultra-low-sulfur diesel is the fossil fuel that biodiesel and renewable diesel replace, so its price sets the baseline they compete against."
-                        : q.symbol === "eia:usgc-jet"
-                          ? "Conventional jet fuel is the price sustainable aviation fuel competes with; the gap between them drives SAF mandates and credits."
-                          : "Natural gas is an operating cost for biofuel plants and a benchmark for renewable natural gas markets."}
-                    <br />
-                    <small>
-                      Source:{" "}
-                      <a href={q.sourceUrl} target="_blank" rel="noopener noreferrer">
-                        U.S. Energy Information Administration
-                      </a>{" "}
-                      daily spot price, series {q.code.replace(/^EIA /, "")}.
-                      {q.releasedAt
-                        ? ` Released ${new Date(q.releasedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}; EIA publishes weekly.`
-                        : ""}
-                    </small>
-                  </p>
-                  <div className="benchmark-outlook">
+                  )}
+                  <MarketStats q={q} />
+                </div>
+                <div className="benchmark-outlook">
+                  <div className="benchmark-footer">
+                    <a
+                      className="benchmark-source-badge"
+                      href={q.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={q.label + " data from the U.S. Energy Information Administration"}
+                      title="U.S. Energy Information Administration"
+                    >
+                      EIA
+                    </a>
+                    <span
+                      className={
+                        "benchmark-trend " + (trend !== null && trend < 0 ? "negative" : "positive")
+                      }
+                    >
+                      {trend === null ? "—" : percent(trend)} · 30-day change
+                    </span>
                     <button
                       type="button"
                       className="benchmark-ai"
@@ -1179,46 +1157,51 @@ export function OilPricePanel({
                       AI market outlook
                       <ChevronDown size={14} aria-hidden="true" />
                     </button>
-                    <div id={outlookId} hidden={!outlookOpen} className="benchmark-ai-content">
-                      <div className="benchmark-ai-actions">
-                        <span>{q.label}</span>
-                        <button
-                          type="button"
-                          onClick={() => void requestOutlook(q)}
-                          disabled={selectedOutlook?.loading}
-                        >
-                          <RefreshCw size={13} aria-hidden="true" />
-                          Regenerate
-                        </button>
-                        <button type="button" onClick={() => setOutlookOpen(false)}>
-                          <X size={13} aria-hidden="true" />
-                          Close
-                        </button>
-                      </div>
-                      <p aria-live="polite">
-                        {selectedOutlook?.loading ? (
-                          <>
-                            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                            Writing an outlook from the latest price action…
-                          </>
-                        ) : (
-                          selectedOutlook?.error ||
-                          selectedOutlook?.text ||
-                          "Generate an outlook from this market’s current price series."
-                        )}
-                      </p>
-                      <small>
-                        AI-generated from the latest 30-day price series. May contain errors —
-                        always cross-verify before acting.
-                      </small>
-                    </div>
                   </div>
-                </article>
-              </MotionReveal>
+                  <div id={outlookId} hidden={!outlookOpen} className="benchmark-ai-content">
+                    <div className="benchmark-ai-actions">
+                      <span>{q.label}</span>
+                      <button
+                        type="button"
+                        onClick={() => void requestOutlook(q)}
+                        disabled={selectedOutlook?.loading}
+                      >
+                        <RefreshCw size={13} aria-hidden="true" />
+                        Regenerate
+                      </button>
+                      <button type="button" onClick={() => setOutlookOpen(false)}>
+                        <X size={13} aria-hidden="true" />
+                        Close
+                      </button>
+                    </div>
+                    <p aria-live="polite">
+                      {selectedOutlook?.loading ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                          Writing an outlook from the latest price action…
+                        </>
+                      ) : (
+                        selectedOutlook?.error ||
+                        selectedOutlook?.text ||
+                        "Generate an outlook from this market’s current price series."
+                      )}
+                    </p>
+                    <small>
+                      AI-generated from the latest 30-day price series. May contain errors — always
+                      cross-verify before acting.
+                    </small>
+                  </div>
+                </div>
+              </article>
+            ) : (
+              <div className="benchmark-panel benchmark-placeholder" role="status">
+                {isLoading && <Loader2 size={20} className="animate-spin" aria-hidden="true" />}
+                {isLoading ? "Loading benchmark markets…" : "Price feed unavailable right now."}
+              </div>
             )}
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

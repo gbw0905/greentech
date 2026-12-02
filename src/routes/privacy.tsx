@@ -236,6 +236,15 @@ function PrivacyPage() {
               their own policies, not ours. Authentication providers process data under their own
               terms.
             </p>
+            <p className="mt-2">
+              The home page embeds TradingView charts for supported fuel benchmarks and TradingView
+              charts and quotes in the Biofuel stocks tab. TradingView says it receives the page
+              URL, widget type, symbol and IP address. See{" "}
+              <a className="underline" href="https://www.tradingview.com/privacy-policy/">
+                TradingView’s privacy policy
+              </a>{" "}
+              for details.
+            </p>
           </div>
 
           <div>

@@ -8,7 +8,6 @@ import { PolicyMapSection } from "@/features/countries/components/PolicyMapSecti
 import { ProgramRibbon } from "@/features/home/components/ProgramRibbon";
 
 import { OilPricePanel } from "@/features/markets/components/OilPricePanel";
-import { getOilPricesFn } from "@/features/markets/oil-server-functions";
 
 import { useVisitTracker } from "@/features/traffic/hooks/useVisitTracker";
 import { IndustryCarousel } from "@/features/home/components/IndustryCarousel";
@@ -29,14 +28,11 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    const [{ feed }, market] = await Promise.all([
-      loadNavigationFeed(context.queryClient),
-      getOilPricesFn().catch(() => null),
-    ]);
+    const { feed } = await loadNavigationFeed(context.queryClient);
     // The first feed load can populate an empty archive; count after it completes.
     const stats = await getHomeStats().catch(() => null);
     // The annual report can take six seconds. Refresh it after hydration, not before first paint.
-    return { feed, market, stats, marketValue: BIOENERGY_MARKET_VALUE_BASELINE };
+    return { feed, stats, marketValue: BIOENERGY_MARKET_VALUE_BASELINE };
   },
   head: () => ({
     meta: [
@@ -84,7 +80,6 @@ function Dashboard() {
   useVisitTracker();
   const {
     feed: initialFeed,
-    market: initialMarket,
     stats: initialStats,
     marketValue: initialMarketValue,
   } = Route.useLoaderData();
@@ -116,7 +111,7 @@ function Dashboard() {
       <HomeHero stats={stats ?? null} marketValue={marketValue ?? null} />
 
       <section id="markets" className="benchmark-section" aria-labelledby="markets-title">
-        <OilPricePanel initialMarket={initialMarket} />
+        <OilPricePanel />
       </section>
 
       <ProgramRibbon />

@@ -1,42 +1,54 @@
-import { useEffect, useRef } from "react";
+import { createElement, useEffect, useRef } from "react";
 
-/**
- * TradingView's free embeddable widget. TradingView licenses the (delayed)
- * exchange data for these embeds, on condition that its attribution link stays
- * visible — do not hide or restyle `.tradingview-widget-copyright` away.
- * https://www.tradingview.com/widget-docs/
- */
 export function TradingViewWidget({
-  widget,
-  config,
+  symbol,
+  label,
   height,
   title,
+  dailySeries = false,
+  period,
 }: {
-  /** Script name, e.g. "symbol-overview" → embed-widget-symbol-overview.js */
-  widget: string;
-  config: Record<string, unknown>;
+  symbol: string;
+  label: string;
   height: number;
   title: string;
+  dailySeries?: boolean;
+  period?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const configJson = JSON.stringify(config);
 
   useEffect(() => {
     const node = host.current;
-    // Re-running with the same config (React strict mode) must not detach a
-    // script that is still loading, or the embed throws on a null parent.
-    if (!node || node.dataset["config"] === configJson) return;
-    node.dataset["config"] = configJson;
-    node.replaceChildren();
-    // The embed script replaces itself with a 100%-height frame, so the host
-    // element carries the fixed height.
+    // Strict Mode re-runs effects. Don't detach the vendor script while it loads.
+    if (!node || node.dataset["symbol"] === symbol) return;
+    node.dataset["symbol"] = symbol;
     const script = document.createElement("script");
-    script.src = `https://s3.tradingview.com/external-embedding/embed-widget-${widget}.js`;
-    script.type = "text/javascript";
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
     script.async = true;
-    script.textContent = configJson;
-    node.appendChild(script);
-  }, [widget, configJson]);
+    script.textContent = JSON.stringify({
+      symbols: [[label, symbol + "|" + (period ?? "1M")]],
+      chartOnly: dailySeries,
+      hideDateRanges: period !== undefined,
+      width: "100%",
+      height: "100%",
+      locale: "en",
+      colorTheme: "light",
+      isTransparent: true,
+      autosize: true,
+      showVolume: false,
+      chartType: "area",
+      changeMode: "price-and-percent",
+      dateRanges: [
+        ...(dailySeries ? [] : ["1d|1"]),
+        dailySeries ? "1m|1D" : "1m|30",
+        dailySeries ? "3m|1D" : "3m|60",
+        "12m|1D",
+        "60m|1W",
+        "all|1M",
+      ],
+    });
+    node.replaceChildren(script);
+  }, [symbol, label, dailySeries, period]);
 
   return (
     <div className="tradingview-widget-container" aria-label={title}>
@@ -46,9 +58,18 @@ export function TradingViewWidget({
           <span className="blue-text">Track all markets on TradingView</span>
         </a>
       </div>
-      <p style={{ fontSize: 12, opacity: 0.75, marginTop: 2 }}>
-        Share prices are delayed by the exchanges (typically 15 minutes or more).
-      </p>
     </div>
   );
+}
+
+export function TradingViewTicker({ symbol, onSelect }: { symbol: string; onSelect: () => void }) {
+  return createElement("tv-single-ticker", {
+    symbol,
+    theme: "light",
+    "hide-market-status": "",
+    "ontv-link-open": (event: Event) => {
+      event.preventDefault();
+      onSelect();
+    },
+  });
 }
