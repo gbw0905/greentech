@@ -25,7 +25,7 @@
 
 ## Things that should not change
 - Preserve calculator formulas, authentication, server-side premium checks, and unrelated developer changes.
-- Do not force-push or rewrite published history; the repository syncs with Lovable.
+- Do not force-push or rewrite published history.
 - Keep environment secrets out of Git.
 
 ## Verification results
