@@ -4,7 +4,7 @@ import { InformationPage } from "@/components/InformationPage";
 import { publications, publicationTypes } from "@/features/insights/publications";
 import "@/features/insights/insights.css";
 
-const title = "GBW Insights";
+const title = "Blogs";
 const description = "Reports, analysis and brief updates on global bioenergy policy and markets.";
 
 export const Route = createFileRoute("/about/blog")({
