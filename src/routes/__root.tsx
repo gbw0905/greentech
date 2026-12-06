@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -178,6 +179,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // The admin portal has its own frame (AdminGate), without the public header and footer.
+  const admin = pathname === "/admin" || pathname.startsWith("/admin/");
   return (
     <html lang="en">
       <head>
@@ -186,7 +190,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         <QueryClientProvider client={queryClient}>
           {posthogToken ? <PostHogIdentity /> : null}
-          <SiteLayout>{children}</SiteLayout>
+          {admin ? children : <SiteLayout>{children}</SiteLayout>}
         </QueryClientProvider>
         <Scripts />
       </body>

@@ -1,0 +1,98 @@
+ADMIN PORTAL PLAN — Global Bioenergy Watch
+Last updated: 2026-12-07
+
+======================================================================
+GOAL
+======================================================================
+A separate admin portal on its own subdomain:
+  https://admin.globalbioenergywatch.org
+- Same codebase and same Vercel project as the main site (no separate app).
+- When logged in with an admin email, the profile page shows an
+  "Open admin portal" button that navigates to the portal.
+- Typing the admin subdomain directly shows an admin LOGIN SCREEN.
+
+======================================================================
+HOW ADMIN ACCESS WORKS (already existed)
+======================================================================
+- Server-only env var ADMIN_EMAILS (comma separated). Email must be confirmed.
+  Locally: ADMIN_EMAILS=shahisdev@gmail.com (in .env)
+- src/features/admin/admin-access.server.ts  -> adminFromRequest()
+- src/features/admin/server-functions.ts     -> getAdminAccessFn()
+- Existing admin page: /admin/civanta-audit (API: /api/admin/civanta-audit)
+- Non-admins get a 404 on admin routes.
+
+======================================================================
+DONE (on branch `shah`, NOT committed / NOT pushed as of 2026-12-05)
+======================================================================
+1. Profile button — src/routes/profile.tsx
+   Admin-only card "Admin portal" with "Open admin portal" button.
+2. src/features/admin/useAdminAccess.ts
+   - useAdminAccess() hook (calls getAdminAccessFn via react-query)
+   - ADMIN_PORTAL_URL = VITE_ADMIN_PORTAL_URL || "/admin"
+3. src/routes/admin.index.tsx
+   Basic /admin home page (links to CIVanta audit). 404 for non-admins.
+4. Shared login cookies — src/integrations/supabase/cookie-client.server.ts
+   - If env COOKIE_DOMAIN is set (e.g. ".globalbioenergywatch.org") and the
+     request host belongs to it, auth cookies get that domain so the session
+     is shared with the admin subdomain.
+   - Not applied on localhost / *.vercel.app previews.
+   - Also expires the old host-only cookie so it can't shadow the new one.
+   - Note: already-logged-in users get the shared cookie on next session
+     refresh (up to ~1h); signing out and in fixes it immediately.
+Checks passed: tsc, eslint, build, 333/333 tests.
+
+======================================================================
+DONE 2026-12-07 (branch `shah`, NOT committed / NOT pushed)
+======================================================================
+A. Admin gate — src/routes/admin.tsx (layout for every /admin page)
+   + src/features/admin/AdminGate.tsx
+   - Not signed in        -> admin login (email/password, Google, Microsoft;
+                             no sign-up). OAuth returns via
+                             /api/auth/callback?next=/admin.
+   - Signed in, not admin -> "No admin access" page with Sign out.
+   - Admin                -> portal with its own top bar (Home, CIVanta
+                             audit, View site, Sign out). No public header/
+                             footer (__root.tsx skips SiteLayout on /admin).
+   - Child routes no longer 404 on their own; the layout gates them and the
+     admin APIs still check ADMIN_EMAILS server-side.
+B. Host routing — src/features/admin/admin-host.ts, used in src/server.ts
+   Only active when VITE_ADMIN_PORTAL_URL is an absolute URL.
+   - admin host "/"             -> 302 /admin
+   - admin host public pages    -> 302 to the main site, same path
+   - admin host /admin, /api/*, /_serverFn/*, static files -> served
+   - main site (+ www) /admin*  -> 302 to the admin host, same path
+   - localhost / *.vercel.app   -> untouched, /admin works there
+   - admin host responses get X-Robots-Tag: noindex, nofollow
+   Tests: tests/admin-host.test.mjs
+
+======================================================================
+TODO (code)
+======================================================================
+C. Move more admin tools under the /admin portal (add them to the top bar
+   in AdminGate.tsx).
+
+======================================================================
+TODO (setup — user does this)
+======================================================================
+DNS is at name.com (nameservers ns*.name.com). Main site already on Vercel.
+
+1. [DONE 2026-12-07] DNS CNAME admin -> Vercel, HTTPS works.
+   Vercel -> project -> Settings -> Domains -> Add Domain
+   admin.globalbioenergywatch.org  (Production, no redirect)
+   Copy the CNAME value Vercel shows (looks like ...vercel-dns-017.com).
+2. name.com -> My Domains -> globalbioenergywatch.org -> Manage DNS Records
+   Type: CNAME | Host: admin | Answer: <value from Vercel> | TTL: 300
+   Verify: dig +short admin.globalbioenergywatch.org
+3. Vercel -> Settings -> Environment Variables (Production):
+   COOKIE_DOMAIN=.globalbioenergywatch.org
+   VITE_ADMIN_PORTAL_URL=https://admin.globalbioenergywatch.org
+   ADMIN_EMAILS=<admin emails>   (confirm it is set)
+4. Supabase -> Authentication -> URL Configuration -> Redirect URLs:
+   https://admin.globalbioenergywatch.org/**
+5. Redeploy (VITE_ vars are baked in at build time).
+
+======================================================================
+RULES
+======================================================================
+- Never push / open PRs unless the user explicitly says so.
+- Don't rewrite pushed history; production deploys from main on Vercel.

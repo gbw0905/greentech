@@ -8,12 +8,15 @@ export const Route = createFileRoute("/api/auth/callback")({
         const url = new URL(request.url);
         const code = url.searchParams.get("code");
         const origin = url.origin;
-        const next = url.searchParams.get("next") === "/pricing" ? "/pricing" : "/";
+        const requested = url.searchParams.get("next");
+        const next = requested === "/pricing" || requested === "/admin" ? requested : "/";
+        // Admin sign-ins report errors on the admin login screen, not the public /auth page.
+        const errorPage = next === "/admin" ? "/admin" : "/auth";
 
         if (!code) {
           return new Response(null, {
             status: 302,
-            headers: { location: `${origin}/auth?error=missing_code` },
+            headers: { location: `${origin}${errorPage}?error=missing_code` },
           });
         }
 
@@ -24,7 +27,9 @@ export const Route = createFileRoute("/api/auth/callback")({
           return applyToResponse(
             new Response(null, {
               status: 302,
-              headers: { location: `${origin}/auth?error=Sign-in%20could%20not%20be%20completed` },
+              headers: {
+                location: `${origin}${errorPage}?error=Sign-in%20could%20not%20be%20completed`,
+              },
             }),
           );
         }

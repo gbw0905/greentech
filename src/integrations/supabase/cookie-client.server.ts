@@ -9,11 +9,25 @@ const COOKIE_OPTIONS = {
   maxAge: 60 * 60 * 24 * 7, // 7 days
 };
 
+/**
+ * Parent domain for auth cookies (e.g. ".globalbioenergywatch.org") so the session is shared
+ * with subdomains like admin. Only applied when the request host belongs to it, so local dev
+ * and *.vercel.app previews keep host-only cookies.
+ */
+function sharedCookieDomain(request: Request) {
+  const domain = process.env["COOKIE_DOMAIN"]?.trim().toLowerCase();
+  if (!domain) return undefined;
+  const host = new URL(request.url).hostname.toLowerCase();
+  const bare = domain.replace(/^\./, "");
+  return host === bare || host.endsWith(`.${bare}`) ? domain : undefined;
+}
+
 export function createCookieClient(request: Request) {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY");
 
+  const domain = sharedCookieDomain(request);
   const responseCookies: string[] = [];
 
   const client = createServerClient<Database>(url, key, {
@@ -24,10 +38,15 @@ export function createCookieClient(request: Request) {
       },
       setAll(cookies) {
         for (const { name, value, options } of cookies) {
+          if (domain) {
+            // Expire any older host-only copy so it can't shadow the shared cookie.
+            responseCookies.push(serializeCookieHeader(name, "", { ...COOKIE_OPTIONS, maxAge: 0 }));
+          }
           responseCookies.push(
             serializeCookieHeader(name, value, {
               ...options,
               ...COOKIE_OPTIONS,
+              ...(domain ? { domain } : {}),
               maxAge: options.maxAge === 0 ? 0 : COOKIE_OPTIONS.maxAge,
             }),
           );

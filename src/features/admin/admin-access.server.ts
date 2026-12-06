@@ -12,15 +12,26 @@ function adminEmails() {
 
 export type Admin = { userId: string; email: string };
 
-/** The signed-in admin for this request, or null for everyone else. */
-export async function adminFromRequest(request: Request): Promise<Admin | null> {
+export type AdminStatus = { signedIn: boolean; email: string | null; admin: Admin | null };
+
+/** Who is signed in for this request and whether they are an admin. */
+export async function adminStatusFromRequest(request: Request): Promise<AdminStatus> {
   try {
     const { client } = createCookieClient(request);
     const { data, error } = await client.auth.getUser();
-    const email = data.user?.email?.toLowerCase();
-    if (error || !data.user?.email_confirmed_at || !email || !adminEmails().has(email)) return null;
-    return { userId: data.user.id, email };
+    if (error || !data.user) return { signedIn: false, email: null, admin: null };
+    const email = data.user.email?.toLowerCase() ?? null;
+    const admin =
+      data.user.email_confirmed_at && email && adminEmails().has(email)
+        ? { userId: data.user.id, email }
+        : null;
+    return { signedIn: true, email, admin };
   } catch {
-    return null;
+    return { signedIn: false, email: null, admin: null };
   }
+}
+
+/** The signed-in admin for this request, or null for everyone else. */
+export async function adminFromRequest(request: Request): Promise<Admin | null> {
+  return (await adminStatusFromRequest(request)).admin;
 }

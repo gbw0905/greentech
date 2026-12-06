@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CalculationHistoryRouteImport } from './routes/calculation-history'
@@ -38,6 +39,7 @@ import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AboutIndexRouteImport } from './routes/about.index'
 import { Route as AboutMissionVisionRouteImport } from './routes/about.mission-vision'
 import { Route as AboutTeamRouteImport } from './routes/about.team'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCivantaAuditRouteImport } from './routes/admin.civanta-audit'
 import { Route as AlertsConfirmRouteImport } from './routes/alerts.confirm'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
@@ -83,6 +85,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssistantRoute = AssistantRouteImport.update({
@@ -220,10 +227,15 @@ const AboutTeamRoute = AboutTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AboutRoute,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCivantaAuditRoute = AdminCivantaAuditRouteImport.update({
-  id: '/admin/civanta-audit',
-  path: '/admin/civanta-audit',
-  getParentRoute: () => rootRouteImport,
+  id: '/civanta-audit',
+  path: '/civanta-audit',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AlertsConfirmRoute = AlertsConfirmRouteImport.update({
   id: '/alerts/confirm',
@@ -410,6 +422,7 @@ const CountriesSlugUpdatesRoute = CountriesSlugUpdatesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/assistant': typeof AssistantRouteWithChildren
   '/auth': typeof AuthRoute
   '/calculation-history': typeof CalculationHistoryRoute
@@ -452,6 +465,7 @@ export interface FileRoutesByFullPath {
   '/countries/$slug': typeof CountriesSlugRouteWithChildren
   '/supply/$panel': typeof SupplyPanelRoute
   '/about/': typeof AboutIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -517,6 +531,7 @@ export interface FileRoutesByTo {
   '/civanta/optimizer': typeof CivantaOptimizerRoute
   '/supply/$panel': typeof SupplyPanelRoute
   '/about': typeof AboutIndexRoute
+  '/admin': typeof AdminIndexRoute
   '/supply': typeof SupplyIndexRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -543,6 +558,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/assistant': typeof AssistantRouteWithChildren
   '/auth': typeof AuthRoute
   '/calculation-history': typeof CalculationHistoryRoute
@@ -585,6 +601,7 @@ export interface FileRoutesById {
   '/countries/$slug': typeof CountriesSlugRouteWithChildren
   '/supply/$panel': typeof SupplyPanelRoute
   '/about/': typeof AboutIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -612,6 +629,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/admin'
     | '/assistant'
     | '/auth'
     | '/calculation-history'
@@ -654,6 +672,7 @@ export interface FileRouteTypes {
     | '/countries/$slug'
     | '/supply/$panel'
     | '/about/'
+    | '/admin/'
     | '/supply/'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -719,6 +738,7 @@ export interface FileRouteTypes {
     | '/civanta/optimizer'
     | '/supply/$panel'
     | '/about'
+    | '/admin'
     | '/supply'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -744,6 +764,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/assistant'
     | '/auth'
     | '/calculation-history'
@@ -786,6 +807,7 @@ export interface FileRouteTypes {
     | '/countries/$slug'
     | '/supply/$panel'
     | '/about/'
+    | '/admin/'
     | '/supply/'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -812,6 +834,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
   AssistantRoute: typeof AssistantRouteWithChildren
   AuthRoute: typeof AuthRoute
   CalculationHistoryRoute: typeof CalculationHistoryRoute
@@ -836,7 +859,6 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TimelineRoute: typeof TimelineRoute
   VideosRoute: typeof VideosRoute
-  AdminCivantaAuditRoute: typeof AdminCivantaAuditRoute
   AlertsConfirmRoute: typeof AlertsConfirmRoute
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -884,6 +906,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assistant': {
@@ -1075,12 +1104,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutTeamRouteImport
       parentRoute: typeof AboutRoute
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/civanta-audit': {
       id: '/admin/civanta-audit'
-      path: '/admin/civanta-audit'
+      path: '/civanta-audit'
       fullPath: '/admin/civanta-audit'
       preLoaderRoute: typeof AdminCivantaAuditRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/alerts/confirm': {
       id: '/alerts/confirm'
@@ -1344,6 +1380,18 @@ const AboutRouteChildren: AboutRouteChildren = {
 
 const AboutRouteWithChildren = AboutRoute._addFileChildren(AboutRouteChildren)
 
+interface AdminRouteChildren {
+  AdminCivantaAuditRoute: typeof AdminCivantaAuditRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminCivantaAuditRoute: AdminCivantaAuditRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface AssistantRouteChildren {
   AssistantThreadIdRoute: typeof AssistantThreadIdRoute
 }
@@ -1375,6 +1423,7 @@ const CountriesSlugRouteWithChildren = CountriesSlugRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
   AssistantRoute: AssistantRouteWithChildren,
   AuthRoute: AuthRoute,
   CalculationHistoryRoute: CalculationHistoryRoute,
@@ -1399,7 +1448,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TimelineRoute: TimelineRoute,
   VideosRoute: VideosRoute,
-  AdminCivantaAuditRoute: AdminCivantaAuditRoute,
   AlertsConfirmRoute: AlertsConfirmRoute,
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   ApiChatRoute: ApiChatRoute,
