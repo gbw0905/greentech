@@ -204,7 +204,7 @@ export function AdminNoAccess({ email }: { email: string | null }) {
   );
 }
 
-/** Portal frame for admins: top bar with navigation and sign out, no public site chrome. */
+/** Portal frame for admins: top bar with the brand (links home) and sign out, no public site chrome. */
 export function AdminShell({ email, children }: { email: string | null; children: ReactNode }) {
   return (
     <div className="admin-shell">
@@ -212,13 +212,6 @@ export function AdminShell({ email, children }: { email: string | null; children
         <Link to="/admin" className="admin-topbar-home">
           <AdminBrand />
         </Link>
-        <nav className="admin-topbar-nav" aria-label="Admin">
-          <Link to="/admin" activeOptions={{ exact: true }}>
-            Home
-          </Link>
-          <Link to="/admin/users">Users &amp; Pro</Link>
-          <Link to="/admin/civanta-audit">CIVanta audit</Link>
-        </nav>
         <div className="admin-topbar-user">
           {email ? <span className="admin-topbar-email">{email}</span> : null}
           <a href={SITE_URL} className="admin-topbar-link">

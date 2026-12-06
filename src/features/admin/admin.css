@@ -390,24 +390,6 @@
 .admin-topbar-home {
   text-decoration: none;
 }
-.admin-topbar-nav {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.admin-topbar-nav a {
-  border-radius: 8px;
-  padding: 6px 10px;
-  color: #526b79;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.admin-topbar-nav a:hover,
-.admin-topbar-nav a[data-status="active"] {
-  background: #e2f4ed;
-  color: #12715b;
-}
 .admin-topbar-user {
   display: flex;
   align-items: center;
