@@ -68,6 +68,9 @@ export function IntelligenceFooter() {
                 <Link to="/about">About us</Link>
               </li>
               <li>
+                <Link to="/about/blog">Insights</Link>
+              </li>
+              <li>
                 <Link to="/about/mission-vision">Mission &amp; vision</Link>
               </li>
               <li>
