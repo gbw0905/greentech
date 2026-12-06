@@ -19,6 +19,7 @@ import {
   RevokeProButton,
 } from "@/features/admin/ProAccess";
 import { useFlash } from "@/features/admin/useFlash";
+import { AdminDialog } from "@/features/admin/AdminDialog";
 
 const FILTERS: { value: UserFilter; label: string }[] = [
   { value: "leads", label: "Using calculator, no Pro" },
@@ -68,24 +69,22 @@ export function UsersPage({ users }: { users: AdminUserRow[] }) {
         <button
           type="button"
           className="admin-button secondary"
-          aria-expanded={grantByEmail}
-          onClick={() => setGrantByEmail((open) => !open)}
+          aria-haspopup="dialog"
+          onClick={() => setGrantByEmail(true)}
         >
           <Plus size={16} aria-hidden="true" />
           Grant Pro by email
         </button>
       </header>
 
-      {grantByEmail ? (
-        <section className="admin-card">
-          <h2>Grant Pro by email</h2>
-          <p className="admin-muted">
-            Works for people who haven't signed up yet: Pro turns on when they sign in with this
-            email.
-          </p>
-          <GrantProForm askEmail onDone={done} onCancel={() => setGrantByEmail(false)} />
-        </section>
-      ) : null}
+      <AdminDialog
+        open={grantByEmail}
+        title="Grant Pro by email"
+        description="Works for people who haven't signed up yet: Pro turns on when they sign in with this email."
+        onClose={() => setGrantByEmail(false)}
+      >
+        <GrantProForm askEmail onDone={done} onCancel={() => setGrantByEmail(false)} />
+      </AdminDialog>
 
       {flash.banner}
 
@@ -109,7 +108,7 @@ export function UsersPage({ users }: { users: AdminUserRow[] }) {
       </div>
 
       <section className="admin-card">
-        <div className="admin-card-heading">
+        <div className="admin-card-heading admin-users-toolbar">
           <div className="admin-segmented" role="group" aria-label="Filter users">
             {FILTERS.map((option) => (
               <button
@@ -179,19 +178,23 @@ export function UsersPage({ users }: { users: AdminUserRow[] }) {
                         <ProBadge pro={user.pro} />
                       </td>
                       <td className="admin-row-actions">
-                        {user.pro.status === "builtin" ? null : user.pro.status === "pro" ? (
-                          <RevokeProButton email={user.email} onDone={done} />
-                        ) : (
-                          <button
-                            type="button"
-                            className="admin-button"
-                            aria-expanded={granting === user.email}
-                            onClick={() => setGranting(granting === user.email ? null : user.email)}
-                          >
-                            Grant Pro
-                          </button>
-                        )}
-                        <EmailUserButton email={user.email} />
+                        <div>
+                          {user.pro.status === "builtin" ? null : user.pro.status === "pro" ? (
+                            <RevokeProButton email={user.email} onDone={done} />
+                          ) : (
+                            <button
+                              type="button"
+                              className="admin-button"
+                              aria-expanded={granting === user.email}
+                              onClick={() =>
+                                setGranting(granting === user.email ? null : user.email)
+                              }
+                            >
+                              Grant Pro
+                            </button>
+                          )}
+                          <EmailUserButton email={user.email} />
+                        </div>
                       </td>
                     </tr>
                     {granting === user.email ? (
