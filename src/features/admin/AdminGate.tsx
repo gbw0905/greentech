@@ -216,6 +216,7 @@ export function AdminShell({ email, children }: { email: string | null; children
           <Link to="/admin" activeOptions={{ exact: true }}>
             Home
           </Link>
+          <Link to="/admin/users">Users &amp; Pro</Link>
           <Link to="/admin/civanta-audit">CIVanta audit</Link>
         </nav>
         <div className="admin-topbar-user">

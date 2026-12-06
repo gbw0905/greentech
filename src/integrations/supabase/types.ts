@@ -791,11 +791,42 @@ export type Database = {
         }
         Relationships: []
       }
+      premium_member_events: {
+        Row: {
+          action: string
+          actor_email: string
+          created_at: string
+          email: string
+          expires_at: string | null
+          id: string
+          note: string | null
+        }
+        Insert: {
+          action: string
+          actor_email: string
+          created_at?: string
+          email: string
+          expires_at?: string | null
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          created_at?: string
+          email?: string
+          expires_at?: string | null
+          id?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       premium_members: {
         Row: {
           active: boolean
           created_at: string
           email: string
+          expires_at: string | null
           id: string
           note: string | null
           updated_at: string
@@ -804,6 +835,7 @@ export type Database = {
           active?: boolean
           created_at?: string
           email: string
+          expires_at?: string | null
           id?: string
           note?: string | null
           updated_at?: string
@@ -812,6 +844,7 @@ export type Database = {
           active?: boolean
           created_at?: string
           email?: string
+          expires_at?: string | null
           id?: string
           note?: string | null
           updated_at?: string
@@ -892,6 +925,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_user_activity: {
+        Args: never
+        Returns: {
+          user_id: string
+          plants: number
+          calculations: number
+          ci_runs: number
+          last_activity: string | null
+        }[]
+      }
       replace_chat_transcript: {
         Args: { p_thread_id: string; p_user_id: string; p_title: string; p_messages: Json }
         Returns: undefined

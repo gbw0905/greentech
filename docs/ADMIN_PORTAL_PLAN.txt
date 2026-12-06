@@ -66,6 +66,32 @@ B. Host routing — src/features/admin/admin-host.ts, used in src/server.ts
    Tests: tests/admin-host.test.mjs
 
 ======================================================================
+DONE 2026-12-07 — Phase 1: Users & Pro access (branch `shah`, uncommitted)
+======================================================================
+- /admin/users: every account with sign-up date, last activity, plant /
+  calculation / CI-run counts and Pro status. Filters: All, "Using
+  calculator, no Pro" (leads), Pro; search by email/name.
+  Grant Pro (expiry: none / 14 / 30 / 90 days / 1 year / date, plus note),
+  Revoke Pro, and "Grant Pro by email" for people with no account yet.
+- /admin/users/$userId: profile, Pro access + history (who granted/revoked,
+  when), their plants, recent calculations, saved CI runs.
+- Pro now respects premium_members.expires_at (src/features/premium/
+  pro-status.ts). The two built-in Pro emails stay in code and show as
+  "Pro (built-in)"; they can't be changed from the portal.
+- Code: src/features/admin/{users.server.ts,users-contracts.ts,
+  UsersPage.tsx,UserDetailPage.tsx,ProAccess.tsx}, server functions in
+  server-functions.ts (each re-checks ADMIN_EMAILS).
+- Tests: tests/admin-users.test.mjs, tests/premium-access.test.mjs.
+- REQUIRES migration supabase/migrations/20261207120000_premium_admin.sql
+  (expires_at column, premium_member_events log table,
+  admin_user_activity() function). Without it the Users page shows an
+  error; Pro checks keep working.
+
+NEXT (Phase 2 ideas): in-app "Request Pro" button + Requests queue in the
+admin portal, move built-in Pro emails into the table, optional email to the
+user when Pro is granted.
+
+======================================================================
 TODO (code)
 ======================================================================
 C. Move more admin tools under the /admin portal (add them to the top bar

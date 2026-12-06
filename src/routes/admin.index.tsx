@@ -22,6 +22,16 @@ function AdminHome() {
         <p>Internal tools for running Global Bioenergy Watch.</p>
       </header>
       <section className="admin-card">
+        <h2>Users &amp; Pro access</h2>
+        <p className="admin-muted">
+          See who is using the calculator, then grant or revoke Pro access.
+        </p>
+        <Link to="/admin/users" className="admin-button">
+          Open users
+          <ArrowRight size={16} />
+        </Link>
+      </section>
+      <section className="admin-card">
         <h2>CIVanta engine audit</h2>
         <p className="admin-muted">
           Check the calculation manual or review workbook against the live CIVanta engine.

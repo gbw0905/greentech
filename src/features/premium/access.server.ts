@@ -1,8 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-
-const CALCULATOR_OWNER_EMAIL = "asifurp09@gmail.com";
-const PRO_MEMBER_EMAILS = new Set(["asifhasan973@gmail.com", "info@globalbioenergywatch.org"]);
+import { CALCULATOR_OWNER_EMAIL, PRO_MEMBER_EMAILS, isProActive } from "./pro-status.ts";
 
 /** Shared policy for authenticated server functions and the embedded workspace. */
 export async function premiumStatusForEmail(
@@ -21,10 +19,11 @@ export async function premiumStatusForEmail(
   ) {
     return { premium: true, canEdit: false };
   }
+  // "*" rather than naming expires_at, so this keeps working before that column's migration runs.
   const { data, error } = await supabase
     .from("premium_members")
-    .select("active")
+    .select("*")
     .eq("email", email)
     .maybeSingle();
-  return { premium: !error && data?.active === true, canEdit: false };
+  return { premium: !error && isProActive(data), canEdit: false };
 }

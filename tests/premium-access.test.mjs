@@ -3,19 +3,22 @@ import assert from "node:assert/strict";
 import { premiumStatusForEmail } from "../src/features/premium/access.server.ts";
 
 const request = new Request("https://globalbioenergywatch.org/civanta-new");
-function database(active, error = null) {
+function database(active, error = null, expiresAt = null) {
   return {
     from(table) {
       assert.equal(table, "premium_members");
       return {
         select(column) {
-          assert.equal(column, "active");
+          assert.equal(column, "*");
           return {
             eq(column, email) {
               assert.equal(column, "email");
               assert.equal(email, "member@example.com");
               return {
-                maybeSingle: async () => ({ data: active === null ? null : { active }, error }),
+                maybeSingle: async () => ({
+                  data: active === null ? null : { active, expires_at: expiresAt },
+                  error,
+                }),
               };
             },
           };
@@ -24,6 +27,21 @@ function database(active, error = null) {
     },
   };
 }
+test("an expired premium membership no longer grants access", async () => {
+  const past = new Date(Date.now() - 60_000).toISOString();
+  const future = new Date(Date.now() + 60_000).toISOString();
+  assert.equal(
+    (await premiumStatusForEmail(database(true, null, past), "member@example.com", request))
+      .premium,
+    false,
+  );
+  assert.equal(
+    (await premiumStatusForEmail(database(true, null, future), "member@example.com", request))
+      .premium,
+    true,
+  );
+});
+
 test("only an active premium membership grants a normal authenticated account access", async () => {
   for (const active of [true, false, null]) {
     assert.equal(
