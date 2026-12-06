@@ -13,6 +13,11 @@ import {
   requestNonce,
   secureResponse,
 } from "@/infrastructure/http/server/response-security.server";
+import { adminHostRedirect, adminPortalHost } from "@/features/admin/admin-host";
+
+const adminHost = adminPortalHost(
+  import.meta.env["VITE_ADMIN_PORTAL_URL"] || process.env["VITE_ADMIN_PORTAL_URL"],
+);
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -60,10 +65,26 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const nonce = randomBytes(18).toString("base64");
+    const url = new URL(request.url);
+    const redirectTo = adminHostRedirect(url, adminHost);
+    if (redirectTo) {
+      return secureResponse(
+        request,
+        new Response(null, { status: 302, headers: { location: redirectTo } }),
+        nonce,
+      );
+    }
     try {
       const handler = await getServerEntry();
       const response = await requestNonce.run(nonce, () => handler.fetch(request, env, ctx));
-      return secureResponse(request, await normalizeCatastrophicSsrResponse(response), nonce);
+      const secured = secureResponse(
+        request,
+        await normalizeCatastrophicSsrResponse(response),
+        nonce,
+      );
+      // Keep the admin subdomain out of search engines.
+      if (url.hostname === adminHost) secured.headers.set("x-robots-tag", "noindex, nofollow");
+      return secured;
     } catch (error) {
       console.error(error);
       logSsrRequestFailed();

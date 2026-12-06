@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, LayoutDashboard } from "lucide-react";
+import { ArrowRight, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import { usePremium } from "@/features/premium/hooks/usePremium";
+import { ADMIN_PORTAL_URL, useAdminAccess } from "@/features/admin/useAdminAccess";
 import { MyPlantsPanel } from "@/features/civanta/MyPlantsPanel";
 import { AccountLayout } from "@/features/account/AccountLayout";
 export const Route = createFileRoute("/profile")({
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   const { user, loading } = useAuthSession();
   const access = usePremium();
+  const admin = useAdminAccess();
   const name = user?.full_name || user?.email?.split("@")[0] || "Member";
   const avatar = user?.avatar_url;
   return (
@@ -85,6 +87,19 @@ function ProfilePage() {
               <ArrowRight size={16} />
             </Link>
           </section>
+          {admin && (
+            <section className="account-card">
+              <div className="account-icon">
+                <ShieldCheck size={24} />
+              </div>
+              <h2>Admin portal</h2>
+              <p>You're signed in with an admin account. Manage the site from the admin portal.</p>
+              <a href={ADMIN_PORTAL_URL} className="account-action">
+                Open admin portal
+                <ArrowRight size={16} />
+              </a>
+            </section>
+          )}
         </div>
       ) : (
         <section className="account-card account-empty">

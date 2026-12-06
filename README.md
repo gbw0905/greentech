@@ -1,18 +1,8 @@
 # Biofuel Watch
 
-build a website for me that collects all the updates on biofuel policy globally
+Global biofuel and bioenergy policy tracker with CIVanta carbon-intensity calculators.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://global-bioenergy-watch.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/401a2000-6cee-45a4-88fd-aaa10b540f19).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+**Live app**: https://www.globalbioenergywatch.org
 
 ## Development
 

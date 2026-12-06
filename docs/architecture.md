@@ -34,7 +34,7 @@ src/
 |   `-- ai-elements/     Shared AI/chat presentation primitives
 |-- shared/              Feature-independent data, types and utilities
 |-- infrastructure/      Email, AI quota and telemetry implementations
-|-- integrations/        Supabase and Lovable integration adapters
+|-- integrations/        Supabase integration adapters
 |-- assets/              Images bundled by Vite
 |-- lib/utils.ts         Shadcn `cn()` utility
 |-- router.tsx           TanStack Router construction
@@ -135,13 +135,12 @@ features:
 
 - `ai/quota.server.ts` provides in-memory AI request throttling.
 - `email/` contains the email registry, renderer/sender and email templates.
-- `telemetry/` captures server errors and reports Lovable client errors.
+- `telemetry/` captures errors and sends logs and AI traces to PostHog.
 
 `src/integrations/` contains vendor-specific application adapters:
 
 - `integrations/supabase/` provides browser/server clients, authentication
   middleware, generated database types and preview authentication storage.
-- `integrations/lovable/` contains the Lovable integration entrypoint.
 
 ## Backend location
 
@@ -192,13 +191,12 @@ Rules enforced by the current layout:
 The application still contains provider-specific runtime dependencies:
 
 - Supabase provides PostgreSQL, authentication and service-role operations.
-- The assistant uses Lovable's AI gateway and `LOVABLE_API_KEY`.
-- LinkedIn draft publishing uses Lovable's LinkedIn connector gateway.
-- MCP uses `@lovable.dev/mcp-js`.
-- Some client telemetry and OAuth flows remain Lovable-specific.
+- The assistant and CIVanta audit call Google Gemini with `GEMINI_API_KEY`.
+- PostHog receives analytics, errors, logs and AI traces.
+- OAuth sign-in goes through Supabase Auth.
 
 These dependencies affect deployment portability even though their code is now
-isolated. Moving from Lovable/Vercel to another server requires configuring or
+isolated. Moving from Vercel to another server requires configuring or
 replacing these providers; it does not require reorganizing the feature code.
 
 ## Verification status
