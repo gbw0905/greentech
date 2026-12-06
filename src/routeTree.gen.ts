@@ -57,6 +57,8 @@ import { Route as CivantaOptimizerRouteImport } from './routes/civanta_.optimize
 import { Route as CountriesSlugRouteImport } from './routes/countries.$slug'
 import { Route as SupplyIndexRouteImport } from './routes/supply.index'
 import { Route as SupplyPanelRouteImport } from './routes/supply.$panel'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as ApiAdminCivantaAuditRouteImport } from './routes/api/admin/civanta-audit'
 import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
 import { Route as ApiAuthSessionRouteImport } from './routes/api/auth/session'
@@ -318,6 +320,16 @@ const SupplyPanelRoute = SupplyPanelRouteImport.update({
   path: '/supply/$panel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiAdminCivantaAuditRoute = ApiAdminCivantaAuditRouteImport.update({
   id: '/api/admin/civanta-audit',
   path: '/api/admin/civanta-audit',
@@ -474,6 +486,7 @@ export interface FileRoutesByFullPath {
   '/about/': typeof AboutIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/session': typeof ApiAuthSessionRoute
@@ -493,6 +506,7 @@ export interface FileRoutesByFullPath {
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/countries/$slug/': typeof CountriesSlugIndexRoute
 }
 export interface FileRoutesByTo {
@@ -541,6 +555,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutIndexRoute
   '/admin': typeof AdminIndexRoute
   '/supply': typeof SupplyIndexRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/session': typeof ApiAuthSessionRoute
@@ -560,6 +575,7 @@ export interface FileRoutesByTo {
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
+  '/admin/users': typeof AdminUsersIndexRoute
   '/countries/$slug': typeof CountriesSlugIndexRoute
 }
 export interface FileRoutesById {
@@ -612,6 +628,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/session': typeof ApiAuthSessionRoute
@@ -631,6 +648,7 @@ export interface FileRoutesById {
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/countries/$slug/': typeof CountriesSlugIndexRoute
 }
 export interface FileRouteTypes {
@@ -684,6 +702,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/admin/'
     | '/supply/'
+    | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
     | '/api/auth/session'
@@ -703,6 +722,7 @@ export interface FileRouteTypes {
     | '/api/public/seed-country-data'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
+    | '/admin/users/'
     | '/countries/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -751,6 +771,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/supply'
+    | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
     | '/api/auth/session'
@@ -770,6 +791,7 @@ export interface FileRouteTypes {
     | '/api/public/seed-country-data'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
+    | '/admin/users'
     | '/countries/$slug'
   id:
     | '__root__'
@@ -821,6 +843,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/admin/'
     | '/supply/'
+    | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
     | '/api/auth/session'
@@ -840,6 +863,7 @@ export interface FileRouteTypes {
     | '/api/public/seed-country-data'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
+    | '/admin/users/'
     | '/countries/$slug/'
   fileRoutesById: FileRoutesById
 }
@@ -1242,6 +1266,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplyPanelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/$userId': {
+      id: '/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/admin/civanta-audit': {
       id: '/api/admin/civanta-audit'
       path: '/api/admin/civanta-audit'
@@ -1404,11 +1442,15 @@ const AboutRouteWithChildren = AboutRoute._addFileChildren(AboutRouteChildren)
 interface AdminRouteChildren {
   AdminCivantaAuditRoute: typeof AdminCivantaAuditRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCivantaAuditRoute: AdminCivantaAuditRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
