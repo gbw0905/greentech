@@ -37,6 +37,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AboutIndexRouteImport } from './routes/about.index'
+import { Route as AboutBlogRouteImport } from './routes/about.blog'
 import { Route as AboutMissionVisionRouteImport } from './routes/about.mission-vision'
 import { Route as AboutTeamRouteImport } from './routes/about.team'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -215,6 +216,11 @@ const VideosRoute = VideosRouteImport.update({
 const AboutIndexRoute = AboutIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AboutRoute,
+} as any)
+const AboutBlogRoute = AboutBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => AboutRoute,
 } as any)
 const AboutMissionVisionRoute = AboutMissionVisionRouteImport.update({
@@ -447,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/timeline': typeof TimelineRoute
   '/videos': typeof VideosRoute
+  '/about/blog': typeof AboutBlogRoute
   '/about/mission-vision': typeof AboutMissionVisionRoute
   '/about/team': typeof AboutTeamRoute
   '/admin/civanta-audit': typeof AdminCivantaAuditRoute
@@ -514,6 +521,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/timeline': typeof TimelineRoute
   '/videos': typeof VideosRoute
+  '/about/blog': typeof AboutBlogRoute
   '/about/mission-vision': typeof AboutMissionVisionRoute
   '/about/team': typeof AboutTeamRoute
   '/admin/civanta-audit': typeof AdminCivantaAuditRoute
@@ -583,6 +591,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/timeline': typeof TimelineRoute
   '/videos': typeof VideosRoute
+  '/about/blog': typeof AboutBlogRoute
   '/about/mission-vision': typeof AboutMissionVisionRoute
   '/about/team': typeof AboutTeamRoute
   '/admin/civanta-audit': typeof AdminCivantaAuditRoute
@@ -654,6 +663,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/timeline'
     | '/videos'
+    | '/about/blog'
     | '/about/mission-vision'
     | '/about/team'
     | '/admin/civanta-audit'
@@ -721,6 +731,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/timeline'
     | '/videos'
+    | '/about/blog'
     | '/about/mission-vision'
     | '/about/team'
     | '/admin/civanta-audit'
@@ -789,6 +800,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/timeline'
     | '/videos'
+    | '/about/blog'
     | '/about/mission-vision'
     | '/about/team'
     | '/admin/civanta-audit'
@@ -1090,6 +1102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutIndexRouteImport
       parentRoute: typeof AboutRoute
     }
+    '/about/blog': {
+      id: '/about/blog'
+      path: '/blog'
+      fullPath: '/about/blog'
+      preLoaderRoute: typeof AboutBlogRouteImport
+      parentRoute: typeof AboutRoute
+    }
     '/about/mission-vision': {
       id: '/about/mission-vision'
       path: '/mission-vision'
@@ -1367,12 +1386,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AboutRouteChildren {
+  AboutBlogRoute: typeof AboutBlogRoute
   AboutMissionVisionRoute: typeof AboutMissionVisionRoute
   AboutTeamRoute: typeof AboutTeamRoute
   AboutIndexRoute: typeof AboutIndexRoute
 }
 
 const AboutRouteChildren: AboutRouteChildren = {
+  AboutBlogRoute: AboutBlogRoute,
   AboutMissionVisionRoute: AboutMissionVisionRoute,
   AboutTeamRoute: AboutTeamRoute,
   AboutIndexRoute: AboutIndexRoute,
