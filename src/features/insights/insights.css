@@ -32,7 +32,7 @@
 }
 
 .publication-reader .doc-viewer {
-  height: max(420px, calc(100dvh - 255px));
+  height: calc(max(420px, 100dvh - 255px) * 1.15);
   max-height: none;
   border: 1px solid #aec4cd;
   border-radius: 17px;
