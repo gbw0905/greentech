@@ -78,6 +78,7 @@ import { Route as ApiPublicPolicyAlertDigestRouteImport } from './routes/api/pub
 import { Route as ApiPublicRefreshStaleSupplyRouteImport } from './routes/api/public/refresh-stale-supply'
 import { Route as ApiPublicScheduledJobsRouteImport } from './routes/api/public/scheduled-jobs'
 import { Route as ApiPublicSeedCountryDataRouteImport } from './routes/api/public/seed-country-data'
+import { Route as ApiPublicationsSlugRouteImport } from './routes/api/publications.$slug'
 import { Route as CountriesSlugIndexRouteImport } from './routes/countries.$slug.index'
 import { Route as CountriesSlugMandatesRouteImport } from './routes/countries.$slug.mandates'
 import { Route as CountriesSlugUpdatesRouteImport } from './routes/countries.$slug.updates'
@@ -433,6 +434,11 @@ const ApiPublicSeedCountryDataRoute =
     path: '/api/public/seed-country-data',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicationsSlugRoute = ApiPublicationsSlugRouteImport.update({
+  id: '/api/publications/$slug',
+  path: '/api/publications/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CountriesSlugIndexRoute = CountriesSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -518,6 +524,7 @@ export interface FileRoutesByFullPath {
   '/api/public/refresh-stale-supply': typeof ApiPublicRefreshStaleSupplyRoute
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
+  '/api/publications/$slug': typeof ApiPublicationsSlugRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users/': typeof AdminUsersIndexRoute
@@ -589,6 +596,7 @@ export interface FileRoutesByTo {
   '/api/public/refresh-stale-supply': typeof ApiPublicRefreshStaleSupplyRoute
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
+  '/api/publications/$slug': typeof ApiPublicationsSlugRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users': typeof AdminUsersIndexRoute
@@ -664,6 +672,7 @@ export interface FileRoutesById {
   '/api/public/refresh-stale-supply': typeof ApiPublicRefreshStaleSupplyRoute
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
+  '/api/publications/$slug': typeof ApiPublicationsSlugRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users/': typeof AdminUsersIndexRoute
@@ -740,6 +749,7 @@ export interface FileRouteTypes {
     | '/api/public/refresh-stale-supply'
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
+    | '/api/publications/$slug'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users/'
@@ -811,6 +821,7 @@ export interface FileRouteTypes {
     | '/api/public/refresh-stale-supply'
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
+    | '/api/publications/$slug'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users'
@@ -885,6 +896,7 @@ export interface FileRouteTypes {
     | '/api/public/refresh-stale-supply'
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
+    | '/api/publications/$slug'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users/'
@@ -950,6 +962,7 @@ export interface RootRouteChildren {
   ApiPublicRefreshStaleSupplyRoute: typeof ApiPublicRefreshStaleSupplyRoute
   ApiPublicScheduledJobsRoute: typeof ApiPublicScheduledJobsRoute
   ApiPublicSeedCountryDataRoute: typeof ApiPublicSeedCountryDataRoute
+  ApiPublicationsSlugRoute: typeof ApiPublicationsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1437,6 +1450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSeedCountryDataRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/publications/$slug': {
+      id: '/api/publications/$slug'
+      path: '/api/publications/$slug'
+      fullPath: '/api/publications/$slug'
+      preLoaderRoute: typeof ApiPublicationsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/countries/$slug/': {
       id: '/countries/$slug/'
       path: '/'
@@ -1584,6 +1604,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRefreshStaleSupplyRoute: ApiPublicRefreshStaleSupplyRoute,
   ApiPublicScheduledJobsRoute: ApiPublicScheduledJobsRoute,
   ApiPublicSeedCountryDataRoute: ApiPublicSeedCountryDataRoute,
+  ApiPublicationsSlugRoute: ApiPublicationsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
