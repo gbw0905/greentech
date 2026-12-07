@@ -83,3 +83,72 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.publication-reader {
+  width: min(100%, 920px);
+  margin-inline: auto;
+}
+
+.publication-back,
+.publication-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--leaf-deep);
+  font-weight: 700;
+}
+
+.publication-reader-head {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 16px 0;
+}
+
+.publication-reader-head div {
+  flex: 1 1 450px;
+}
+
+.site-shell .publication-reader-head h1 {
+  font-size: clamp(1.65rem, 3.3vw, 2.6rem);
+  margin: 5px 0 0;
+}
+
+.publication-download {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+}
+
+.publication-reader .doc-viewer {
+  height: max(420px, calc(100dvh - 255px));
+  max-height: none;
+}
+
+.publication-reader .doc-viewer-pages {
+  position: relative;
+  align-items: flex-start;
+  gap: 32px;
+  background: #e2eaf0;
+}
+
+.publication-reader .doc-viewer-page {
+  flex-shrink: 0;
+  margin-inline: auto;
+}
+
+@media (max-width: 590px) {
+  .publication-reader .doc-viewer-pages {
+    padding-inline: 6px;
+  }
+}
+
+.publication-reader .doc-viewer-page-nav select {
+  min-height: 32px;
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+}

@@ -21,6 +21,7 @@ interface DocumentViewerProps {
   activeReference: ActiveReference | null;
   /** Enables "select text → Explain" when provided. */
   explainContext?: ExplainContext;
+  fitWidth?: boolean;
 }
 
 type PDFTask = { destroy(): Promise<void> };
@@ -59,12 +60,13 @@ export function DocumentViewer({
   fileType,
   activeReference,
   explainContext,
+  fitWidth = false,
 }: DocumentViewerProps) {
   const type = fileType.toLowerCase();
   return (
     <SelectionExplain context={explainContext}>
       {type === "pdf" ? (
-        <PdfViewer source={source} activeReference={activeReference} />
+        <PdfViewer source={source} activeReference={activeReference} fitWidth={fitWidth} />
       ) : type === "docx" ? (
         <DocxViewer source={source} activeReference={activeReference} />
       ) : type === "xlsx" ? (
@@ -83,9 +85,11 @@ export function DocumentViewer({
 function PdfViewer({
   source,
   activeReference,
+  fitWidth,
 }: {
   source: File | string;
   activeReference: ActiveReference | null;
+  fitWidth: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -93,7 +97,8 @@ function PdfViewer({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [scaleIndex, setScaleIndex] = useState(DEFAULT_SCALE_INDEX);
-  const scale = SCALES[scaleIndex]!;
+  const [fitScale, setFitScale] = useState(1);
+  const scale = SCALES[scaleIndex]! * fitScale;
   const [currentPage, setCurrentPage] = useState(1);
 
   // Load PDF document
@@ -143,11 +148,25 @@ function PdfViewer({
     };
   }, [source]);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!fitWidth || !pdf || !container) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setFitScale(Math.min(1.3, Math.max(0.25, (entry.contentRect.width - 2) / 612)));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [fitWidth, pdf]);
+
   // Track current page via scroll position
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !pdf) return;
     const onScroll = () => {
+      if (fitWidth && container.scrollHeight - container.scrollTop - container.clientHeight <= 2) {
+        setCurrentPage(pdf.numPages);
+        return;
+      }
       const top = container.scrollTop + 40;
       let closest = 1;
       pageRefs.current.forEach((el, num) => {
@@ -157,7 +176,7 @@ function PdfViewer({
     };
     container.addEventListener("scroll", onScroll, { passive: true });
     return () => container.removeEventListener("scroll", onScroll);
-  }, [pdf]);
+  }, [fitWidth, pdf]);
 
   // Scroll to active reference page
   useEffect(() => {
@@ -169,13 +188,17 @@ function PdfViewer({
     }
   }, [activeReference, pdf]);
 
-  const goToPage = useCallback((page: number) => {
-    const el = pageRefs.current.get(page);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      setCurrentPage(page);
-    }
-  }, []);
+  const goToPage = useCallback(
+    (page: number) => {
+      const el = pageRefs.current.get(page);
+      if (el) {
+        if (fitWidth) containerRef.current?.scrollTo({ top: el.offsetTop });
+        else el.scrollIntoView({ behavior: "smooth", block: "start" });
+        setCurrentPage(page);
+      }
+    },
+    [fitWidth],
+  );
 
   if (loading) {
     return (
@@ -207,9 +230,23 @@ function PdfViewer({
           >
             <ChevronLeft size={16} />
           </button>
-          <span>
-            {currentPage} / {pdf.numPages}
-          </span>
+          {fitWidth ? (
+            <select
+              aria-label="Go to page"
+              value={currentPage}
+              onChange={(event) => goToPage(Number(event.target.value))}
+            >
+              {Array.from({ length: pdf.numPages }, (_, index) => (
+                <option key={index + 1} value={index + 1}>
+                  {index + 1} / {pdf.numPages}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span>
+              {currentPage} / {pdf.numPages}
+            </span>
+          )}
           <button
             type="button"
             disabled={currentPage >= pdf.numPages}
@@ -239,7 +276,12 @@ function PdfViewer({
           </button>
         </div>
       </div>
-      <div ref={containerRef} className="doc-viewer-pages">
+      <div
+        ref={containerRef}
+        className="doc-viewer-pages"
+        tabIndex={fitWidth ? 0 : undefined}
+        aria-label={fitWidth ? "Report pages" : undefined}
+      >
         {Array.from({ length: pdf.numPages }, (_, i) => i + 1).map((num) => (
           <PdfPageCanvas
             key={num}

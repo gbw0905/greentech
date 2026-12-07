@@ -1,12 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Download, ExternalLink } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { BookOpen, Download } from "lucide-react";
 import { InformationPage } from "@/components/InformationPage";
+import { reportTitle, reportUrl } from "@/features/insights/gbw-08001";
 import "@/features/insights/insights.css";
 
 const title = "Publications";
 const description = "Reports and analysis from Global Bioenergy Watch.";
-const reportTitle = "Biofuel for Climate Mitigation and Energy Diversification in Bangladesh";
-const reportUrl = "/publications/Report_GBW_08001.pdf";
 
 export const Route = createFileRoute("/about/publications")({
   head: () => ({
@@ -33,9 +32,9 @@ function PublicationsPage() {
           </div>
           <h2 id="report-title">{reportTitle}</h2>
           <div className="insights-actions">
-            <a href={reportUrl} target="_blank" rel="noopener">
-              Read report <ExternalLink size={15} aria-hidden="true" />
-            </a>
+            <Link to="/about/publications/gbw-08001">
+              Read report <BookOpen size={15} aria-hidden="true" />
+            </Link>
             <a href={reportUrl} download>
               Download PDF <Download size={15} aria-hidden="true" />
             </a>
