@@ -6,7 +6,7 @@ const PAGES = [
   { to: "/about", label: "About us", key: "about" },
   { to: "/about/mission-vision", label: "Mission & vision", key: "mission" },
   { to: "/about/team", label: "Team members", key: "team" },
-  { to: "/about/blog", label: "Blogs", key: "blog" },
+  { to: "/about/publications", label: "Publications", key: "publications" },
 ] as const;
 export function InformationPage({
   active,
