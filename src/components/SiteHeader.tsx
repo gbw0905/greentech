@@ -64,8 +64,8 @@ const NAV_GROUPS = [
   {
     label: "About Us",
     items: [
+      { to: "/about", label: "About us" },
       { to: "/about/publications", label: "Publications" },
-      { to: "/about", label: "What we do" },
       {
         to: "/about/mission-vision",
         label: "Mission & vision",
