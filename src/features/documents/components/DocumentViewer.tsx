@@ -263,6 +263,18 @@ function PdfViewer({
           </button>
         </div>
         <div className="doc-viewer-zoom">
+          {fitWidth && (
+            <input
+              className="doc-viewer-zoom-slider"
+              type="range"
+              aria-label="Drag to zoom"
+              aria-valuetext={Math.round(scale * 100) + "%"}
+              min={0}
+              max={scales.length - 1}
+              value={scaleIndex < 0 ? Math.max(0, lowerZoom) : scaleIndex}
+              onChange={(event) => setScaleIndex(event.target.valueAsNumber)}
+            />
+          )}
           <button
             type="button"
             disabled={lowerZoom < 0}

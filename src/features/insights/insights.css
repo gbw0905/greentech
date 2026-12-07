@@ -75,3 +75,10 @@
   border-radius: 6px;
   background: white;
 }
+
+.publication-reader .doc-viewer-zoom-slider {
+  width: clamp(64px, 10vw, 120px);
+  min-height: 28px;
+  accent-color: var(--leaf-deep);
+  cursor: ew-resize;
+}
