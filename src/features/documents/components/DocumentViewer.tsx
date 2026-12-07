@@ -47,6 +47,7 @@ type PDFPage = {
 
 const SCALES = [0.6, 0.8, 1.0, 1.25, 1.5, 2.0];
 const DEFAULT_SCALE_INDEX = 2;
+const READER_SCALES = [0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.18, 1.3, 1.5, 1.75, 2, 2.5, 3];
 
 async function readArrayBuffer(source: File | string) {
   if (source instanceof File) return source.arrayBuffer();
@@ -96,9 +97,14 @@ function PdfViewer({
   const [pdf, setPdf] = useState<PDFDoc | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [scaleIndex, setScaleIndex] = useState(DEFAULT_SCALE_INDEX);
+  const scales = fitWidth ? READER_SCALES : SCALES;
+  const [scaleIndex, setScaleIndex] = useState(
+    fitWidth ? READER_SCALES.indexOf(1.18) : DEFAULT_SCALE_INDEX,
+  );
   const [fitScale, setFitScale] = useState(1);
-  const scale = SCALES[scaleIndex]! * fitScale;
+  const scale = scales[scaleIndex] ?? fitScale;
+  const lowerZoom = scales.filter((value) => value < scale).length - 1;
+  const higherZoom = scales.findIndex((value) => value > scale);
   const [currentPage, setCurrentPage] = useState(1);
 
   // Load PDF document
@@ -259,17 +265,32 @@ function PdfViewer({
         <div className="doc-viewer-zoom">
           <button
             type="button"
-            disabled={scaleIndex <= 0}
-            onClick={() => setScaleIndex((i) => Math.max(0, i - 1))}
+            disabled={lowerZoom < 0}
+            onClick={() => setScaleIndex(lowerZoom)}
             aria-label="Zoom out"
           >
             <ZoomOut size={15} />
           </button>
-          <span>{Math.round(scale * 100)}%</span>
+          {fitWidth ? (
+            <select
+              aria-label="Zoom level"
+              value={scaleIndex}
+              onChange={(event) => setScaleIndex(Number(event.target.value))}
+            >
+              <option value={-1}>Fit width</option>
+              {scales.map((value, index) => (
+                <option key={value} value={index}>
+                  {Math.round(value * 100)}%
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span>{Math.round(scale * 100)}%</span>
+          )}
           <button
             type="button"
-            disabled={scaleIndex >= SCALES.length - 1}
-            onClick={() => setScaleIndex((i) => Math.min(SCALES.length - 1, i + 1))}
+            disabled={higherZoom < 0}
+            onClick={() => setScaleIndex(higherZoom)}
             aria-label="Zoom in"
           >
             <ZoomIn size={15} />

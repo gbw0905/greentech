@@ -26,7 +26,6 @@ function PublicationsPage() {
       <section className="publication-reader" aria-labelledby="report-title">
         <header className="publication-reader-head">
           <div>
-            <p className="k">Report · GBW 08001</p>
             <h2 id="report-title">{reportTitle}</h2>
           </div>
           <a className="publication-download" href={reportUrl} download>
