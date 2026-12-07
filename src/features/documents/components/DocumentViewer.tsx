@@ -152,7 +152,7 @@ function PdfViewer({
     const container = containerRef.current;
     if (!fitWidth || !pdf || !container) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setFitScale(Math.min(1.3, Math.max(0.25, (entry.contentRect.width - 2) / 612)));
+      if (entry) setFitScale(Math.max(0.25, (entry.contentRect.width - 2) / 612));
     });
     observer.observe(container);
     return () => observer.disconnect();
