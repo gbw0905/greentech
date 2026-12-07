@@ -58,7 +58,7 @@ import { Route as CivantaOptimizerRouteImport } from './routes/civanta_.optimize
 import { Route as CountriesSlugRouteImport } from './routes/countries.$slug'
 import { Route as SupplyIndexRouteImport } from './routes/supply.index'
 import { Route as SupplyPanelRouteImport } from './routes/supply.$panel'
-import { Route as AboutPublicationsGbw08001RouteImport } from './routes/about.publications_.gbw-08001'
+import { Route as AboutPublicationsSlugRouteImport } from './routes/about.publications_.$slug'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as ApiAdminCivantaAuditRouteImport } from './routes/api/admin/civanta-audit'
@@ -78,6 +78,7 @@ import { Route as ApiPublicPolicyAlertDigestRouteImport } from './routes/api/pub
 import { Route as ApiPublicRefreshStaleSupplyRouteImport } from './routes/api/public/refresh-stale-supply'
 import { Route as ApiPublicScheduledJobsRouteImport } from './routes/api/public/scheduled-jobs'
 import { Route as ApiPublicSeedCountryDataRouteImport } from './routes/api/public/seed-country-data'
+import { Route as ApiPublicationsSlugRouteImport } from './routes/api/publications.$slug'
 import { Route as CountriesSlugIndexRouteImport } from './routes/countries.$slug.index'
 import { Route as CountriesSlugMandatesRouteImport } from './routes/countries.$slug.mandates'
 import { Route as CountriesSlugUpdatesRouteImport } from './routes/countries.$slug.updates'
@@ -327,12 +328,11 @@ const SupplyPanelRoute = SupplyPanelRouteImport.update({
   path: '/supply/$panel',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutPublicationsGbw08001Route =
-  AboutPublicationsGbw08001RouteImport.update({
-    id: '/publications_/gbw-08001',
-    path: '/publications/gbw-08001',
-    getParentRoute: () => AboutRoute,
-  } as any)
+const AboutPublicationsSlugRoute = AboutPublicationsSlugRouteImport.update({
+  id: '/publications_/$slug',
+  path: '/publications/$slug',
+  getParentRoute: () => AboutRoute,
+} as any)
 const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -434,6 +434,11 @@ const ApiPublicSeedCountryDataRoute =
     path: '/api/public/seed-country-data',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicationsSlugRoute = ApiPublicationsSlugRouteImport.update({
+  id: '/api/publications/$slug',
+  path: '/api/publications/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CountriesSlugIndexRoute = CountriesSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -500,7 +505,7 @@ export interface FileRoutesByFullPath {
   '/about/': typeof AboutIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
-  '/about/publications/gbw-08001': typeof AboutPublicationsGbw08001Route
+  '/about/publications/$slug': typeof AboutPublicationsSlugRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -519,6 +524,7 @@ export interface FileRoutesByFullPath {
   '/api/public/refresh-stale-supply': typeof ApiPublicRefreshStaleSupplyRoute
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
+  '/api/publications/$slug': typeof ApiPublicationsSlugRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users/': typeof AdminUsersIndexRoute
@@ -571,7 +577,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutIndexRoute
   '/admin': typeof AdminIndexRoute
   '/supply': typeof SupplyIndexRoute
-  '/about/publications/gbw-08001': typeof AboutPublicationsGbw08001Route
+  '/about/publications/$slug': typeof AboutPublicationsSlugRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -590,6 +596,7 @@ export interface FileRoutesByTo {
   '/api/public/refresh-stale-supply': typeof ApiPublicRefreshStaleSupplyRoute
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
+  '/api/publications/$slug': typeof ApiPublicationsSlugRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users': typeof AdminUsersIndexRoute
@@ -646,7 +653,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
-  '/about/publications_/gbw-08001': typeof AboutPublicationsGbw08001Route
+  '/about/publications_/$slug': typeof AboutPublicationsSlugRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -665,6 +672,7 @@ export interface FileRoutesById {
   '/api/public/refresh-stale-supply': typeof ApiPublicRefreshStaleSupplyRoute
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
+  '/api/publications/$slug': typeof ApiPublicationsSlugRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users/': typeof AdminUsersIndexRoute
@@ -722,7 +730,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/admin/'
     | '/supply/'
-    | '/about/publications/gbw-08001'
+    | '/about/publications/$slug'
     | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -741,6 +749,7 @@ export interface FileRouteTypes {
     | '/api/public/refresh-stale-supply'
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
+    | '/api/publications/$slug'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users/'
@@ -793,7 +802,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/supply'
-    | '/about/publications/gbw-08001'
+    | '/about/publications/$slug'
     | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -812,6 +821,7 @@ export interface FileRouteTypes {
     | '/api/public/refresh-stale-supply'
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
+    | '/api/publications/$slug'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users'
@@ -867,7 +877,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/admin/'
     | '/supply/'
-    | '/about/publications_/gbw-08001'
+    | '/about/publications_/$slug'
     | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -886,6 +896,7 @@ export interface FileRouteTypes {
     | '/api/public/refresh-stale-supply'
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
+    | '/api/publications/$slug'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users/'
@@ -951,6 +962,7 @@ export interface RootRouteChildren {
   ApiPublicRefreshStaleSupplyRoute: typeof ApiPublicRefreshStaleSupplyRoute
   ApiPublicScheduledJobsRoute: typeof ApiPublicScheduledJobsRoute
   ApiPublicSeedCountryDataRoute: typeof ApiPublicSeedCountryDataRoute
+  ApiPublicationsSlugRoute: typeof ApiPublicationsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1298,11 +1310,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplyPanelRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about/publications_/gbw-08001': {
-      id: '/about/publications_/gbw-08001'
-      path: '/publications/gbw-08001'
-      fullPath: '/about/publications/gbw-08001'
-      preLoaderRoute: typeof AboutPublicationsGbw08001RouteImport
+    '/about/publications_/$slug': {
+      id: '/about/publications_/$slug'
+      path: '/publications/$slug'
+      fullPath: '/about/publications/$slug'
+      preLoaderRoute: typeof AboutPublicationsSlugRouteImport
       parentRoute: typeof AboutRoute
     }
     '/admin/users/': {
@@ -1438,6 +1450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSeedCountryDataRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/publications/$slug': {
+      id: '/api/publications/$slug'
+      path: '/api/publications/$slug'
+      fullPath: '/api/publications/$slug'
+      preLoaderRoute: typeof ApiPublicationsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/countries/$slug/': {
       id: '/countries/$slug/'
       path: '/'
@@ -1468,7 +1487,7 @@ interface AboutRouteChildren {
   AboutPublicationsRoute: typeof AboutPublicationsRoute
   AboutTeamRoute: typeof AboutTeamRoute
   AboutIndexRoute: typeof AboutIndexRoute
-  AboutPublicationsGbw08001Route: typeof AboutPublicationsGbw08001Route
+  AboutPublicationsSlugRoute: typeof AboutPublicationsSlugRoute
 }
 
 const AboutRouteChildren: AboutRouteChildren = {
@@ -1477,7 +1496,7 @@ const AboutRouteChildren: AboutRouteChildren = {
   AboutPublicationsRoute: AboutPublicationsRoute,
   AboutTeamRoute: AboutTeamRoute,
   AboutIndexRoute: AboutIndexRoute,
-  AboutPublicationsGbw08001Route: AboutPublicationsGbw08001Route,
+  AboutPublicationsSlugRoute: AboutPublicationsSlugRoute,
 }
 
 const AboutRouteWithChildren = AboutRoute._addFileChildren(AboutRouteChildren)
@@ -1585,6 +1604,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRefreshStaleSupplyRoute: ApiPublicRefreshStaleSupplyRoute,
   ApiPublicScheduledJobsRoute: ApiPublicScheduledJobsRoute,
   ApiPublicSeedCountryDataRoute: ApiPublicSeedCountryDataRoute,
+  ApiPublicationsSlugRoute: ApiPublicationsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

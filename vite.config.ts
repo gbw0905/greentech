@@ -82,7 +82,21 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
       ],
       exclude: ["@napi-rs/canvas", "pdf-parse", "pdfjs-dist"],
     },
-    server: { host: "::", port: 8080 },
+    server: {
+      host: "::",
+      port: 8080,
+      fs: {
+        deny: [
+          ".env",
+          ".env.*",
+          "*.{crt,pem,key,p12,pfx,cer,der}",
+          ".npmrc",
+          ".yarnrc.yml",
+          "**/.git/**",
+          "**/features/insights/server/**",
+        ],
+      },
+    },
     plugins,
   };
 });

@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
   type RefObject,
+  type ReactNode,
 } from "react";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, FileText, Loader2 } from "lucide-react";
 import { cellText } from "@/features/documents/cell-text";
@@ -22,6 +23,7 @@ interface DocumentViewerProps {
   /** Enables "select text → Explain" when provided. */
   explainContext?: ExplainContext;
   fitWidth?: boolean;
+  endMatter?: ReactNode;
 }
 
 type PDFTask = { destroy(): Promise<void> };
@@ -62,12 +64,18 @@ export function DocumentViewer({
   activeReference,
   explainContext,
   fitWidth = false,
+  endMatter,
 }: DocumentViewerProps) {
   const type = fileType.toLowerCase();
   return (
     <SelectionExplain context={explainContext}>
       {type === "pdf" ? (
-        <PdfViewer source={source} activeReference={activeReference} fitWidth={fitWidth} />
+        <PdfViewer
+          source={source}
+          activeReference={activeReference}
+          fitWidth={fitWidth}
+          endMatter={endMatter}
+        />
       ) : type === "docx" ? (
         <DocxViewer source={source} activeReference={activeReference} />
       ) : type === "xlsx" ? (
@@ -87,10 +95,12 @@ function PdfViewer({
   source,
   activeReference,
   fitWidth,
+  endMatter,
 }: {
   source: File | string;
   activeReference: ActiveReference | null;
   fitWidth: boolean;
+  endMatter: ReactNode;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -330,6 +340,7 @@ function PdfViewer({
             }}
           />
         ))}
+        {endMatter}
       </div>
     </div>
   );
