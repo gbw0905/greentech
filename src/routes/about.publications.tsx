@@ -1,9 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Download } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { InformationPage } from "@/components/InformationPage";
-import { reportTitle, reportUrl } from "@/features/insights/gbw-08001";
-import { DocumentViewer } from "@/features/documents/components/DocumentViewer";
-import "@/components/IntelligencePage.css";
+import { publications } from "@/features/insights/publications";
 import "@/features/insights/insights.css";
 
 const title = "Publications";
@@ -23,17 +21,26 @@ export const Route = createFileRoute("/about/publications")({
 function PublicationsPage() {
   return (
     <InformationPage active="publications" title={title} subtitle={description}>
-      <section className="publication-reader" aria-labelledby="report-title">
-        <header className="publication-reader-head">
-          <div>
-            <h2 id="report-title">{reportTitle}</h2>
-          </div>
-          <a className="publication-download" href={reportUrl} download>
-            <Download size={17} aria-hidden="true" /> Download PDF
-          </a>
-        </header>
-        <DocumentViewer source={reportUrl} fileType="pdf" activeReference={null} fitWidth />
-      </section>
+      <ul className="publication-list" aria-label="Reports">
+        {publications.map((report) => (
+          <li key={report.slug}>
+            <article className="publication-card">
+              <img src={report.cover} width={646} height={913} alt="" />
+              <div className="publication-card-caption">
+                <span className="publication-card-type">Report</span>
+                <h2>{report.title}</h2>
+                <Link
+                  to="/about/publications/$slug"
+                  params={{ slug: report.slug }}
+                  aria-label={"Read report: " + report.title}
+                >
+                  Read report <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
     </InformationPage>
   );
 }

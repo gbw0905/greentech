@@ -58,7 +58,7 @@ import { Route as CivantaOptimizerRouteImport } from './routes/civanta_.optimize
 import { Route as CountriesSlugRouteImport } from './routes/countries.$slug'
 import { Route as SupplyIndexRouteImport } from './routes/supply.index'
 import { Route as SupplyPanelRouteImport } from './routes/supply.$panel'
-import { Route as AboutPublicationsGbw08001RouteImport } from './routes/about.publications_.gbw-08001'
+import { Route as AboutPublicationsSlugRouteImport } from './routes/about.publications_.$slug'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as ApiAdminCivantaAuditRouteImport } from './routes/api/admin/civanta-audit'
@@ -327,12 +327,11 @@ const SupplyPanelRoute = SupplyPanelRouteImport.update({
   path: '/supply/$panel',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutPublicationsGbw08001Route =
-  AboutPublicationsGbw08001RouteImport.update({
-    id: '/publications_/gbw-08001',
-    path: '/publications/gbw-08001',
-    getParentRoute: () => AboutRoute,
-  } as any)
+const AboutPublicationsSlugRoute = AboutPublicationsSlugRouteImport.update({
+  id: '/publications_/$slug',
+  path: '/publications/$slug',
+  getParentRoute: () => AboutRoute,
+} as any)
 const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -500,7 +499,7 @@ export interface FileRoutesByFullPath {
   '/about/': typeof AboutIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
-  '/about/publications/gbw-08001': typeof AboutPublicationsGbw08001Route
+  '/about/publications/$slug': typeof AboutPublicationsSlugRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -571,7 +570,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutIndexRoute
   '/admin': typeof AdminIndexRoute
   '/supply': typeof SupplyIndexRoute
-  '/about/publications/gbw-08001': typeof AboutPublicationsGbw08001Route
+  '/about/publications/$slug': typeof AboutPublicationsSlugRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -646,7 +645,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/supply/': typeof SupplyIndexRoute
-  '/about/publications_/gbw-08001': typeof AboutPublicationsGbw08001Route
+  '/about/publications_/$slug': typeof AboutPublicationsSlugRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/civanta-audit': typeof ApiAdminCivantaAuditRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -722,7 +721,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/admin/'
     | '/supply/'
-    | '/about/publications/gbw-08001'
+    | '/about/publications/$slug'
     | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -793,7 +792,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/supply'
-    | '/about/publications/gbw-08001'
+    | '/about/publications/$slug'
     | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -867,7 +866,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/admin/'
     | '/supply/'
-    | '/about/publications_/gbw-08001'
+    | '/about/publications_/$slug'
     | '/admin/users/$userId'
     | '/api/admin/civanta-audit'
     | '/api/auth/callback'
@@ -1298,11 +1297,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplyPanelRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about/publications_/gbw-08001': {
-      id: '/about/publications_/gbw-08001'
-      path: '/publications/gbw-08001'
-      fullPath: '/about/publications/gbw-08001'
-      preLoaderRoute: typeof AboutPublicationsGbw08001RouteImport
+    '/about/publications_/$slug': {
+      id: '/about/publications_/$slug'
+      path: '/publications/$slug'
+      fullPath: '/about/publications/$slug'
+      preLoaderRoute: typeof AboutPublicationsSlugRouteImport
       parentRoute: typeof AboutRoute
     }
     '/admin/users/': {
@@ -1468,7 +1467,7 @@ interface AboutRouteChildren {
   AboutPublicationsRoute: typeof AboutPublicationsRoute
   AboutTeamRoute: typeof AboutTeamRoute
   AboutIndexRoute: typeof AboutIndexRoute
-  AboutPublicationsGbw08001Route: typeof AboutPublicationsGbw08001Route
+  AboutPublicationsSlugRoute: typeof AboutPublicationsSlugRoute
 }
 
 const AboutRouteChildren: AboutRouteChildren = {
@@ -1477,7 +1476,7 @@ const AboutRouteChildren: AboutRouteChildren = {
   AboutPublicationsRoute: AboutPublicationsRoute,
   AboutTeamRoute: AboutTeamRoute,
   AboutIndexRoute: AboutIndexRoute,
-  AboutPublicationsGbw08001Route: AboutPublicationsGbw08001Route,
+  AboutPublicationsSlugRoute: AboutPublicationsSlugRoute,
 }
 
 const AboutRouteWithChildren = AboutRoute._addFileChildren(AboutRouteChildren)
