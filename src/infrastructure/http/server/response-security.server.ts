@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { SHARED_CDN_CACHE, isSharedPageRequest } from "../shared-cache";
 
 export const requestNonce = new AsyncLocalStorage<string>();
 
@@ -64,6 +65,17 @@ export function secureResponse(request: Request, response: Response, nonce: stri
     headers.has("set-cookie")
   ) {
     headers.set("Cache-Control", "private, no-store");
+  }
+  // Signed-out visits to shared pages: let Vercel's CDN serve one copy to everyone. A response
+  // that sets a cookie is never shared.
+  if (
+    html &&
+    response.status === 200 &&
+    isSharedPageRequest(request) &&
+    !headers.has("set-cookie")
+  ) {
+    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+    headers.set("Vercel-CDN-Cache-Control", SHARED_CDN_CACHE);
   }
 
   return new Response(response.body, {

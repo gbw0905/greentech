@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { getOilPricesFn } from "@/features/markets/oil-server-functions";
-import { feedQuery } from "@/features/policy/feed-query";
+import { headlinesQuery } from "@/features/policy/feed-query";
 import type { PolicyUpdate } from "@/features/policy/contracts";
 
 function PricePill({
@@ -52,7 +52,7 @@ export function LiveMarquee() {
   });
 
   const { data: feedData } = useQuery({
-    ...feedQuery,
+    ...headlinesQuery,
     refetchInterval: 60_000,
   });
 

@@ -17,14 +17,16 @@ export function AuthButton({ entryMode = "signin" }: { entryMode?: "signin" | "s
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  if (loading) return null;
-
-  if (!user) {
+  // Pages cached for everyone (see shared-cache.ts) learn the session after load. Hold the
+  // sign-in button's space meanwhile so the header doesn't shift when it appears.
+  if (loading || !user) {
     return (
       <Link
         to="/auth"
         search={entryMode === "signup" ? { mode: "signup" } : {}}
-        className="label-mono pill-motion inline-flex shrink-0 items-center gap-2 border border-menubar-fg/40 bg-menubar-nav px-2.5 py-1.5 font-bold text-menubar-fg hover:border-menubar-fg hover:bg-menubar-fg/10 sm:px-3.5 sm:py-2"
+        className={`label-mono pill-motion inline-flex shrink-0 items-center gap-2 border border-menubar-fg/40 bg-menubar-nav px-2.5 py-1.5 font-bold text-menubar-fg hover:border-menubar-fg hover:bg-menubar-fg/10 sm:px-3.5 sm:py-2${loading ? " invisible" : ""}`}
+        aria-hidden={loading || undefined}
+        tabIndex={loading ? -1 : undefined}
       >
         {entryMode === "signin" && <LogIn className="size-3.5" />}
         <span className="auth-label">{entryMode === "signup" ? "Sign up" : "Sign In"}</span>

@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUp, Linkedin } from "lucide-react";
-import { feedQuery } from "@/features/policy/feed-query";
+import { headlinesQuery } from "@/features/policy/feed-query";
 import { FooterNewsletter } from "./FooterNewsletter";
-import siteLogo from "@/assets/logo.png";
+import siteLogo from "@/assets/logo-mark.webp";
 import "./IntelligenceFooter.css";
 
 function WhatsAppIcon() {
@@ -23,7 +23,7 @@ function WhatsAppIcon() {
 }
 
 export function IntelligenceFooter() {
-  const { data: feed } = useQuery(feedQuery);
+  const { data: feed } = useQuery(headlinesQuery);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
   const scannedAt = hydrated && feed?.fetchedAt ? new Date(feed.fetchedAt) : null;
