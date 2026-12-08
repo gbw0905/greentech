@@ -816,3 +816,148 @@
   justify-content: flex-end;
   margin-top: 4px;
 }
+
+/* PublicationsPage.tsx */
+.admin-pub-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-pub-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--admin-line);
+}
+.admin-pub-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.admin-pub-row img {
+  width: 72px;
+  height: auto;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+}
+.admin-pub-info h2 {
+  margin: 6px 0 4px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.admin-pub-info small {
+  overflow-wrap: anywhere;
+}
+.admin-pub-info .admin-error {
+  margin: 8px 0 0;
+}
+.admin-pub-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--admin-text);
+  font-size: 13px;
+}
+.admin-pub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 360px;
+}
+.admin-pub-actions .admin-button {
+  gap: 5px;
+}
+.admin-pub-move {
+  display: flex;
+  gap: 4px;
+}
+.admin-dialog:has(.admin-pub-form) {
+  width: min(640px, calc(100vw - 32px));
+}
+.admin-pub-form > fieldset {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.admin-pub-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-pub-form input:not([type="radio"], [type="checkbox"]),
+.admin-pub-form select,
+.admin-pub-form textarea {
+  width: 100%;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 400;
+  background: #fff;
+}
+.admin-pub-form small {
+  color: var(--admin-text);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.admin-pub-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.admin-pub-choice {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 10px 14px 14px;
+}
+.admin-pub-choice legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.admin-pub-form .admin-pub-choice label,
+.admin-pub-form .admin-pub-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.admin-pub-form .admin-pub-pages {
+  width: 70px;
+  padding: 4px 8px;
+}
+.admin-pub-choice img {
+  border: 1px solid var(--admin-line);
+  border-radius: 3px;
+}
+.admin-pub-form .admin-error {
+  margin: 12px 0 0;
+}
+.admin-pub-form .admin-pro-form-actions .admin-button {
+  gap: 6px;
+}
+@media (max-width: 720px) {
+  .admin-pub-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .admin-pub-row img {
+    width: 56px;
+  }
+  .admin-pub-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    max-width: none;
+  }
+}

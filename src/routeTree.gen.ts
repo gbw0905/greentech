@@ -43,6 +43,7 @@ import { Route as AboutPublicationsRouteImport } from './routes/about.publicatio
 import { Route as AboutTeamRouteImport } from './routes/about.team'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCivantaAuditRouteImport } from './routes/admin.civanta-audit'
+import { Route as AdminPublicationsRouteImport } from './routes/admin.publications'
 import { Route as AlertsConfirmRouteImport } from './routes/alerts.confirm'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
@@ -251,6 +252,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminCivantaAuditRoute = AdminCivantaAuditRouteImport.update({
   id: '/civanta-audit',
   path: '/civanta-audit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPublicationsRoute = AdminPublicationsRouteImport.update({
+  id: '/publications',
+  path: '/publications',
   getParentRoute: () => AdminRoute,
 } as any)
 const AlertsConfirmRoute = AlertsConfirmRouteImport.update({
@@ -488,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/about/publications': typeof AboutPublicationsRoute
   '/about/team': typeof AboutTeamRoute
   '/admin/civanta-audit': typeof AdminCivantaAuditRoute
+  '/admin/publications': typeof AdminPublicationsRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
@@ -561,6 +568,7 @@ export interface FileRoutesByTo {
   '/about/publications': typeof AboutPublicationsRoute
   '/about/team': typeof AboutTeamRoute
   '/admin/civanta-audit': typeof AdminCivantaAuditRoute
+  '/admin/publications': typeof AdminPublicationsRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
@@ -636,6 +644,7 @@ export interface FileRoutesById {
   '/about/publications': typeof AboutPublicationsRoute
   '/about/team': typeof AboutTeamRoute
   '/admin/civanta-audit': typeof AdminCivantaAuditRoute
+  '/admin/publications': typeof AdminPublicationsRoute
   '/alerts/confirm': typeof AlertsConfirmRoute
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
@@ -713,6 +722,7 @@ export interface FileRouteTypes {
     | '/about/publications'
     | '/about/team'
     | '/admin/civanta-audit'
+    | '/admin/publications'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
     | '/api/chat'
@@ -786,6 +796,7 @@ export interface FileRouteTypes {
     | '/about/publications'
     | '/about/team'
     | '/admin/civanta-audit'
+    | '/admin/publications'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
     | '/api/chat'
@@ -860,6 +871,7 @@ export interface FileRouteTypes {
     | '/about/publications'
     | '/about/team'
     | '/admin/civanta-audit'
+    | '/admin/publications'
     | '/alerts/confirm'
     | '/alerts/unsubscribe'
     | '/api/chat'
@@ -1205,6 +1217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCivantaAuditRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/publications': {
+      id: '/admin/publications'
+      path: '/publications'
+      fullPath: '/admin/publications'
+      preLoaderRoute: typeof AdminPublicationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/alerts/confirm': {
       id: '/alerts/confirm'
       path: '/alerts/confirm'
@@ -1503,6 +1522,7 @@ const AboutRouteWithChildren = AboutRoute._addFileChildren(AboutRouteChildren)
 
 interface AdminRouteChildren {
   AdminCivantaAuditRoute: typeof AdminCivantaAuditRoute
+  AdminPublicationsRoute: typeof AdminPublicationsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminUsersIndexRoute: typeof AdminUsersIndexRoute
@@ -1510,6 +1530,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCivantaAuditRoute: AdminCivantaAuditRoute,
+  AdminPublicationsRoute: AdminPublicationsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminUsersIndexRoute: AdminUsersIndexRoute,

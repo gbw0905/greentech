@@ -10,19 +10,24 @@ import {
 } from "@/components/ui/dialog";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import { DocumentViewer } from "@/features/documents/components/DocumentViewer";
-import { publications } from "@/features/insights/publications";
+import { previewLine } from "@/features/insights/publications";
+import { getPublicationFn } from "@/features/insights/publications-functions";
 import "@/components/PageDesign.css";
 import "@/components/IntelligencePage.css";
 import "@/features/insights/insights.css";
 
 export const Route = createFileRoute("/about/publications_/$slug")({
-  loader: ({ params }) => {
-    const report = publications.find((item) => item.slug === params.slug);
+  loader: async ({ params }) => {
+    const report = await getPublicationFn({ data: { slug: params.slug } });
     if (!report) throw notFound();
     return report;
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: (loaderData?.title ?? "Publications") + " — Global Bioenergy Watch" }],
+    meta: [
+      { title: (loaderData?.title ?? "Publications") + " — Global Bioenergy Watch" },
+      ...(loaderData?.summary ? [{ name: "description", content: loaderData.summary }] : []),
+      ...(loaderData ? [{ property: "og:image", content: loaderData.cover }] : []),
+    ],
   }),
   component: ReportPage,
 });
@@ -67,9 +72,7 @@ function ReportPage() {
                     <BookOpen size={24} aria-hidden="true" />
                     <div>
                       <h2 id="preview-end-title">Continue reading the full report</h2>
-                      <p>
-                        The first three pages are available as a preview. Sign in to read the rest.
-                      </p>
+                      <p>{previewLine(report.previewPages)} Sign in to read the rest.</p>
                     </div>
                     <DialogTrigger asChild>
                       <button type="button" className="publication-signin" disabled={loading}>

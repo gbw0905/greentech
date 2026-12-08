@@ -32,6 +32,16 @@ function AdminHome() {
         </Link>
       </section>
       <section className="admin-card">
+        <h2>Publications</h2>
+        <p className="admin-muted">
+          Upload, edit, reorder and publish the reports on About us → Publications.
+        </p>
+        <Link to="/admin/publications" className="admin-button">
+          Open publications
+          <ArrowRight size={16} />
+        </Link>
+      </section>
+      <section className="admin-card">
         <h2>CIVanta engine audit</h2>
         <p className="admin-muted">
           Check the calculation manual or review workbook against the live CIVanta engine.

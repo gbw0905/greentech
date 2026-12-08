@@ -88,6 +88,10 @@
   margin: 0;
 }
 
+.publication-empty {
+  color: var(--muted-foreground, #5b6b7b);
+}
+
 .publication-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));

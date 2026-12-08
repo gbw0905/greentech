@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { setProAccessFn } from "@/features/admin/server-functions";
 import { formatDate, type AdminPro } from "@/features/admin/users-contracts";
+import { errorMessage } from "@/features/admin/admin-errors";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -242,16 +243,4 @@ export function EmailUserButton({ email }: { email: string }) {
       Email
     </a>
   );
-}
-
-/** Zod errors arrive as a JSON list of issues; show the first message. */
-function errorMessage(err: unknown) {
-  const message = err instanceof Error ? err.message : "Something went wrong.";
-  try {
-    const issues = JSON.parse(message) as { message?: string }[];
-    if (Array.isArray(issues) && issues[0]?.message) return issues[0].message;
-  } catch {
-    // Not JSON: a plain server error message.
-  }
-  return message;
 }
