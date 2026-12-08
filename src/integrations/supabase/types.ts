@@ -851,6 +851,69 @@ export type Database = {
         }
         Relationships: []
       }
+      publications: {
+        Row: {
+          cover_path: string
+          created_at: string
+          created_by: string
+          file_name: string
+          file_path: string
+          id: string
+          is_published: boolean
+          kind: string
+          preview_pages: number | null
+          preview_path: string
+          published_on: string
+          report_number: string | null
+          slug: string
+          sort_order: number
+          summary: string | null
+          title: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          cover_path: string
+          created_at?: string
+          created_by: string
+          file_name: string
+          file_path: string
+          id?: string
+          is_published?: boolean
+          kind?: string
+          preview_pages?: number | null
+          preview_path: string
+          published_on?: string
+          report_number?: string | null
+          slug: string
+          sort_order?: number
+          summary?: string | null
+          title: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          cover_path?: string
+          created_at?: string
+          created_by?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          is_published?: boolean
+          kind?: string
+          preview_pages?: number | null
+          preview_path?: string
+          published_on?: string
+          report_number?: string | null
+          slug?: string
+          sort_order?: number
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       site_visits: {
         Row: {
           country: string | null

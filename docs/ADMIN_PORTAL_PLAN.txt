@@ -87,6 +87,34 @@ DONE 2026-12-07 — Phase 1: Users & Pro access (branch `shah`, uncommitted)
   admin_user_activity() function). Without it the Users page shows an
   error; Pro checks keep working.
 
+======================================================================
+DONE 2026-12-08 — Publications in the admin portal (branch `shah`, uncommitted)
+======================================================================
+Merged origin/main into shah first (publications came from PR #65).
+- /admin/publications: list with cover, Draft/Published, type, report no.,
+  date; New / Edit (dialog), Publish / Unpublish, move up/down, View, Delete.
+- Upload: report PDF (required, up to 100 MB). Free preview = first N pages
+  cut in the browser with pdf-lib (default 3) or an uploaded preview PDF.
+  Cover = page 1 drawn with pdfjs, or an uploaded JPG/PNG/WebP.
+  Files go browser -> Supabase Storage through signed upload links (no
+  Vercel body-size limit); replaced/deleted files are removed from storage.
+- Public site: /about/publications and /about/publications/$slug read the
+  `publications` table (published rows only). /api/publications/$slug checks
+  sign-in, then 302s to a 10-minute signed link to the full PDF.
+- Removed: hardcoded publications array, PDFs in public/ and
+  src/features/insights/server (the full PDF was inlined into the server
+  bundle as base64).
+- Code: src/features/admin/{PublicationsPage.tsx,publications.server.ts,
+  publications-contracts.ts,publication-files.ts},
+  src/features/insights/{publications.ts,publications.server.ts,
+  publications-functions.ts}. Tests: tests/admin-publications.test.mjs.
+- REQUIRES migration supabase/migrations/20261208120000_publications.sql
+  (table + buckets publication-media [public], publication-files [private]).
+  Deploy order: apply migration -> upload GBW_08001 via /admin/publications
+  (title "Biofuel for Climate Mitigation and Energy Diversification in
+  Bangladesh", link name gbw-08001, report no. GBW_08001) -> deploy.
+  Without the migration the Publications page errors.
+
 NEXT (Phase 2 ideas): in-app "Request Pro" button + Requests queue in the
 admin portal, move built-in Pro emails into the table, optional email to the
 user when Pro is granted.

@@ -93,7 +93,6 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
           ".npmrc",
           ".yarnrc.yml",
           "**/.git/**",
-          "**/features/insights/server/**",
         ],
       },
     },
