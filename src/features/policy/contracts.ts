@@ -20,3 +20,11 @@ export interface PolicyFeed {
   fetchedAt: string;
   error: string | null;
 }
+
+/**
+ * The small slice of the feed the homepage and site chrome need: the newest updates plus
+ * per-country counts over the same 1,000-update window as the full feed.
+ */
+export interface PolicyHeadlines extends PolicyFeed {
+  countryCounts: Record<string, number>;
+}

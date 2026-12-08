@@ -4,7 +4,7 @@ import { List, Maximize2, MessageSquare, X } from "lucide-react";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import { ThreadList } from "./ThreadList";
 import { useAssistantThreads } from "@/features/assistant/hooks/useAssistantThreads";
-import assistantMark from "@/assets/logo.png";
+import assistantMark from "@/assets/logo-mark.webp";
 
 const AssistantChat = lazy(() =>
   import("./AssistantChat").then((module) => ({ default: module.AssistantChat })),

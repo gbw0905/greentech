@@ -1,10 +1,20 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getPolicyFeed } from "./server-functions";
-import type { PolicyFeed } from "./contracts";
+import { getPolicyFeed, getPolicyHeadlines } from "./server-functions";
+import type { PolicyFeed, PolicyHeadlines } from "./contracts";
 
 export const feedQuery = queryOptions({
   queryKey: ["policy-feed"],
   queryFn: () => getPolicyFeed(),
+  staleTime: 2 * 60 * 1000,
+  refetchInterval: 2 * 60 * 1000,
+  refetchOnWindowFocus: true,
+  retry: 3,
+});
+
+/** Newest updates and country counts: what the homepage, ticker and footer need. */
+export const headlinesQuery = queryOptions({
+  queryKey: ["policy-headlines"],
+  queryFn: () => getPolicyHeadlines(),
   staleTime: 2 * 60 * 1000,
   refetchInterval: 2 * 60 * 1000,
   refetchOnWindowFocus: true,
@@ -27,4 +37,8 @@ export async function loadFeed(): Promise<{ feed: PolicyFeed | null }> {
 /** Query options seeded with server-rendered data when it is available. */
 export function feedQueryWithInitial(initial: PolicyFeed | null) {
   return initial ? { ...feedQuery, initialData: initial } : feedQuery;
+}
+
+export function headlinesQueryWithInitial(initial: PolicyHeadlines | null) {
+  return initial ? { ...headlinesQuery, initialData: initial } : headlinesQuery;
 }

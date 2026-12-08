@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { PageMotion } from "@/components/PageMotion";
 import { SiteHeader } from "@/components/SiteHeader";
 import { IntelligenceFooter } from "@/components/IntelligenceFooter";
-import { feedQueryWithInitial } from "@/features/policy/feed-query";
-import type { PolicyFeed } from "@/features/policy/contracts";
+import { feedQueryWithInitial, headlinesQueryWithInitial } from "@/features/policy/feed-query";
+import type { PolicyFeed, PolicyHeadlines } from "@/features/policy/contracts";
 import { LiveMarquee } from "@/features/markets/components/LiveMarquee";
 import "./SiteLayout.css";
 
@@ -14,8 +14,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const matches = useMatches();
   // Seed the shared query with the existing route loader's feed before child components render.
   const loader = matches.find((match) => match.routeId === "/" || match.routeId === "/supply/")
-    ?.loaderData as { feed: PolicyFeed | null } | undefined;
-  useQuery(feedQueryWithInitial(loader?.feed ?? null));
+    ?.loaderData as { feed?: PolicyFeed | null; headlines?: PolicyHeadlines | null } | undefined;
+  // Seed only: pages without a server-loaded feed must not download all 1,000 updates here.
+  const feed = loader?.feed ?? null;
+  useQuery({ ...feedQueryWithInitial(feed), enabled: Boolean(feed) });
+  useQuery(headlinesQueryWithInitial(loader?.headlines ?? null));
 
   return (
     <div

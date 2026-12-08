@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { AuthButton } from "@/features/auth/components/AuthButton";
 import * as NavigationMenu from "@radix-ui/react-navigation-menu";
-import siteLogo from "@/assets/logo.png";
+import siteLogo from "@/assets/logo-mark.webp";
 import "./SiteHeader.css";
 
 // Every item points to an existing route; reference placeholders are not carried over.

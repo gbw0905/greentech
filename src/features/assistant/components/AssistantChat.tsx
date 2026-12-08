@@ -23,7 +23,7 @@ import {
   type ToolPart,
 } from "@/components/ai-elements/tool";
 import { Shimmer } from "@/components/ai-elements/shimmer";
-import assistantMark from "@/assets/logo.png";
+import assistantMark from "@/assets/logo-mark.webp";
 
 const SUGGESTIONS = [
   "What does Indonesia's biodiesel mandate require in 2026?",

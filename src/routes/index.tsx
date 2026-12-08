@@ -1,9 +1,9 @@
 import "@/features/home/HomePage.css";
-import { loadNavigationFeed } from "@/features/policy/navigation-feed";
+import { loadNavigationHeadlines } from "@/features/policy/navigation-feed";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { feedQueryWithInitial } from "@/features/policy/feed-query";
+import { headlinesQueryWithInitial } from "@/features/policy/feed-query";
 import { PolicyMapSection } from "@/features/countries/components/PolicyMapSection";
 import { ProgramRibbon } from "@/features/home/components/ProgramRibbon";
 
@@ -28,11 +28,14 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    const { feed } = await loadNavigationFeed(context.queryClient);
-    // The first feed load can populate an empty archive; count after it completes.
-    const stats = await getHomeStats().catch(() => null);
+    // Only the newest updates and per-country counts ship with the page; the full
+    // 1,000-update feed stays on the pages that list it.
+    const [{ headlines }, stats] = await Promise.all([
+      loadNavigationHeadlines(context.queryClient),
+      getHomeStats().catch(() => null),
+    ]);
     // The annual report can take six seconds. Refresh it after hydration, not before first paint.
-    return { feed, stats, marketValue: BIOENERGY_MARKET_VALUE_BASELINE };
+    return { headlines, stats, marketValue: BIOENERGY_MARKET_VALUE_BASELINE };
   },
   head: () => ({
     meta: [
@@ -79,11 +82,11 @@ function Index() {
 function Dashboard() {
   useVisitTracker();
   const {
-    feed: initialFeed,
+    headlines: initialHeadlines,
     stats: initialStats,
     marketValue: initialMarketValue,
   } = Route.useLoaderData();
-  const { data: feed } = useQuery(feedQueryWithInitial(initialFeed));
+  const { data: feed } = useQuery(headlinesQueryWithInitial(initialHeadlines));
   const { data: stats } = useQuery(
     initialStats ? { ...homeStatsQuery, initialData: initialStats } : homeStatsQuery,
   );
@@ -94,15 +97,11 @@ function Dashboard() {
   );
   const data = feed ?? {
     updates: [],
+    countryCounts: {},
     fetchedAt: null as string | null,
     error: null as string | null,
   };
-
-  const counts = useMemo(() => {
-    const c: Record<string, number> = {};
-    for (const u of data.updates) if (u.countrySlug) c[u.countrySlug] = (c[u.countrySlug] ?? 0) + 1;
-    return c;
-  }, [data.updates]);
+  const counts = data.countryCounts;
 
   const topFive = useMemo(() => data.updates.slice(0, 5), [data.updates]);
 

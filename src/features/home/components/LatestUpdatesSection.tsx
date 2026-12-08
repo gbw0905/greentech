@@ -42,6 +42,8 @@ function FeaturedUpdate({ update }: { update: PolicyUpdate }) {
         alt={image.alt}
         width={1200}
         height={800}
+        loading="lazy"
+        decoding="async"
         className="absolute inset-x-0 top-0 h-[62%] w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]"
       />
       <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#178a6b]">

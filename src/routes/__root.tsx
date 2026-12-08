@@ -19,11 +19,15 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { authSessionQueryKey, useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import { sessionProfile } from "@/features/auth/server/session-profile.server";
 import { createCookieClient } from "@/integrations/supabase/cookie-client.server";
+import { isSharedPageRequest } from "@/infrastructure/http/shared-cache";
 
 const posthogToken = import.meta.env["VITE_PUBLIC_POSTHOG_PROJECT_TOKEN"] as string | undefined;
 
-const preloadAuthSession = createIsomorphicFn().server((queryClient: QueryClient) =>
-  queryClient.prefetchQuery({
+const preloadAuthSession = createIsomorphicFn().server((queryClient: QueryClient) => {
+  // Shared pages are cached at the CDN for everyone, so they carry no session; the
+  // browser fetches it after load.
+  if (isSharedPageRequest(getRequest())) return;
+  return queryClient.prefetchQuery({
     queryKey: authSessionQueryKey,
     retry: false,
     queryFn: async () => {
@@ -35,8 +39,8 @@ const preloadAuthSession = createIsomorphicFn().server((queryClient: QueryClient
       for (const cookie of getResponseCookies()) appendResponseHeader("set-cookie", cookie);
       return error ? null : sessionProfile(data.user);
     },
-  }),
-);
+  });
+});
 
 function NotFoundComponent() {
   return (
