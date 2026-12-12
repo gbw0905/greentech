@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUp, Linkedin } from "lucide-react";
+import { ArrowUp, Linkedin, MapPin } from "lucide-react";
 import { headlinesQuery } from "@/features/policy/feed-query";
 import { FooterNewsletter } from "./FooterNewsletter";
 import siteLogo from "@/assets/logo-mark.webp";
@@ -111,6 +111,13 @@ export function IntelligenceFooter() {
                 <WhatsAppIcon />
               </a>
             </div>
+          </div>
+          <div className="footer-col footer-office">
+            <h2>Office Location</h2>
+            <p className="footer-office-location">
+              <MapPin aria-hidden="true" />
+              <span>Atlanta, Georgia, USA</span>
+            </p>
           </div>
         </nav>
         <div className="footer-bottom">
