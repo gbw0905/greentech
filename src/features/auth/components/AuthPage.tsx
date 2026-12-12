@@ -86,6 +86,7 @@ export function AuthPage({
       const { error: err } = await supabase.auth.signInWithOAuth({
         provider: "azure",
         options: {
+          scopes: "email",
           redirectTo: `${window.location.origin}/api/auth/callback${next ? "?next=%2Fpricing" : ""}`,
         },
       });
