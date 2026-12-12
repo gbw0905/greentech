@@ -647,7 +647,7 @@ function buildFullCivantaReport(run) {
 
  title(K,'How to read and edit this workbook',['Key','Meaning']);
  for (const row of [
-  ['Amber cells','Editable source inputs. Enter values in the displayed units.'],
+  ['Amber cells','Editable source inputs. Enter values in the displayed units. Other cells and formulas are protected.'],
   ['Green cells','Linked calculations. Excel recalculates on open or edit.'],
   ['Blank / Not provided','No documented value was entered. Optional gaps are excluded from the total.'],
   ['Zero','Explicit zero or a calculation with zero activity.'],
