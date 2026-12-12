@@ -322,3 +322,52 @@
     border-top: 1px solid #dce6ee;
   }
 }
+
+/* Contrast colors for the forest green hero; layout and animation are unchanged. */
+.hero {
+  color: #ffffff;
+  background: #176b4a;
+}
+.live {
+  color: #176b4a;
+  border-color: #c4e5d2;
+}
+.live::before {
+  background-color: #176b4a;
+  box-shadow: 0 0 0 5px #176b4a12;
+}
+.accent {
+  color: #c4e5d2;
+}
+.description,
+.stat p {
+  color: #e1f0e7;
+}
+.primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #176b4a;
+}
+.primary:hover {
+  background: #e1f0e7;
+}
+.secondary {
+  background: transparent;
+  border-color: #c4e5d2;
+  color: #ffffff;
+}
+.secondary:hover {
+  background: #ffffff12;
+  border-color: #ffffff;
+}
+.stats,
+.stat + .stat,
+.stat:nth-child(n + 3) {
+  border-color: #ffffff40;
+}
+.stat p a {
+  color: #c4e5d2;
+}
+.hero :is(a, button, canvas):focus-visible {
+  outline-color: #c4e5d2;
+}
