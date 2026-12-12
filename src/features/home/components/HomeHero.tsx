@@ -31,9 +31,12 @@ export function HomeHero({
             </span>
           </h1>
           <p className={styles["description"]}>
-            Global Bioenergy Watch reads official government sources, regulators and credible energy
-            media worldwide, then tags each biofuel policy and market update by country and fuel
-            type and links to the original source. Open the policy map to browse country profiles.
+            Global Bioenergy Watch delivers global bioenergy intelligence, market insights, policy
+            analysis, and innovative carbon intensity modeling solutions. We empower businesses,
+            researchers, and policymakers to navigate evolving regulatory frameworks, assess lifecycle
+            emissions, and identify decarbonization opportunities. Through CIvanta, independent research,
+            and data-driven insights, we bridge science, technology, and industry to accelerate the
+            global transition toward a sustainable, low-carbon energy future.
           </p>
           <div className={styles["actions"]}>
             <a href="#map" className={styles["primary"]}>
