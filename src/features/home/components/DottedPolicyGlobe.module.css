@@ -262,12 +262,3 @@
 .stage[data-ready="true"] .flow * {
   animation-play-state: paused;
 }
-
-/* Preserve the animated globe and its data colors; improve introductory label contrast. */
-.flowNode text,
-.flowCaption {
-  fill: #e1f0e7;
-}
-.flowWord {
-  fill: #ffffff;
-}
