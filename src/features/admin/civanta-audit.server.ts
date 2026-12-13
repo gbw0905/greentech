@@ -183,6 +183,31 @@ const GENERIC_KEYS = [
   "chemicals",
   "distribution",
   "endUse",
+  "chemical1Kg",
+  "chemical1Ef",
+  "chemical2Kg",
+  "chemical2Ef",
+  "fugitiveCh4Kg",
+  "fugitiveCh4Ef",
+  "fugitiveN2oKg",
+  "fugitiveN2oEf",
+  "fugitiveCo2Kg",
+  "truckKm",
+  "truckFuelKg",
+  "truckDeliveryEf",
+  "railKm",
+  "railFuelKg",
+  "railDeliveryEf",
+  "marineKm",
+  "marineFuelKg",
+  "marineDeliveryEf",
+  "exhaustVehicle",
+  "exhaustEnergy",
+  "exhaustFossilCo2",
+  "exhaustCh4",
+  "exhaustN2o",
+  "exhaustCh4Gwp",
+  "exhaustN2oGwp",
 ] as const;
 const DAIRY_KEYS = [
   "cows",
@@ -232,7 +257,7 @@ const SHARED_STAGES = [
 const ENGINE_INPUTS = `General fuels (kind "generic"; pathwayId = an "id" from the CATALOG in calculator.js line 1):
   volume = annual fuel production (US gallons/year; MMBtu/year for renewable gas; kg/year when the pathway has no catalog energy)
   lhv = MJ/kg, only for pathways without catalog energy
-  upstream, chemicals, distribution, endUse = g CO2e/MJ fuel
+  upstream = g CO2e/MJ fuel; chemicals, distribution, endUse = historical direct CI only. New inputs: chemical1Kg, chemical2Kg, fugitiveCh4Kg, fugitiveN2oKg, fugitiveCo2Kg = kg/MJ fuel; matching chemical and fugitive Ef = g CO2e/kg. truck/rail/marine Km = km, FuelKg = kg finished fuel/MJ, DeliveryEf = g CO2e/tonne-km. exhaustVehicle = integer 1–8 (car, light truck, heavy truck, bus, rail, marine, aircraft, stationary/other); exhaustEnergy = MJ/activity; exhaustFossilCo2, exhaustCh4, exhaustN2o = g/activity; exhaustCh4Gwp, exhaustN2oGwp = g CO2e/g gas.
   ng = MJ natural gas per MJ fuel; gasfactor = g CO2e/MJ natural gas
   kwh = kWh per MJ fuel; grid = g CO2e/kWh
   transport = kg/1000 × km × truckfactor (g CO2e/MJ): kg = feedstock kg per MJ fuel, km = distance, truckfactor = g CO2e/tonne-km.

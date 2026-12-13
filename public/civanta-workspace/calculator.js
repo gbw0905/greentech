@@ -286,7 +286,13 @@ function renderGFields() {
  const fields = new Map([...gfields, ...gadvance, ...inventoryDetails, energyField].map(field => [field[0],field]));
  const field = key => {
   const [,label,help] = fields.get(key);
+  if (key==='exhaustVehicle') return `<label class="field"><span class="label">${esc(label)}</span><select data-key="exhaustVehicle"><option value="">Choose vehicle / application</option>${exhaustVehicles.slice(1).map((name,index)=>`<option value="${index+1}" ${generic.exhaustVehicle===index+1?'selected':''}>${esc(name)}</option>`).join('')}</select><small>${esc(help)}</small></label>`;
   return fieldHtml(key, label, key === 'volume' ? basis.unit + '/year' : help, generic);
+ };
+ const historical = key => Number.isFinite(generic[key]) ? '<p class="small muted">Saved historical direct CI: '+esc(generic[key])+' g CO₂e/MJ. Replaced when activity inputs are entered.</p>' : '';
+ const downstream = (index,title,note) => {
+  const [,old,groups]=downstreamGroups[index];
+  return section(title,(index===2?['exhaustVehicle']:[]).concat(groups.flat()),note)+historical(old);
  };
  const section = (title, keys, note = '') => `<section class="inventory-section"><h3>${title}</h3>${note ? `<p class="small muted">${note}</p>` : ''}<div class="grid">${keys.map(field).join('')}</div></section>`;
  $('productionFields').innerHTML = field('volume') + (usesMeasuredLhv(path) ? field('lhv') : '');
@@ -295,10 +301,10 @@ function renderGFields() {
    legacy ? 'Combined net contribution from this plant’s saved inventory.'
     : 'Enter upstream supply emissions separately from the transport, energy and downstream stages below.') +
   section('Process energy', ['ng','gasfactor','kwh','grid'], 'Enter the applicable emission factors when the energy source is used.') +
-  (legacy ? '' : section('Chemicals & fugitives', ['chemicals'], 'Optional · enter documented process emissions.')) +
+  (legacy ? '' : downstream(0,'Chemicals & fugitives','Optional · enter chemical consumption and fugitive gas mass per MJ of fuel, with documented factors. Leave unused groups blank.')) +
   `<section class="inventory-section"><div class="row space"><h3>Co-product allocation</h3><button type="button" class="secondary" id="resetAllocation">Reset</button></div><p class="small muted">Allocate shared lifecycle emissions once. Fuel distribution and end use stay with the fuel.</p><div id="allocationFields"></div></section>` +
-  (legacy ? '' : section('Fuel distribution', ['distribution'], 'Optional · finished fuel delivery.') +
-   section('End use', ['endUse'], 'Optional · documented end-use emissions.'));
+  (legacy ? '' : downstream(1,'Fuel distribution','Optional · enter each transport mode’s distance, transported mass per MJ and freight emission factor. Sum all delivery legs; leave unused modes blank.') +
+   downstream(2,'End use','Optional · select the vehicle or combustion application, then enter matching measured or documented energy use and exhaust factors. Use one consistent activity unit and GWP basis. Exclude biogenic CO₂ from fossil CO₂; confirm the applicable program boundary.'));
  $('resetAllocation').onclick = () => {
   allocation = newAllocation();
   markDirty();
@@ -316,7 +322,7 @@ $('genericFields').addEventListener('input', event => {
  const key = control.dataset.key;
  if (!key) return;
  if (key.startsWith('alloc')) editAllocation(control);
- else generic[key] = control.value === '' ? undefined : control.valueAsNumber;
+ else generic[key] = control.value === '' ? undefined : key==='exhaustVehicle' ? Number(control.value) : control.valueAsNumber;
  markDirty();
  updateAllocationPreview();
  syncInventoryRequired(CATALOG.find(item=>item.id===sel.id));
@@ -414,9 +420,9 @@ function genericGrossParts(v) {
   Electricity: v.kwh === 0 ? 0 : has('kwh','grid') ? v.kwh * v.grid : null,
   Transport: !has('km','kg') ? null : v.km === 0 || v.kg === 0 ? 0 :
    has('truckfactor') ? v.kg / 1000 * v.km * v.truckfactor : null,
-  'Chemicals and fugitives': legacy ? null : v.chemicals ?? null,
-  'Fuel distribution': legacy ? null : v.distribution ?? null,
-  'End use': legacy ? null : v.endUse ?? null
+  'Chemicals and fugitives': legacy ? null : downstreamStage(v,0),
+  'Fuel distribution': legacy ? null : downstreamStage(v,1),
+  'End use': legacy ? null : downstreamStage(v,2)
  };
 }
 function computeGeneric() {
@@ -424,7 +430,7 @@ function computeGeneric() {
  const v = generic;
  if (v.volume <= 0) throw inputError('Enter production greater than zero.', 'volume');
  const nonnegative = ['ng','kwh','km','grid','kg','gasfactor','truckfactor'];
- if (v._mode !== 'legacy') nonnegative.push('chemicals', 'distribution', 'endUse');
+ if (v._mode !== 'legacy') for(let index=0;index<3;index++) downstreamStage(v,index,true);
  const negative = nonnegative.find(key => v[key] < 0);
  if (negative) throw inputError('Enter zero or a positive value.', negative);
  const basis = productionBasis(p);
@@ -456,7 +462,7 @@ function inputError(message, field) {
 }
 // Saved with every calculation in the member's history. Change it whenever
 // computeGeneric or computeDairy would give a different result for the same inputs.
-const CIVANTA_ENGINE_VERSION = 'civanta-frontend-2026-12-dairy-screening';
+const CIVANTA_ENGINE_VERSION = 'civanta-frontend-2026-12-activity-inventory';
 
 if (typeof window !== 'undefined' && new URLSearchParams(window.location?.search).get('audit') === '1') {
  window.civantaEngineAudit = {

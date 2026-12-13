@@ -114,3 +114,20 @@ test('dairy baseline sheet separates categories and excludes other cattle from e
  assert.match(row(book,'Calculation','Avoided baseline methane')[1].f,/'Baseline Manure'!H/);
  assert.ok(!sheet(build(fixture()),'Baseline Manure'));
 });
+
+test('physical downstream inputs normalize emissions and reject incomplete activity groups',()=>{
+ const stage=runInNewContext(allocationSource+'\ndownstreamStage',{});
+ const v={chemical1Kg:.002,chemical1Ef:2000,fugitiveCo2Kg:.001,truckKm:100,truckFuelKg:.025,truckDeliveryEf:100,railKm:800,railFuelKg:.025,railDeliveryEf:20,marineKm:2000,marineFuelKg:.025,marineDeliveryEf:8,exhaustVehicle:3,exhaustEnergy:12,exhaustFossilCo2:0,exhaustCh4:.05,exhaustN2o:.02,exhaustCh4Gwp:28,exhaustN2oGwp:265};
+ assert.equal(stage(v,0,true),5);
+ assert.ok(Math.abs(stage(v,1,true)-1.05)<1e-10);
+ assert.ok(Math.abs(stage(v,2,true)-6.7/12)<1e-10);
+ assert.throws(()=>stage({truckKm:100},1,true),/Complete the activity/);
+ assert.throws(()=>stage({...v,exhaustEnergy:0},2,true),/positive energy/);
+ assert.equal(stage({chemicals:4},0,true),4);
+ assert.equal(stage({},1,true),null);
+ const run=fixture();
+ Object.assign(run.inputs,v);
+ const book=build(run);
+ for(const label of ['Chemical input 1','Truck delivery distance','Rail delivery distance','Marine delivery distance','Vehicle / combustion type','Fuel energy consumed per activity'])assert.ok(row(book,'Inputs',label));
+ for(const label of ['Chemicals and fugitives','Fuel distribution','End use'])assert.match(row(book,'Calculation',label)[1].f,/'Inputs'!/);
+});

@@ -81,18 +81,23 @@ function buildFullCivantaReport(run) {
   ['Production',['volume','lhv']],
   ['Upstream & feedstock transport',[legacy?'fixed':'upstream','km','kg']],
   ['Process energy',['ng','kwh']],
-  ['Chemicals & fugitives',['chemicals']],
-  ['Fuel distribution',['distribution']],
-  ['End use',['endUse']]
+  ['Chemicals & fugitives',downstreamGroups[0][2].flat()],
+  ['Fuel distribution',downstreamGroups[1][2].flat()],
+  ['End use',['exhaustVehicle',...downstreamGroups[2][2].flat()]]
  ];
  for (const [heading,keys] of groups) {
   section(I,heading);
   for (const key of keys) {
    if (key === 'lhv' && !run.measuredLhv) continue;
    const value = legacy && ['chemicals','distribution','endUse'].includes(key) ? null : inputs[key];
-   const [label,unit] = run.fieldLabels[key];
-   input(I,key,label,value,key==='volume'?b.unit+'/year':unit);
+   const [label,unit] = run.fieldLabels[key] || inventoryDetails.find(row=>row[0]===key)?.slice(1) || [key,''];
+   input(I,key,label,value,key==='volume'?b.unit+'/year':unit,key==='exhaustVehicle'?exhaustVehicles.slice(1).map((name,j)=>(j+1)+' = '+name).join('; '):undefined);
+   if(key==='exhaustVehicle') add(I,null,['Selected application',formula('IFERROR(CHOOSE('+i(key)+','+exhaustVehicles.slice(1).map(name=>'"'+name+'"').join(',')+'),"Not selected")',exhaustVehicles[value]||'Not selected')]);
   }
+ }
+ if(!farm&&!legacy){
+  section(I,'Historical direct CI entries · retained only when activity inputs are blank');
+  for(const [label,key] of downstreamGroups) input(I,key,label,inputs[key],'g CO₂e/MJ','Historical input; superseded by activity inputs');
  }
  section(I,'Scenario settings');
  controls.forEach(key => input(I,'setting:'+key,labels[key],settings[key],'%'));
@@ -195,14 +200,33 @@ function buildFullCivantaReport(run) {
  const optional = key => 'IF(AND('+t(key)+(legacy?'':','+i(key)+'>=0')+'),'+i(key)+',"")';
  const usedFactor = (key, factor) => 'IF(AND('+t(key)+','+i(key)+'=0),0,IF(AND('+t(key)+',ISNUMBER('+f(factor)+'),'+i(key)+'>=0,'+f(factor)+'>=0),'+i(key)+'*'+f(factor)+',""))';
  const transport = 'IF(AND('+t('kg')+','+t('km')+','+i('kg')+'>=0,'+i('km')+'>=0),IF(OR('+i('kg')+'=0,'+i('km')+'=0),0,IF(AND(ISNUMBER('+f('truckfactor')+'),'+f('truckfactor')+'>=0),'+i('kg')+'*'+i('km')+'*'+f('truckfactor')+'/1000,"")),"")';
+ // Excel mirrors downstreamStage: blank stage is omitted, partial/invalid groups block CI.
+ const downstreamKeys=index=>downstreamGroups[index][2].flat().concat(index===2?['exhaustVehicle']:[]);
+ const present=key=>'NOT(ISBLANK('+i(key)+'))';
+ const valid=key=>'AND(ISNUMBER('+i(key)+'),'+i(key)+'>=0)';
+ const any=keys=>'OR('+keys.map(present).join(',')+')';
+ const complete=keys=>'AND('+keys.map(valid).join(',')+')';
+ const stageValid=index=>{
+  const groups=downstreamGroups[index][2],old=downstreamGroups[index][1];
+  const oldValid='OR(ISBLANK('+i(old)+'),'+valid(old)+')';
+  const active=index===2?'AND('+complete(downstreamKeys(index))+','+i('exhaustVehicle')+'>=1,'+i('exhaustVehicle')+'<='+ (exhaustVehicles.length-1)+',INT('+i('exhaustVehicle')+')='+i('exhaustVehicle')+','+i('exhaustEnergy')+'>0)'
+   :'AND('+groups.map(keys=>'OR(NOT('+any(keys)+'),'+complete(keys)+')').join(',')+')';
+  return 'IF('+any(downstreamKeys(index))+','+active+','+oldValid+')';
+ };
+ const downstreamExpr=index=>{
+  const [label,old,groups]=downstreamGroups[index];
+  const result=index===2?'('+i('exhaustFossilCo2')+'+'+i('exhaustCh4')+'*'+i('exhaustCh4Gwp')+'+'+i('exhaustN2o')+'*'+i('exhaustN2oGwp')+')/'+i('exhaustEnergy')
+   :groups.map(keys=>'IF('+any(keys)+','+keys.map(i).join('*')+(index===1?'/1000':keys.length===1?'*1000':'')+',0)').join('+');
+  return 'IF('+stageValid(index)+',IF('+any(downstreamKeys(index))+','+result+','+optional(old)+'),"")';
+ };
  const stageCells = farm ? dairyWorkbookStages() : [
   ['Upstream','Upstream supply','IF('+t(legacy?'fixed':'upstream')+','+i(legacy?'fixed':'upstream')+',"")','Scope not assigned'],
   ['Transport','Feedstock transport',transport,'Scope 3'],
   ['Process heat','Process energy',usedFactor('ng','gasfactor'),'Scope 1'],
   ['Electricity','Process energy',usedFactor('kwh','grid'),'Scope 2'],
-  ['Chemicals and fugitives','Chemicals & fugitives',legacy?'""':optional('chemicals'),'Scope not assigned'],
-  ['Fuel distribution','Fuel distribution',legacy?'""':optional('distribution'),'Scope 3'],
-  ['End use','Tailpipe & end use',legacy?'""':optional('endUse'),'Scope 3']
+  ['Chemicals and fugitives','Chemicals & fugitives',legacy?'""':downstreamExpr(0),'Scope not assigned'],
+  ['Fuel distribution','Fuel distribution',legacy?'""':downstreamExpr(1),'Scope 3'],
+  ['End use','Tailpipe & end use',legacy?'""':downstreamExpr(2),'Scope 3']
  ];
  function dairyWorkbookStages() {
   const energy = '('+i('injected')+'*'+f('mmbtu')+'*'+f('delivered')+')';
@@ -263,8 +287,7 @@ function buildFullCivantaReport(run) {
  const adj = add(C,'displacement',['Co-product displacement',null,null,formula(signedCredit,disp),formula(signedCredit,disp),
   formula('IF(AND(ISNUMBER(D'+(sheets[C].rows.length+1)+'),ISNUMBER('+c('energy')+')),D'+(sheets[C].rows.length+1)+'*'+c('energy')+'/1000000,"")',disp*annual/1e6),
   'Lifecycle adjustment','Applies only to documented displacement'],{3:4,4:4,5:4});
- const optionalFields = legacy || farm ? [] : ['chemicals','distribution','endUse'];
- const optionalChecks=optionalFields.map(key=>',OR('+i(key)+'="",AND('+t(key)+','+i(key)+'>=0))').join('');
+ const optionalChecks=legacy||farm?'':[0,1,2].map(index=>','+stageValid(index)).join('');
  const ready = 'AND(ISNUMBER('+c('energy')+'),'+al('qa')+'="Ready"'+
   (farm?','+validFarmInput:',COUNT('+stageCells.slice(0,4).map(([key])=>c(key,1)).join(',')+')=4'+optionalChecks)+')';
  const setValue = (sheet,key,expr,value,unit,note='') => {
@@ -699,7 +722,10 @@ function buildFullCivantaReport(run) {
   ['Conditional LCFS','https://ww2.arb.ca.gov/our-work/programs/low-carbon-fuel-standard','Separate program inputs'],
   ['Conditional RINs','https://www.epa.gov/renewable-fuel-standard-program','Eligible quantity and approved equivalence value'],
   ['Conditional 45Z','https://www.irs.gov/pub/irs-drop/n-26-53.pdf','Requires independently supplied emissions rates; annual credit rounded to cents'],
-  ['Reference factors','See Global factor library and Emission factors','Facility overrides are recorded on the applied sheet']
+  ['Reference factors','See Global factor library and Emission factors','Facility overrides are recorded on the applied sheet'],
+  ['Chemicals & fugitives','kg input/MJ × documented g CO₂e/kg; fossil CO₂ kg/MJ × 1000','Exclude overlap with upstream and utilities'],
+  ['Fuel distribution','Sum km × kg finished fuel/MJ × g CO₂e/tonne-km / 1000','Use mode-specific factors and actual transported mass per leg'],
+  ['End use','(fossil CO₂ + CH₄ × GWP + N₂O × GWP) per activity unit / MJ per same unit','User-supplied vehicle-specific factors; biogenic CO₂ excluded, subject to program boundary']
  ]) add(M,null,row);
  title(P,'Copyright, permitted use and data protection',['Topic','Guidelines']);
  sheets[P].rows[1].cells[0] = 'Global Bioenergy Watch (GBW)';
