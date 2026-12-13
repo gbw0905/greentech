@@ -192,10 +192,20 @@ const DAIRY_KEYS = [
   "dryvs",
   "heifervs",
   "bo",
-  "temp",
+  "drybo",
+  "heiferbo",
+  "other",
+  "othervs",
+  "otherbo",
   "months",
   "storage",
+  "dryStorage",
+  "heiferStorage",
+  "otherStorage",
   "mcf",
+  "dryMcf",
+  "heiferMcf",
+  "otherMcf",
   "raw",
   "methane",
   "leak",
@@ -229,8 +239,8 @@ const ENGINE_INPUTS = `General fuels (kind "generic"; pathwayId = an "id" from t
     For a transport value given directly in g CO2e/MJ = X, use kg = 1, km = X, truckfactor = 1000.
   Co-product allocation: method none | energy | mass | economic | displacement; coProducts (name, annual dry mass kg, lhv MJ/kg, price USD/kg); fuelMass kg/year, fuelPrice USD/kg (mass/economic); displacementCredit = positive g CO2e/MJ; sharedStages from ${SHARED_STAGES.join(", ")}.
 Dairy RNG (kind "dairy"; digester = Covered Lagoon | Enclosed Vessel | Complete Mix | Plug Flow | Fixed Film):
-  cows, dry, heifers = head; vs, dryvs, heifervs = kg VS/head/day; bo = m3 CH4/kg VS; temp = °C; months = reporting months 1-12
-  storage = % VS to anaerobic storage; mcf = fraction; raw, vent, flare, biogasToUpgrading = scf in period; methane = % CH4
+  cows, dry, heifers, other = head; vs, dryvs, heifervs, othervs = kg VS/head/day; bo, drybo, heiferbo, otherbo = m3 CH4/kg VS; months = integer reporting months 1-12
+  storage, dryStorage, heiferStorage, otherStorage = % VS to anaerobic storage; mcf, dryMcf, heiferMcf, otherMcf = fraction 0–1. Other cattle excluded from avoided credit. This is category-specific screening, not the CARB monthly model; raw, vent, flare, biogasToUpgrading = scf in period; methane = % CH4
   leak = % of captured CH4; upgrading = % of upgrader CH4; injected = MMBtu HHV in period; pipe = miles
   grid = g CO2e/kWh; electricity = kWh in period; naturalGas = MMBtu HHV in period; diesel = US gallons in period
 Optimizer levers (optional, percent 0-100): power, rail, heat, tuning (general fuels); power, leak, gas, demand (dairy).`;

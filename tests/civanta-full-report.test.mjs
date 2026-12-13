@@ -11,7 +11,7 @@ const build=runInNewContext(allocationSource+'\n'+reportSource+'\nbuildFullCivan
 function fixture({farm=false,method='none'}={}) {
  const inputs={volume:1000,upstream:10,km:100,kg:.04,ng:.1,kwh:.01,gasfactor:63,grid:400,truckfactor:100,chemicals:null,distribution:null,endUse:null,
   months:5,injected:100,methane:60,raw:1000,leak:2,biogasToUpgrading:900,upgrading:1,vent:0,flare:0,
-  cows:10,dry:1,heifers:1,vs:7,dryvs:4,heifervs:3,bo:.24,storage:80,mcf:.75,digester:'Enclosed Vessel',
+  cows:10,dry:1,heifers:1,vs:7,dryvs:4,heifervs:3,bo:.24,drybo:.24,heiferbo:.17,other:2,othervs:3,otherbo:.17,otherStorage:80,otherMcf:.75,storage:80,dryStorage:80,heiferStorage:80,mcf:.75,dryMcf:.75,heiferMcf:.75,digester:'Enclosed Vessel',
   electricity:100,naturalGas:10,diesel:0,pipe:100};
  const gross=farm?{'Avoided baseline methane':-40,'Methane leakage / slip':5,'Grid electricity':4,'Process natural gas':3,'Diesel use':0,'Pipeline delivery':1}:
   {Upstream:10,Transport:.4,'Process heat':6.3,Electricity:4,'Chemicals and fugitives':null,'Fuel distribution':null,'End use':null};
@@ -70,7 +70,7 @@ test('Free CI exports contain baseline data without paid worksheets or dangling 
  const run=fixture({farm:true});run.pro=false;
  run.settings=Object.fromEntries(Object.keys(run.settings).map(key=>[key,0]));
  const book=build(run);
- assert.equal(book.length,8);
+ assert.equal(book.length,9);
  for(const name of ['Optimization scenarios','Sensitivity analysis','Economic analysis','Regulatory credits'])assert(!book.some(s=>s.name===name));
  assert(!sheet(book,'Inputs').rows.some(r=>String(r.cells[0]).startsWith('Optimizer ')));
  assert.equal(sheet(book,'Calculation').chart.series.length,1);
@@ -90,11 +90,27 @@ test('all report variants open with copyright and data protection guidelines wit
   if(!pro)run.settings=Object.fromEntries(Object.keys(run.settings).map(key=>[key,0]));
   const book=build(run);
   assert.equal(book[0].name,'Copyright & Data Protection');
-  assert.equal(book.length,pro?12:8);
+  assert.equal(book.length,(pro?12:8)+(farm?1:0));
   for(const s of book)assert.match(s.rows[6].cells[0],/Global Bioenergy Watch.*Copyright & Data Protection/);
   assert.match(row(book,'Copyright & Data Protection','Participant data ownership')[1],/retain their rights/);
   assert.match(row(book,'Copyright & Data Protection','Workbook security')[1],/not password-protected/);
   assert.match(row(book,'Copyright & Data Protection','External AI and third parties')[1],/unapproved AI/);
   assert.equal(sheet(book,'Inputs').rows[9].cells[0],'Plant name');
  }
+});
+
+test('dairy baseline sheet separates categories and excludes other cattle from eligible methane',()=>{
+ const run=fixture({farm:true});
+ const book=build(run);
+ const baseline=sheet(book,'Baseline Manure');
+ assert.ok(baseline);
+ const heifer=row(book,'Baseline Manure','Heifers');
+ assert.ok(Math.abs(heifer[6].v-1*3*.17*.8*.75*5/12*365*.68/1000)<1e-10);
+ const other=row(book,'Baseline Manure','Other cattle');
+ assert.ok(other[6].v>0);
+ assert.equal(other[7].v,0);
+ const total=row(book,'Baseline Manure','Total baseline methane');
+ assert.ok(Math.abs(total[6].v-total[7].v-other[6].v)<1e-10);
+ assert.match(row(book,'Calculation','Avoided baseline methane')[1].f,/'Baseline Manure'!H/);
+ assert.ok(!sheet(build(fixture()),'Baseline Manure'));
 });

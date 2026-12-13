@@ -275,7 +275,9 @@
   if (!generic._mode && Number.isFinite(generic.fixed) && !Number.isFinite(generic.upstream)) generic._mode = 'legacy';
   allocation = model.allocation || newAllocation();
   dairy = model.dairy || {};
-  dairyTab = model.dairyTab || 0;
+  // Old saved dairy runs require review of the new category-specific inputs.
+  dairyTab = Math.min(DSEC.length-1, Math.max(0, model.dairyTab || 0));
+  if (sel.id === 'rng-dairy' && !Number.isFinite(dairy.drybo)) dairyTab = 0;
   baseline = null;
   if (model.calculated && sel.id) {
    try {
