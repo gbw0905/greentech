@@ -39,7 +39,7 @@ function renderFuelPath(list, route) {
 function openWorkspaceDialog(dialog,onClose) {
  const frame = window.frameElement;
  const host = frame?.ownerDocument.defaultView || window;
- const siteBackdrop = ['pathwayReview','civantaProDialog'].includes(dialog.id) && frame?.parentElement?.matches('.civanta-host')
+ const siteBackdrop = ['pathwayReview','civantaProDialog','civantaExcelConsent'].includes(dialog.id) && frame?.parentElement?.matches('.civanta-host')
   ? host.document.createElement('div')
   : null;
  const siteSiblings = [];
