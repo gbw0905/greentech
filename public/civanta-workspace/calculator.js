@@ -1347,7 +1347,7 @@ function cvXmlCell(v,ref,style){
 function cvProtectedStyles(styles) {
  const match = styles.match(/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/);
  if (!match) throw new Error('Workbook protection styles are missing.');
- const originals = match[2].match(/<xf\b[^>]*(?:\/>|>[\s\S]*?<\/xf>)/g) || [];
+ const originals = match[2].match(/<xf\b[^>]*?\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g) || [];
  const count = Number(match[1]);
  if (originals.length !== count) throw new Error('Workbook protection styles are invalid.');
  const variant = (xf, locked, hidden) => {
