@@ -130,7 +130,15 @@ function createPathwayPicker(picker, fuels, openReview) {
     indicator.className = "pathway-option-indicator";
     indicator.setAttribute("aria-hidden", "true");
     indicator.textContent = option.children ? (isOpen ? "−" : "+") : "↗";
-    button.append(copy, indicator);
+    button.append(copy);
+    if (button.dataset.selected === "true") {
+      const check = document.createElement("span");
+      check.className = "pathway-option-selection";
+      check.setAttribute("aria-hidden", "true");
+      check.textContent = "✓";
+      button.append(check);
+    }
+    button.append(indicator);
     const row = document.createElement("li");
     row.append(button);
     return {option, element: button, row};
@@ -139,6 +147,7 @@ function createPathwayPicker(picker, fuels, openReview) {
   function renderLane(depth) {
     const lane = laneTemplate.content.firstElementChild.cloneNode(true);
     lane.id = `pathwayLevel${depth}`;
+    lane.dataset.level = String(depth);
     const heading = lane.querySelector(".pathway-stage-title");
     heading.id = `pathwayTitle${depth}`;
     heading.textContent = levelTitles[depth];
@@ -156,7 +165,7 @@ function createPathwayPicker(picker, fuels, openReview) {
     root.style.marginTop = !stacked && firstLane
       ? `${Math.max(0, (firstLane.offsetHeight - root.offsetHeight) / 2)}px` : "";
     let pathIndex = 0;
-    function addPath(d, depth, spine = false) {
+    function addPath(d, depth, spine = false, active = false) {
       let path = connectors.children[pathIndex++];
       if (!path) {
         path = document.createElementNS(svgNamespace, "path");
@@ -165,6 +174,7 @@ function createPathwayPicker(picker, fuels, openReview) {
       }
       path.setAttribute("d", d);
       path.dataset.depth = depth;
+      path.dataset.selected = String(active);
       path.classList.toggle("pathway-spine", spine);
     }
     const canvas = branch.getBoundingClientRect();
@@ -178,16 +188,16 @@ function createPathwayPicker(picker, fuels, openReview) {
       const sourceY = source.top + source.height / 2 - canvas.top;
       const targetX = targets[0].row.getBoundingClientRect().left - canvas.left;
       const spineX = stacked ? 6 + depth * 7 : (sourceX + targetX) / 2;
-      const curves = targets.map(({row}) => {
+      const curves = targets.map(({row, element}) => {
         const box = row.getBoundingClientRect();
         const y = box.top + box.height / 2 - canvas.top;
-        return {y, bend: y - Math.sign(y - sourceY) * Math.min(9, Math.abs(y - sourceY))};
+        return {y, active: element.dataset.selected === "true", bend: y - Math.sign(y - sourceY) * Math.min(9, Math.abs(y - sourceY))};
       });
       const start = Math.min(sourceY, ...curves.map(({bend}) => bend));
       const end = Math.max(sourceY, ...curves.map(({bend}) => bend));
       addPath(`M ${sourceX} ${sourceY} H ${spineX} M ${spineX} ${start} V ${end}`, depth, true);
       const control = spineX + Math.min(9, targetX - spineX);
-      for (const {y, bend} of curves) addPath(`M ${spineX} ${bend} Q ${spineX} ${y} ${control} ${y} H ${targetX}`, depth);
+      for (const {y, bend, active} of curves) addPath(`M ${spineX} ${bend} Q ${spineX} ${y} ${control} ${y} H ${targetX}`, depth, false, active);
     }
     while (connectors.children.length > pathIndex) connectors.lastElementChild.remove();
   }
