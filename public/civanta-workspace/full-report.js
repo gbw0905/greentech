@@ -647,7 +647,7 @@ function buildFullCivantaReport(run) {
 
  title(K,'How to read and edit this workbook',['Key','Meaning']);
  for (const row of [
-  ['Amber cells','Editable source inputs. Enter values in the displayed units.'],
+  ['Amber cells','Editable source inputs. Enter values in the displayed units. Other cells and formulas are protected.'],
   ['Green cells','Linked calculations. Excel recalculates on open or edit.'],
   ['Blank / Not provided','No documented value was entered. Optional gaps are excluded from the total.'],
   ['Zero','Explicit zero or a calculation with zero activity.'],
@@ -768,7 +768,10 @@ async function downloadCivantaExcel(options = {}) {
    ...referenceGroups,
    ['Dairy model grid references', Object.entries(DAIRY.LCFS_EF.grid).map(([region,value])=>[region,value,'g CO₂e/kWh','GBW dairy model reference'])]
   );
-  const url = URL.createObjectURL(cvWorkbookZip(buildFullCivantaReport(run),styles,logo));
+  const protection = await fetch('/api/civanta-access?excel=protection',{credentials:'same-origin',cache:'no-store'});
+  if (!protection.ok) throw new Error('Excel protection is unavailable. Contact GBW.');
+  const {verifier} = await protection.json();
+  const url = URL.createObjectURL(cvWorkbookZip(buildFullCivantaReport(run),styles,logo,verifier));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'CIVanta-'+run.baseline.path.id+'.xlsx';

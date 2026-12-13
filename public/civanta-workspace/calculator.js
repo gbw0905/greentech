@@ -1342,7 +1342,24 @@ function cvXmlCell(v,ref,style){
  if(typeof v==='boolean')return `<c r="${ref}" t="b"${s}><v>${v?1:0}</v></c>`;
  return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${encXml(v)}</t></is></c>`;
 }
-function cvWorksheetXml(sheet){
+
+// Worksheet protection is an editing guard, not file encryption.
+function cvProtectedStyles(styles) {
+ const match = styles.match(/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/);
+ if (!match) throw new Error('Workbook protection styles are missing.');
+ const originals = match[2].match(/<xf\b[^>]*(?:\/>|>[\s\S]*?<\/xf>)/g) || [];
+ const count = Number(match[1]);
+ if (originals.length !== count) throw new Error('Workbook protection styles are invalid.');
+ const variant = (xf, locked, hidden) => {
+  const tag = '<protection locked="'+locked+'" hidden="'+hidden+'"/>';
+  const updated = xf.replace(/^<xf\b/, '<xf applyProtection="1"');
+  return updated.endsWith('/>') ? updated.slice(0,-2)+'>'+tag+'</xf>' : updated.replace('</xf>',tag+'</xf>');
+ };
+ const extra = originals.map(x=>variant(x,0,0)).concat(originals.map(x=>variant(x,1,1)));
+ return {offset:count,xml:styles.replace(match[0],'<cellXfs count="'+(count*3)+'">'+match[2]+extra.join('')+'</cellXfs>')};
+}
+
+function cvWorksheetXml(sheet,password,offset){
  const letter=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
  const width = sheet.widths.length;
  const merges = [];
@@ -1362,12 +1379,13 @@ function cvWorksheetXml(sheet){
    const cells = Array.from({length},(_,j) => {
     const v = row.cells[j];
     const key = row.styles?.[j];
-    const style = span ? row.styles[0] : colorStyles[key] ?? (v?.f ? 40 : number%2 ? 9 : 7);
+    const baseStyle = span ? row.styles[0] : colorStyles[key] ?? (v?.f ? 40 : number%2 ? 9 : 7);
+    const style = v?.f ? baseStyle + 2*offset : !span && key===2 ? baseStyle + offset : baseStyle;
     if (typeof v === 'string') {
      const colWidth = span ? sheet.widths.slice(0,span).reduce((total,col)=>total+col,0) : sheet.widths[j];
      lines = Math.max(lines, ...v.split('\n').map(line=>Math.ceil(line.length/Math.max(10,(colWidth||24)*.86))));
     }
-    if ((span || key===1) && v == null) return `<c r="${letter(j)}${number}" s="${style}"/>`;
+    if ((span || key===1 || key===2) && v == null) return `<c r="${letter(j)}${number}" s="${style}"/>`;
     return cvXmlCell(v,letter(j)+number,style);
    }).join('');
    const ht = row.height || Math.min(90,Math.max(21,lines*14+6));
@@ -1379,10 +1397,12 @@ function cvWorksheetXml(sheet){
  const heat = sheet.heatmap ? `<conditionalFormatting sqref="${sheet.heatmap}"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFB9E4D2"/><color rgb="FFFFE0AD"/></colorScale></cfRule></conditionalFormatting>` : '';
  const freeze = 9;
  const cols = sheet.widths.map((width,i)=>`<col min="${i+1}" max="${i+1}" width="${width}" customWidth="1"/>`).join('');
- return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="${sheet.name==="Calculation"?"FF0E2A43":"FF126F56"}"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="${freeze}" topLeftCell="A${freeze+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="23"/><cols>${cols}</cols><sheetData>${all.join('')}</sheetData>${merged}${heat}${list}<pageMargins left="0.4" right="0.4" top="0.55" bottom="0.65" header="0.25" footer="0.30"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L© 2026 Global Bioenergy Watch. All rights reserved.&amp;RPage &amp;P / &amp;N</oddFooter></headerFooter><drawing r:id="rId1"/></worksheet>`;
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="${sheet.name==="Calculation"?"FF0E2A43":"FF126F56"}"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="${freeze}" topLeftCell="A${freeze+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="23"/><cols>${cols}</cols><sheetData>${all.join('')}</sheetData><sheetProtection password="${password}" sheet="1" objects="1" scenarios="1" selectLockedCells="1" selectUnlockedCells="0"/>${merged}${heat}${list}<pageMargins left="0.4" right="0.4" top="0.55" bottom="0.65" header="0.25" footer="0.30"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L© 2026 Global Bioenergy Watch. All rights reserved.&amp;RPage &amp;P / &amp;N</oddFooter></headerFooter><drawing r:id="rId1"/></worksheet>`;
 }
-function cvWorkbookZip(sheets,styles,png){
- const workbook=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${encXml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>`;
+function cvWorkbookZip(sheets,styles,png,password){
+ if (!/^[0-9A-F]{4}$/.test(password)) throw new Error('Excel protection unavailable.');
+ const protectedStyles = cvProtectedStyles(styles);
+ const workbook=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><workbookProtection workbookPassword="${password}" lockStructure="1"/><sheets>${sheets.map((s,i)=>`<sheet name="${encXml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>`;
  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
  const types=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((sheet,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/drawing${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>${sheet.chart?`<Override PartName="/xl/charts/chart${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`:''}`).join('')}</Types>`;
  const assets=sheets.flatMap((sheet,i)=>{
@@ -1391,6 +1411,6 @@ function cvWorkbookZip(sheets,styles,png){
    const imageRel=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/gbw-logo.png"/>${sheet.chart ? `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${i+1}.xml"/>` : ''}</Relationships>`;
    return [[`xl/drawings/drawing${i+1}.xml`,drawing],[`xl/worksheets/_rels/sheet${i+1}.xml.rels`,sheetRel],[`xl/drawings/_rels/drawing${i+1}.xml.rels`,imageRel],...(sheet.chart ? [[`xl/charts/chart${i+1}.xml`,civantaChartXml(sheet)]] : [])];
  });
- return zipStored([['[Content_Types].xml',types],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],['xl/workbook.xml',workbook],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',styles],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,cvWorksheetXml(s)]),...assets,['xl/media/gbw-logo.png',png]]);
+ return zipStored([['[Content_Types].xml',types],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],['xl/workbook.xml',workbook],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',protectedStyles.xml],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,cvWorksheetXml(s,password,protectedStyles.offset)]),...assets,['xl/media/gbw-logo.png',png]]);
 }
 renderSetup();show(0);
