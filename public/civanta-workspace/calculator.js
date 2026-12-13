@@ -172,17 +172,17 @@ function syncResultActions() {
   setExcelDownloadStatus('');
  }
  for (const button of document.querySelectorAll('.nav [data-go="2"], .nav [data-go="3"]')) {
-  button.disabled = false;
+  button.disabled = !calculated;
  }
 }
 
 function show(i, accessVerified = false) {
+ if ((i >= 1 && !sel.id) || (i >= 2 && !baseline)) return;
  if (i >= 2 && !accessVerified) {
-  if (baseline && stage < 2) show(1);
+  if (stage < 2) show(1);
   void civantaPro.enter(i, () => show(i, true));
   return;
  }
- if ((i >= 1 && !sel.id) || (i >= 2 && !baseline)) return;
  stage = i;
  document.querySelectorAll('section[id^="view"]').forEach((view, index) => view.classList.toggle('hide', index !== i));
  document.querySelectorAll('.nav button').forEach((button, index) => {
