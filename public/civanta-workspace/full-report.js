@@ -768,7 +768,10 @@ async function downloadCivantaExcel(options = {}) {
    ...referenceGroups,
    ['Dairy model grid references', Object.entries(DAIRY.LCFS_EF.grid).map(([region,value])=>[region,value,'g CO₂e/kWh','GBW dairy model reference'])]
   );
-  const url = URL.createObjectURL(cvWorkbookZip(buildFullCivantaReport(run),styles,logo));
+  const protection = await fetch('/api/civanta-access?excel=protection',{credentials:'same-origin',cache:'no-store'});
+  if (!protection.ok) throw new Error('Excel protection is unavailable. Contact GBW.');
+  const {verifier} = await protection.json();
+  const url = URL.createObjectURL(cvWorkbookZip(buildFullCivantaReport(run),styles,logo,verifier));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'CIVanta-'+run.baseline.path.id+'.xlsx';
