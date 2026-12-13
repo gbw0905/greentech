@@ -133,7 +133,7 @@ export function MyPlantsPanel() {
       if (event.data?.type === "civanta-workspace-ready" && !sent) {
         sent = true;
         frame.contentWindow?.postMessage(
-          { type: "civanta-profile-export", id: exportId },
+          { type: "civanta-profile-export", id: exportId, termsAccepted: true },
           location.origin,
         );
       }
@@ -161,6 +161,9 @@ export function MyPlantsPanel() {
         setError("CIVanta Pro is required to download Excel.");
         return;
       }
+      const consentUrl = "/civanta-workspace/excel-consent.mjs?v=1";
+      const { requestExcelConsent } = await import(/* @vite-ignore */ consentUrl);
+      if (!(await requestExcelConsent())) return;
       setExportId(plant.id);
     } catch {
       setError("Could not verify Pro access. Please try again.");
@@ -272,7 +275,7 @@ export function MyPlantsPanel() {
             const frame = event.currentTarget;
             if (frame.contentDocument?.body?.hasAttribute("data-workspace-ready"))
               frame.contentWindow?.postMessage(
-                { type: "civanta-profile-export", id: exportId },
+                { type: "civanta-profile-export", id: exportId, termsAccepted: true },
                 location.origin,
               );
           }}

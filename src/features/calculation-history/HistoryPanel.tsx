@@ -41,6 +41,9 @@ export function HistoryPanel({
     setExporting(id);
     setExportError("");
     try {
+      const consentUrl = "/civanta-workspace/excel-consent.mjs?v=1";
+      const { requestExcelConsent } = await import(/* @vite-ignore */ consentUrl);
+      if (!(await requestExcelConsent())) return;
       const { exportSavedRun } = await import("./export-saved-run");
       await exportSavedRun(id);
     } catch (error) {

@@ -766,7 +766,17 @@ async function downloadCivantaExcel(options = {}) {
    if (!options.silent) void civantaPro.enter('download', () => downloadCivantaExcel());
    return false;
   }
+  if (options.silent) {
+   if (options.termsAccepted !== true) return false;
+  } else {
+   setExcelDownloadStatus('');
+   const {requestExcelConsent} = await import('./excel-consent.mjs?v=1');
+   if (!(await requestExcelConsent(openWorkspaceDialog))) return false;
+   civantaTrack('civanta_excel_terms_accepted', {terms_version:'2026-09',privacy_version:'2026-11'});
+   if (!(await civantaPro.refresh())) return false;
+  }
   if (!baseline) return;
+  setExcelDownloadStatus('Preparing workbook…');
   const run = fullCivantaSnapshot(baseline);
   run.pro = pro;
   const asset = async name => {
