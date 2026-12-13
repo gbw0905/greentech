@@ -67,7 +67,7 @@ body:not([data-view="view0"]) .hero { display: none; }
 .nav button.active { background: var(--action-blue); color: white; border-color: var(--action-blue); box-shadow: 0 5px 15px #123b5a20; }
 .nav .nav-icon { flex: none; color: #14765c; }
 .nav button.active .nav-icon { color: #9ce1c1; }
-.nav button:disabled { opacity: .65; }
+.nav button:disabled { opacity: 1; background: #f4f8f7; }
 @media (min-width: 811px) {
   .nav { gap: 22px; }
   .nav button { position: relative; }
