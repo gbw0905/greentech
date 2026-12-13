@@ -185,7 +185,12 @@ function show(i, accessVerified = false) {
  if ((i >= 1 && !sel.id) || (i >= 2 && !baseline)) return;
  stage = i;
  document.querySelectorAll('section[id^="view"]').forEach((view, index) => view.classList.toggle('hide', index !== i));
- document.querySelectorAll('.nav button').forEach((button, index) => button.classList.toggle('active', index === i));
+ document.querySelectorAll('.nav button').forEach((button, index) => {
+  const active = index === i;
+  button.classList.toggle('active', active);
+  if (active) button.setAttribute('aria-current', 'step');
+  else button.removeAttribute('aria-current');
+ });
  document.querySelector('.nav [data-go="1"]').disabled = !sel.id;
  syncResultActions();
  if (i === 1) renderInputs();
