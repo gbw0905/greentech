@@ -1344,18 +1344,6 @@ function cvXmlCell(v,ref,style){
 }
 
 // Worksheet protection is an editing guard, not file encryption.
-// Generate an independent unprotect password for each export; never ship a fixed secret.
-function cvProtectionPassword() {
- const bytes = crypto.getRandomValues(new Uint8Array(15));
- const password = Array.from(bytes, b => String.fromCharCode(65 + b % 26)).join('');
- let hash = 0;
- for (let i = password.length - 1; i >= 0; i--) {
-  hash = ((hash << 1) & 0x7fff) | (hash >>> 14);
-  hash ^= password.charCodeAt(i);
- }
- hash = ((hash << 1) & 0x7fff) | (hash >>> 14);
- return (hash ^ password.length ^ 0xce4b).toString(16).toUpperCase().padStart(4,'0');
-}
 function cvProtectedStyles(styles) {
  const match = styles.match(/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/);
  if (!match) throw new Error('Workbook protection styles are missing.');
@@ -1411,8 +1399,8 @@ function cvWorksheetXml(sheet,password,offset){
  const cols = sheet.widths.map((width,i)=>`<col min="${i+1}" max="${i+1}" width="${width}" customWidth="1"/>`).join('');
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="${sheet.name==="Calculation"?"FF0E2A43":"FF126F56"}"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="${freeze}" topLeftCell="A${freeze+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="23"/><cols>${cols}</cols><sheetData>${all.join('')}</sheetData><sheetProtection password="${password}" sheet="1" objects="1" scenarios="1" selectLockedCells="1" selectUnlockedCells="0"/>${merged}${heat}${list}<pageMargins left="0.4" right="0.4" top="0.55" bottom="0.65" header="0.25" footer="0.30"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L© 2026 Global Bioenergy Watch. All rights reserved.&amp;RPage &amp;P / &amp;N</oddFooter></headerFooter><drawing r:id="rId1"/></worksheet>`;
 }
-function cvWorkbookZip(sheets,styles,png){
- const password = cvProtectionPassword();
+function cvWorkbookZip(sheets,styles,png,password){
+ if (!/^[0-9A-F]{4}$/.test(password)) throw new Error('Excel protection unavailable.');
  const protectedStyles = cvProtectedStyles(styles);
  const workbook=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><workbookProtection workbookPassword="${password}" lockStructure="1"/><sheets>${sheets.map((s,i)=>`<sheet name="${encXml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>`;
  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
