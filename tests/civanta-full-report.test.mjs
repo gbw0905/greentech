@@ -70,7 +70,7 @@ test('Free CI exports contain baseline data without paid worksheets or dangling 
  const run=fixture({farm:true});run.pro=false;
  run.settings=Object.fromEntries(Object.keys(run.settings).map(key=>[key,0]));
  const book=build(run);
- assert.equal(book.length,7);
+ assert.equal(book.length,8);
  for(const name of ['Optimization scenarios','Sensitivity analysis','Economic analysis','Regulatory credits'])assert(!book.some(s=>s.name===name));
  assert(!sheet(book,'Inputs').rows.some(r=>String(r.cells[0]).startsWith('Optimizer ')));
  assert.equal(sheet(book,'Calculation').chart.series.length,1);
@@ -81,5 +81,20 @@ test('Free CI exports contain baseline data without paid worksheets or dangling 
    const number=Number(address.match(/\d+/)[0]);
    assert(number<=sheet(book,'Inputs').rows.length,c.f);
   }
+ }
+});
+
+test('all report variants open with copyright and data protection guidelines without shifting calculation rows',()=>{
+ for(const farm of [false,true])for(const pro of [false,true]){
+  const run=fixture({farm});run.pro=pro;
+  if(!pro)run.settings=Object.fromEntries(Object.keys(run.settings).map(key=>[key,0]));
+  const book=build(run);
+  assert.equal(book[0].name,'Copyright & Data Protection');
+  assert.equal(book.length,pro?12:8);
+  for(const s of book)assert.match(s.rows[6].cells[0],/Global Bioenergy Watch.*Copyright & Data Protection/);
+  assert.match(row(book,'Copyright & Data Protection','Participant data ownership')[1],/retain their rights/);
+  assert.match(row(book,'Copyright & Data Protection','Workbook security')[1],/not password-protected/);
+  assert.match(row(book,'Copyright & Data Protection','External AI and third parties')[1],/unapproved AI/);
+  assert.equal(sheet(book,'Inputs').rows[9].cells[0],'Plant name');
  }
 });

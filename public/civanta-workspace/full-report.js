@@ -22,6 +22,7 @@ function buildFullCivantaReport(run) {
   return number;
  };
  const widths = {
+  'Copyright & Data Protection':[35,105],
   'Calculation':[49,24,18,31,23,24,26,63],
   'Inputs':[52,25,29,65],
   'Emission factors':[44,24,26,68],
@@ -49,7 +50,7 @@ function buildFullCivantaReport(run) {
   banner('Exported '+dated+' · globalbioenergywatch.org',76,21);
   banner(heading,77,34);
   banner('CIVanta scenario workspace · Indicative screening result',72,24);
-  add(name,null,[]);
+  banner('© '+new Date().getFullYear()+' Global Bioenergy Watch · Confidential when containing private data · See Copyright & Data Protection',72,34);
   section(name,name === 'Calculation' ? 'Results · fuel CI after selected allocation' : '01   '+heading);
   add(name,null,headers,Object.fromEntries(headers.map((_,i)=>[i,1])));
  };
@@ -64,7 +65,7 @@ function buildFullCivantaReport(run) {
 
  const I = 'Inputs', F = 'Emission factors', C = 'Calculation', A = 'Co-product allocation';
  const O = 'Optimization scenarios', S = 'Sensitivity analysis', E = 'Economic analysis', R = 'Regulatory credits';
- const G = 'Global factor library', K = 'Keys', M = 'Sources & methods';
+ const G = 'Global factor library', K = 'Keys', M = 'Sources & methods', P = 'Copyright & Data Protection';
  const i = key => ref(I,key), f = key => ref(F,key), c = (key,index) => ref(C,key,index);
  const setting = key => ref(I,'setting:'+key);
  const al = (key,index) => ref(A,key,index), opt = (key,index) => ref(O,key,index), e = key => ref(E,key), r = key => ref(R,key);
@@ -676,6 +677,25 @@ function buildFullCivantaReport(run) {
   ['Conditional 45Z','https://www.irs.gov/pub/irs-drop/n-26-53.pdf','Requires independently supplied emissions rates; annual credit rounded to cents'],
   ['Reference factors','See Global factor library and Emission factors','Facility overrides are recorded on the applied sheet']
  ]) add(M,null,row);
+ title(P,'Copyright, permitted use and data protection',['Topic','Guidelines']);
+ sheets[P].rows[1].cells[0] = 'Global Bioenergy Watch (GBW)';
+ for (const row of [
+  ['Copyright','© '+new Date().getFullYear()+' Global Bioenergy Watch. All rights reserved in original GBW content.'],
+  ['Intellectual property','CIvanta’s original software, workbook design, proprietary calculation logic, models and analytical methods remain the intellectual property of GBW. Third-party data, factors and methodologies remain subject to their respective ownership and terms.'],
+  ['Permitted use','Pilot participants may use this workbook for internal technical evaluation, scenario testing and feedback under the applicable pilot terms. Input editing and recalculation are permitted.'],
+  ['Redistribution and reuse','Do not distribute, publish, resell, sublicense or incorporate GBW’s proprietary workbook materials into another product without prior written permission, except as permitted by applicable law or written agreement.'],
+  ['Confidentiality','Treat non-public facility data, commercial information, model details and identifiable results as confidential. Observe any signed mutual NDA and applicable confidentiality obligations.'],
+  ['Participant data ownership','Participants retain their rights in data and materials they supply. This notice does not transfer ownership of participant data to GBW.'],
+  ['Secure storage and sharing','Store downloaded files in an approved, access-controlled location. Share only with authorized colleagues who need the information. Use secure transfer methods and avoid public links or personal cloud storage for confidential files.'],
+  ['External AI and third parties','Do not upload confidential participant data or proprietary GBW content to unapproved AI tools, external services or third parties. Obtain the necessary authorization before external processing or disclosure.'],
+  ['Data minimization','Use sample, synthetic or appropriately anonymized data where practical. Avoid including unnecessary personal information or sensitive identifiers.'],
+  ['Retention and deletion','Follow the applicable pilot agreement, NDA, organizational retention requirements and law when retaining, returning or securely deleting data. Report suspected unauthorized disclosure promptly to the relevant information owner.'],
+  ['Workbook security','This pilot workbook is editable and is not password-protected. The copyright notice and guidelines do not technically restrict copying, editing or redistribution.'],
+  ['Results and limitations','CIvanta outputs are indicative screening estimates, not certified carbon intensity scores or regulatory approvals. Independently verify results before relying on them for regulatory, financial or commercial decisions.'],
+  ['Questions and permissions','Contact info@globalbioenergywatch.org for permissions, pilot feedback or data protection questions.'],
+  ['Website','https://www.globalbioenergywatch.org/civanta'],
+  ['Applicable agreements','These guidelines are informational and do not amend or replace a signed NDA, pilot agreement, applicable license or legal obligation.']
+ ]) add(P,null,row);
  if (run.pro === false) {
   for (const key of ['scenario','reduction']) sheets[C].rows[refs[C][key]-1].cells = [];
   for (const key of [...stageCells.map(([key])=>key),'displacement'])
@@ -690,9 +710,9 @@ function buildFullCivantaReport(run) {
   sheets[C].chart.series = [sheets[C].chart.series[0]];
   sheets[I].rows.splice(refs[I]['setting:'+controls[0]]-2);
   sheets[M].rows = sheets[M].rows.filter(row=>!['Optimizer','Conditional LCFS','Conditional RINs','Conditional 45Z'].includes(row.cells[0]));
-  return [C,I,F,G,K,M,A].map(name=>sheets[name]);
+  return [P,C,I,F,G,K,M,A].map(name=>sheets[name]);
  }
- return [C,I,F,G,K,O,S,E,R,M,A].map(name=>sheets[name]);
+ return [P,C,I,F,G,K,O,S,E,R,M,A].map(name=>sheets[name]);
 }
 
 let getSavedCreditInputs = () => ({});
