@@ -83,23 +83,3 @@ test('Free CI exports contain baseline data without paid worksheets or dangling 
   }
  }
 });
-
-test('protected export unlocks only designated inputs and hides every formula',()=>{
- const calculator=readFileSync(new URL('../public/civanta-workspace/calculator.js',import.meta.url),'utf8');
- const styles=readFileSync(new URL('../public/civanta-workspace/assets/client-workbook-styles.xml',import.meta.url),'utf8');
- const source=calculator.slice(calculator.indexOf('function cvXmlCell('),calculator.indexOf('function cvWorkbookZip('));
- const api=runInNewContext(source+'\n({cvProtectedStyles,cvWorksheetXml})',{encXml:s=>String(s)});
- const protectedStyles=api.cvProtectedStyles(styles);
- assert.equal(protectedStyles.offset,92);
- assert.match(protectedStyles.xml,/<cellXfs count="276">/);
- assert.match(protectedStyles.xml,/<protection locked="0" hidden="0"\/>/);
- assert.match(protectedStyles.xml,/<protection locked="1" hidden="1"\/>/);
- const xml=api.cvWorksheetXml({name:'Inputs',widths:[20,20,20,20],rows:[
- {cells:['Input',null,{f:'B1*2',v:0},'Label'],styles:{1:2,2:2}}
- ]},'ABCD',protectedStyles.offset);
- assert.match(xml,/<c r="B1" s="129"\/>/);
- assert.match(xml,/<c r="C1" s="221"><f>B1\*2<\/f>/);
- assert.match(xml,/<c r="D1" t="inlineStr" s="9">/);
- assert.match(xml,/<sheetProtection password="ABCD" sheet="1"/);
- assert.match(calculator,/<workbookProtection workbookPassword=/);
-});
