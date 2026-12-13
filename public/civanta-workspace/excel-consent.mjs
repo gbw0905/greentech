@@ -8,7 +8,7 @@ export async function requestExcelConsent(openDialog) {
  dialog.className = 'civanta-pro-dialog';
  dialog.setAttribute('aria-labelledby','civantaExcelConsentTitle');
  dialog.setAttribute('aria-describedby','civantaExcelConsentDescription');
- dialog.style.cssText = 'width:min(520px,calc(100vw - 32px));box-sizing:border-box;padding:26px;border:1px solid #c5d7e0;border-radius:16px;background:white;color:#102d40;font:inherit;max-height:calc(100dvh - 24px);overflow:auto';
+ dialog.style.cssText = 'width:min(520px,calc(100vw - 32px));box-sizing:border-box;padding:26px;border:1px solid #c5d7e0;border-radius:16px;background:white;color:#102d40;font:inherit;max-height:calc(var(--review-space,100dvh) - 24px);overflow:auto';
  dialog.innerHTML = `
  <style>
  #civantaExcelConsent::backdrop{background:rgba(11,30,32,.55)}
