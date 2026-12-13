@@ -23,6 +23,7 @@ function buildFullCivantaReport(run) {
  };
  const widths = {
   'Copyright & Data Protection':[35,105],
+  'Baseline Manure':[36,21,23,23,22,22,24,24],
   'Calculation':[49,24,18,31,23,24,26,63],
   'Inputs':[52,25,29,65],
   'Emission factors':[44,24,26,68],
@@ -65,7 +66,7 @@ function buildFullCivantaReport(run) {
 
  const I = 'Inputs', F = 'Emission factors', C = 'Calculation', A = 'Co-product allocation';
  const O = 'Optimization scenarios', S = 'Sensitivity analysis', E = 'Economic analysis', R = 'Regulatory credits';
- const G = 'Global factor library', K = 'Keys', M = 'Sources & methods', P = 'Copyright & Data Protection';
+ const G = 'Global factor library', K = 'Keys', M = 'Sources & methods', P = 'Copyright & Data Protection', B = 'Baseline Manure';
  const i = key => ref(I,key), f = key => ref(F,key), c = (key,index) => ref(C,key,index);
  const setting = key => ref(I,'setting:'+key);
  const al = (key,index) => ref(A,key,index), opt = (key,index) => ref(O,key,index), e = key => ref(E,key), r = key => ref(R,key);
@@ -106,7 +107,7 @@ function buildFullCivantaReport(run) {
    ['ngBasis','Process natural gas LHV/HHV',.903,'ratio'],
    ['gasfactor','Process natural gas factor',63,'g CO₂e/MJ'],
    ['ch4Gwp','Methane warming potential',25,'g CO₂e/g CH₄'],
-   ['ch4Mass','Methane mass from volatile solids',.716,'kg/m³'],
+   ['ch4Mass','Methane density at LOP reference conditions',.68,'kg/m³'],
    ['ch4Scf','Methane mass at standard conditions',.0192,'kg/scf'],
    ['flareSlip','Flare slip',.02,'fraction'],
    ['dieselFactor','Diesel factor',12308,'g CO₂e/US gal'],
@@ -124,6 +125,29 @@ function buildFullCivantaReport(run) {
   input(F,'railReduction','Screening rail reduction at 100%',.78,'fraction','CIVanta optimizer coefficient');
  }
 
+ if (farm) {
+  title(B,'Category-specific baseline manure methane · screening',['Livestock category','Population (head)','VS (kg/head/day)','B₀ (m³ CH₄/kg VS)','Anaerobic share (%)','MCF (fraction)','Baseline CH₄ (t)','Eligible screening CH₄ (t)']);
+  const categories = [
+   ['Milking dairy cows','cows','vs','bo','storage','mcf'],
+   ['Non-milking dairy cows','dry','dryvs','drybo','dryStorage','dryMcf'],
+   ['Heifers','heifers','heifervs','heiferbo','heiferStorage','heiferMcf'],
+   ['Other cattle','other','othervs','otherbo','otherStorage','otherMcf']
+  ];
+  for (const [index,[label,...keys]] of categories.entries()) {
+   const values=keys.map(key=>inputs[key]??0);
+   const tonnes=values.reduce((product,value)=>product*value,1)/100*inputs.months/12*365*.68/1000;
+   const row=add(B,'herd'+index,[label,...keys.map((key,j)=>formula(i(key),values[j])),null,null],{1:4,2:4,3:4,4:4,5:4,6:4,7:4});
+   sheets[B].rows[row-1].cells[6]=formula('PRODUCT(B'+row+':F'+row+')/100*'+i('months')+'/12*'+f('year')+'*'+f('ch4Mass')+'/1000',tonnes);
+   sheets[B].rows[row-1].cells[7]=formula(index<3?'G'+row:'0',index<3?tonnes:0);
+  }
+  const first=refs[B].herd0,last=refs[B].herd3;
+  const totals=categories.map(([, ...keys])=>keys.map(key=>inputs[key]??0).reduce((product,value)=>product*value,1)/100*inputs.months/12*365*.68/1000);
+  add(B,'eligible',['Total baseline methane',null,null,null,null,null,formula('SUM(G'+first+':G'+last+')',totals.reduce((x,y)=>x+y,0)),formula('SUM(H'+first+':H'+last+')',totals.slice(0,3).reduce((x,y)=>x+y,0))],{6:4,7:4});
+  section(B,'Method and limitations');
+  add(B,null,['Screening only','Uses documented category-specific MCFs and average reporting days. Not the monthly CARB LOP degradation method.'],{});
+  add(B,null,['Other cattle','Excluded from dairy avoided methane credit; confirm applicable pathway eligibility.']);
+  add(B,null,['Inputs','Edit herd inputs in the Inputs worksheet; this table recalculates.']);
+ }
  title(C,'Lifecycle inventory · gross, allocated and scenario contributions',
   ['Result','Value','Unit','Method / status']);
  const annual = farm ? b.energyMj*12/inputs.months : b.energyMj;
@@ -185,7 +209,7 @@ function buildFullCivantaReport(run) {
   const methane = '('+i('methane')+'/100*'+f('ch4Scf')+'/1000)';
   const captured = '('+i('raw')+'*'+methane+')';
   const losses = '('+captured+'*'+i('leak')+'/100+('+i('biogasToUpgrading')+'*'+i('upgrading')+'/100+'+i('vent')+'+'+i('flare')+'*'+f('flareSlip')+')*'+methane+')';
-  const counterfactual = '('+['cows','dry','heifers'].map((key,j)=>i(key)+'*'+i(['vs','dryvs','heifervs'][j])).join('+')+')*'+i('months')+'/12*'+f('year')+'*'+i('bo')+'*'+i('storage')+'/100*'+i('mcf')+'*'+f('ch4Mass')+'/1000';
+  const counterfactual = ref(B,'eligible',7);
   return [
    ['Avoided baseline methane','Manure baseline','-MAX(0,MIN('+counterfactual+','+captured+'-'+losses+'))*1000000*'+f('ch4Gwp')+'/'+energy,'Lifecycle adjustment'],
    ['Methane leakage / slip','Digester and upgrading',losses+'*1000000*'+f('ch4Gwp')+'/'+energy,'Scope 1'],
@@ -710,9 +734,9 @@ function buildFullCivantaReport(run) {
   sheets[C].chart.series = [sheets[C].chart.series[0]];
   sheets[I].rows.splice(refs[I]['setting:'+controls[0]]-2);
   sheets[M].rows = sheets[M].rows.filter(row=>!['Optimizer','Conditional LCFS','Conditional RINs','Conditional 45Z'].includes(row.cells[0]));
-  return [P,C,I,F,G,K,M,A].map(name=>sheets[name]);
+  return [P,C,...(farm?[B]:[]),I,F,G,K,M,A].map(name=>sheets[name]);
  }
- return [P,C,I,F,G,K,O,S,E,R,M,A].map(name=>sheets[name]);
+ return [P,C,...(farm?[B]:[]),I,F,G,K,O,S,E,R,M,A].map(name=>sheets[name]);
 }
 
 let getSavedCreditInputs = () => ({});
