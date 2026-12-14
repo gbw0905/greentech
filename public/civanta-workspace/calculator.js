@@ -39,7 +39,7 @@ function renderFuelPath(list, route) {
 function openWorkspaceDialog(dialog,onClose) {
  const frame = window.frameElement;
  const host = frame?.ownerDocument.defaultView || window;
- const siteBackdrop = ['pathwayReview','civantaProDialog','civantaExcelConsent','ciResultDialog'].includes(dialog.id) && frame?.parentElement?.matches('.civanta-host')
+ const siteBackdrop = ['pathwayReview','civantaProDialog','civantaExcelConsent','ciResultDialog','aiAuditDialog'].includes(dialog.id) && frame?.parentElement?.matches('.civanta-host')
   ? host.document.createElement('div')
   : null;
  const siteSiblings = [];
@@ -168,6 +168,7 @@ function syncResultActions() {
  syncExcelDownloadActions();
  $('excelDownloadHint').hidden = calculated;
  $('goOptimize').hidden = !calculated;
+ $('runAiAudit').hidden = !calculated;
  if (!calculated) {
   setExcelDownloadStatus('');
  }
@@ -1514,3 +1515,46 @@ function cvWorkbookZip(sheets,styles,png){
  return zipStored([['[Content_Types].xml',types],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],['xl/workbook.xml',workbook],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',styles],...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,cvWorksheetXml(s)]),...assets,['xl/media/gbw-logo.png',png]]);
 }
 renderSetup();show(0);
+
+/* Example-only AI inventory screening. Never send credentials, names or source documents. */
+let aiAuditSnapshot=null,aiAuditLast=null;
+function openAiAudit(){
+ if(!baseline)return;
+ const b=baseline,source=b.kind==='dairy'?b.inputs:generic;
+ aiAuditSnapshot={pathwayId:sel.id,kind:b.kind,engineVersion:CIVANTA_ENGINE_VERSION,ci:b.ci,energyMj:b.energyMj,parts:{...b.parts},inventory:Object.fromEntries(Object.entries(source).filter(([k,v])=>!k.startsWith('_')&&typeof v==='number'&&Number.isFinite(v))),example:source._example===true};
+ aiAuditLast=null;
+ $('aiAuditConsent').checked=false;$('aiAuditSubmit').disabled=true;$('aiAuditExport').hidden=true;
+ $('aiAuditResults').replaceChildren();
+ $('aiAuditStatus').textContent=aiAuditSnapshot.example?'Review the example inventory before submitting.':'Please load an example dataset and recalculate CI to use this pilot.';
+ $('aiAuditConsent').disabled=!aiAuditSnapshot.example;
+ openWorkspaceDialog($('aiAuditDialog'));
+}
+$('runAiAudit').onclick=openAiAudit;
+$('ciResultDialog').addEventListener('close',()=>{if($('ciResultDialog').returnValue==='audit'){ $('ciResultDialog').returnValue='';setTimeout(openAiAudit,0);}});
+$('aiAuditConsent').onchange=()=>{$('aiAuditSubmit').disabled=!$('aiAuditConsent').checked||!aiAuditSnapshot?.example;};
+$('aiAuditSubmit').onclick=async()=>{
+ const snapshot=aiAuditSnapshot;
+ if(!snapshot?.example||!$('aiAuditConsent').checked)return;
+ $('aiAuditSubmit').disabled=true;$('aiAuditConsent').disabled=true;$('aiAuditExport').hidden=true;
+ $('aiAuditResults').replaceChildren();$('aiAuditStatus').textContent='Reviewing example inventory…';
+ try{
+  const response=await fetch('/api/civanta-ai-audit',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...snapshot,consent:true})});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||'AI review unavailable.');
+  if(snapshot!==aiAuditSnapshot||!$('aiAuditDialog').open)return;
+  aiAuditLast={...data,snapshot};
+  const root=$('aiAuditResults');
+  const add=(parent,tag,value,cls)=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;parent.append(el);return el;};
+  add(root,'h3','Arithmetic reconciliation');
+  add(root,'p',(data.reconciliation.passed?'Stage sum reconciles':'Stage sum does not reconcile')+' · Reported '+fmt(data.reconciliation.reportedCi,2)+' · Sum '+fmt(data.reconciliation.sumOfStages,2)+' g CO₂e/MJ');
+  add(root,'h3','AI screening findings');add(root,'p',data.summary);
+  for(const f of data.findings){const article=add(root,'article','','ai-audit-finding');article.dataset.priority=f.priority;add(article,'strong',f.priority.toUpperCase()+' · '+f.field);add(article,'p',f.observation);add(article,'p','Suggested action: '+f.action);}
+  add(root,'p',data.scope,'small muted');$('aiAuditStatus').textContent='Review completed. Findings require human review.';$('aiAuditExport').hidden=false;
+ }catch(e){if(snapshot===aiAuditSnapshot)$('aiAuditStatus').textContent=e.message||'AI review unavailable.';}
+ finally{if(snapshot===aiAuditSnapshot){$('aiAuditConsent').checked=false;$('aiAuditConsent').disabled=false;$('aiAuditSubmit').disabled=true;}}
+};
+$('aiAuditExport').onclick=()=>{
+ if(!aiAuditLast)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(aiAuditLast,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='civanta-ai-inventory-review.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};

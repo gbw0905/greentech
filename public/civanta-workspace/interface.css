@@ -1061,3 +1061,13 @@ body,button,input,select,textarea,svg text,.portfolio-wordmark,.annual-energy{fo
 #view2 :is(.ci-snapshot-metric strong,.lever-pct,.studio-summary-grid strong),table,input[type="number"]{font-variant-numeric:tabular-nums}
 #view2 :is(h2,h3,.lever-top b,.ci-snapshot-metric strong,.lever-pct){font-weight:600}
 #view2 #optTabs button{font-weight:500}
+
+/* AI inventory screening pilot */
+#aiAuditDialog{width:min(720px,94vw);max-height:var(--review-space,85vh);overflow:auto}
+#aiAuditDialog .cta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#aiAuditDialog .cta form{margin:0}
+#aiAuditResults h3{margin:18px 0 8px}
+.ai-audit-finding{border:1px solid var(--line);border-left:4px solid #64748b;border-radius:8px;padding:12px;margin:10px 0}
+.ai-audit-finding[data-priority="high"]{border-left-color:#b91c1c}
+.ai-audit-finding[data-priority="medium"]{border-left-color:#b45309}
+.ai-audit-finding p{margin:6px 0;font-size:13px}
