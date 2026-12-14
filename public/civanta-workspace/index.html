@@ -378,7 +378,7 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=inventory-grid-1"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=ai-audit-paused-1"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
   <div class="portfolio-wordmark">CIVanta<span aria-hidden="true">.</span></div>
@@ -438,10 +438,10 @@ details.assume[open] summary{margin-bottom:13px}
  </div>
 </div>
 <nav class="nav" aria-label="Calculation stages">
- <button class="active" data-go="0"><span>Build pathway</span></button>
- <button data-go="1" disabled><span>Enter inputs &amp; run</span></button>
- <button data-go="2" disabled><span>Optimize CI</span></button>
- <button data-go="3" disabled><span>Credit potential</span></button>
+ <button type="button" class="active" data-go="0" aria-current="step"><small>1</small><span>Build pathway</span></button>
+ <button type="button" data-go="1" disabled><small>2</small><span>Enter inputs &amp; run</span></button>
+ <button type="button" data-go="2" disabled><small>3</small><span>Optimize CI</span></button>
+ <button type="button" data-go="3" disabled><small>4</small><span>Credit potential</span></button>
 </nav>
 
 
@@ -513,13 +513,13 @@ details.assume[open] summary{margin-bottom:13px}
  <h2 id="inputTitle" tabindex="-1">Facility inventory</h2>
  <div id="genericForm" class="hide">
   <p class="muted inventory-intro">Enter measured or documented values for each stage.</p>
-  <div id="genericFields">
+  <div class="inventory-workspace"><aside class="inventory-sidebar"><h3>Lifecycle inventory</h3><nav id="inventoryNav" aria-label="Inventory steps"></nav></aside><div class="inventory-main"><p id="inventoryStepLabel" class="muted" aria-live="polite"></p><div id="genericFields">
    <section class="inventory-section">
     <h3>Production</h3>
     <div id="productionFields" class="grid inventory-production"></div>
    </section>
    <div id="inventoryStages"></div>
-  </div>
+  </div><div class="row space inventory-step-actions"><button type="button" id="inventoryPrevious" class="secondary">← Previous</button><button type="button" id="inventoryNext" class="primary">Next →</button></div></div></div>
  </div>
  <div id="dairyForm" class="hide"><span class="pill">Specialized dairy RNG model</span><h3 style="margin-top:12px">Follow the methane from the farm to the pipeline</h3><p class="muted">Farm methane and the no-project manure baseline are essential. This is <strong>not</strong> the standard industrial fuel input form.</p><div class="subnav" id="dairyTabs"></div><div id="dairyContent"></div><div class="row space" style="margin-top:18px"><button class="secondary" id="dairyPrev">← Previous section</button><div class="row"><button class="primary" id="dairyNext">Next section →</button></div></div></div>
  <div class="error" id="validation" tabindex="-1" role="alert"></div>
@@ -539,7 +539,7 @@ details.assume[open] summary{margin-bottom:13px}
 
 <section class="resultbar" aria-labelledby="scenarioSnapshotTitle">
  <div class="ci-snapshot">
-  <h2 id="scenarioSnapshotTitle">CI scenario</h2>
+  <h2 id="scenarioSnapshotTitle">Optimization Studio</h2>
   <div class="ci-snapshot-metrics">
    <div class="ci-snapshot-metric">
     <span class="ci-snapshot-label">Baseline CI</span>
@@ -562,7 +562,7 @@ details.assume[open] summary{margin-bottom:13px}
  <div class="ci-snapshot-target">
   <label for="ciTarget"><strong>CI target</strong><small>g CO₂e/MJ</small></label>
   <input type="number" id="ciTarget" step="0.01" aria-label="Target carbon intensity in grams CO2e per MJ">
-  <p id="rbTargetState"></p>
+  <p id="rbTargetState" role="status" aria-live="polite"></p>
   <div class="rb-meter" id="rbMeter" role="progressbar" aria-label="Progress toward CI target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
  </div>
  <details class="ciscale" id="ciScaleDetails">
@@ -572,25 +572,27 @@ details.assume[open] summary{margin-bottom:13px}
 </section>
 
 
-<div class="workbench">
- <div class="rail">
+<div class="optimization-studio">
+ <div class="tabwrap studio-tabs">
+  <div class="tabbar" id="optTabs" role="tablist" aria-label="Optimization Studio">
+   <button type="button" role="tab" data-pane="builder" class="active">Scenario Optimization</button>
+   <button type="button" role="tab" data-pane="range">Sensitivity &amp; Uncertainty</button>
+   <button type="button" role="tab" data-pane="econ">Techno-Economics</button>
+   <button type="button" role="tab" data-pane="summary">Decision Summary</button>
+  </div>
+  <div class="tabpane" id="pane-builder">
+   <h3>Build your optimized scenario</h3>
+   <p class="why">Explore improvements using the same scientific model. Each percentage is the share of the modeled measure applied.</p>
   <div class="levers">
    <h3>Levers</h3>
    <p class="sub">Each slider is the share of that change applied, from none to the full modelled improvement.</p>
    <div class="presets" id="optPresets"><button type="button" data-preset="power">Clean electricity</button><button type="button" data-preset="balanced">Balanced mix</button><button type="button" data-preset="strong">Everything at 100%</button></div>
    <div id="optControls"></div>
   </div>
- </div>
-
- <div class="tabwrap">
-  <div class="tabbar" id="optTabs" role="tablist">
-   <button type="button" role="tab" data-pane="impact" class="active">What moves CI</button>
-   <button type="button" role="tab" data-pane="range">How far each goes</button>
-   <button type="button" role="tab" data-pane="stages">Where emissions sit</button>
-   <button type="button" role="tab" data-pane="econ">Cost & CI tradeoff</button>
+   <section class="studio-compact"><h3>Lifecycle contribution comparison</h3><div id="ciStackedComparison"></div><p id="studioReductionInsight" class="readout"></p></section>
   </div>
-
-  <div class="tabpane" id="pane-impact">
+  <div class="tabpane" id="pane-summary" hidden><h3>Decarbonization decision summary</h3><p class="why">Review selected measures and modeled results before continuing to credit potential.</p><div id="studioSummary"></div></div>
+  <div class="tabpane" id="pane-impact" hidden>
    <h3>Explore the levers with the largest potential</h3>
    <p class="why">The pale bar is everything a lever can do at 100%. The solid bar is what your current setting delivers. A long pale bar with a short solid one is unused headroom.</p>
    <div id="tornadoChart"></div>
@@ -600,29 +602,21 @@ details.assume[open] summary{margin-bottom:13px}
   </div>
 
   <div class="tabpane" id="pane-range" hidden>
-   <h3>CI as each lever is applied from 0 to 100%</h3>
+   <h3>Sensitivity &amp; Uncertainty</h3><p class="why">Explore deterministic improvement sensitivity. Probabilistic inventory uncertainty is not yet available.</p><div class="studio-subtabs" role="group" aria-label="Sensitivity views"><button type="button" data-sense-view="ranking" aria-pressed="true">Parameter ranking</button><button type="button" data-sense-view="curves" aria-pressed="false">Response curves</button><button type="button" data-sense-view="interaction" aria-pressed="false">Interaction map</button></div><div id="studioRanking"></div><div id="studioCurves" hidden><h3>CI as each lever is applied from 0 to 100%</h3>
    <p class="why">One line per lever, each applied independently from the same baseline. Focus a lever below, then click a dot to test a setting. A steeper line means stronger sensitivity.</p>
    <div class="graph-subhead"><span>Compare levers</span><span class="muted">Select a lever to focus · choose a dot to set its slider</span></div>
    <div id="curveControls" class="curve-controls" aria-label="Response curve view"></div>
    <div id="responseCurve"></div>
    <div class="readout" id="rangeReadout"></div>
-   <div class="graph-divider"></div>
+   </div><div id="studioInteraction" hidden>
    <div class="graph-subhead"><div><h3>Two-lever interaction map</h3><p class="why">Choose two changes and explore them together. Click a square to apply both.</p></div></div>
    <div class="heat-controls"><label>Horizontal input<select id="heatX" aria-label="Horizontal sensitivity lever"></select></label><label>Vertical input<select id="heatY" aria-label="Vertical sensitivity lever"></select></label></div>
    <div class="heat-scroll"><div id="interactionHeatmap" class="interaction-heatmap"></div></div>
-   <div id="heatReadout" class="readout" aria-live="polite"></div>
-  </div>
-
-  <div class="tabpane" id="pane-stages" hidden>
-   <h3>Baseline and scenario, stage by stage</h3>
-   <p class="why">Where the emissions sit now and where your scenario moves them. Levers can only act on the stages they touch.</p>
-   <div id="contribCompare"></div>
-   <div class="legend"><span><i class="sq" style="background:#5f7d8c"></i>Baseline</span><span><i class="sq" style="background:#0e8a6b"></i>Scenario</span></div>
-   <div class="readout" id="stageReadout"></div>
+   <div id="heatReadout" class="readout" aria-live="polite"></div></div>
   </div>
 
   <div class="tabpane" id="pane-econ" hidden>
-   <h3>Is the lower CI worth the investment?</h3>
+   <h3>Techno-economic assessment</h3>
    <p class="why">Annualized capital and operating changes against incremental conditional LCFS value. Enter your project assumptions or load an illustrative example.</p>
    <div class="credit-actions">
     <button type="button" class="secondary" id="econReset">Reset</button>
@@ -721,16 +715,18 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="assets/motion.js" async></script>
 <script src="assets/icons.js" defer></script>
 <script src="analytics.js?v=1" defer></script>
-<script src="pathway-picker.js?v=8" defer></script>
-<script src="pathway-inventory.js?v=3" defer></script>
-<script src="allocation.js?v=inventory-default-1" defer></script>
+<script src="pathway-picker.js?v=pathway-colors-1" defer></script>
+<script src="pathway-inventory.js?v=4" defer></script>
+<script src="allocation.js?v=upstream-inventory-1" defer></script>
+<dialog id="ciResultDialog" class="civanta-pro-dialog" aria-labelledby="ciResultTitle"><h2 id="ciResultTitle">Lifecycle assessment results</h2><div id="ciResultDialogBody"></div><form method="dialog" class="cta"><button class="primary">Continue</button></form></dialog>
 <dialog id="civantaProDialog" class="civanta-pro-dialog" aria-labelledby="civantaProTitle">
  <h2 id="civantaProTitle">CIVanta Pro</h2>
  <p id="civantaProDetail"></p>
  <div class="cta"><button id="closeCivantaPro" type="button" class="secondary">Keep calculating CI</button><a class="civanta-pro-upgrade" href="/pricing" target="_top">Go for Pro →</a></div>
 </dialog>
 <script src="pro-access.js?v=analytics-1" defer></script>
-<script src="calculator.js?v=analytics-1" defer></script>
-<script src="full-report.js?v=analytics-1" defer></script>
-<script src="plants.js?v=analytics-1" defer></script>
+<script src="energy-factors.js?v=1" defer></script>
+<script src="calculator.js?v=ai-audit-paused-1" defer></script>
+<script src="full-report.js?v=inventory-nav-1" defer></script>
+<script src="plants.js?v=dairy-baseline-1" defer></script>
 <script src="interface.js?v=signin-gold-3" defer></script></body></html>

@@ -183,6 +183,31 @@ const GENERIC_KEYS = [
   "chemicals",
   "distribution",
   "endUse",
+  "chemical1Kg",
+  "chemical1Ef",
+  "chemical2Kg",
+  "chemical2Ef",
+  "fugitiveCh4Kg",
+  "fugitiveCh4Ef",
+  "fugitiveN2oKg",
+  "fugitiveN2oEf",
+  "fugitiveCo2Kg",
+  "truckKm",
+  "truckFuelKg",
+  "truckDeliveryEf",
+  "railKm",
+  "railFuelKg",
+  "railDeliveryEf",
+  "marineKm",
+  "marineFuelKg",
+  "marineDeliveryEf",
+  "exhaustVehicle",
+  "exhaustEnergy",
+  "exhaustFossilCo2",
+  "exhaustCh4",
+  "exhaustN2o",
+  "exhaustCh4Gwp",
+  "exhaustN2oGwp",
 ] as const;
 const DAIRY_KEYS = [
   "cows",
@@ -192,10 +217,20 @@ const DAIRY_KEYS = [
   "dryvs",
   "heifervs",
   "bo",
-  "temp",
+  "drybo",
+  "heiferbo",
+  "other",
+  "othervs",
+  "otherbo",
   "months",
   "storage",
+  "dryStorage",
+  "heiferStorage",
+  "otherStorage",
   "mcf",
+  "dryMcf",
+  "heiferMcf",
+  "otherMcf",
   "raw",
   "methane",
   "leak",
@@ -222,15 +257,15 @@ const SHARED_STAGES = [
 const ENGINE_INPUTS = `General fuels (kind "generic"; pathwayId = an "id" from the CATALOG in calculator.js line 1):
   volume = annual fuel production (US gallons/year; MMBtu/year for renewable gas; kg/year when the pathway has no catalog energy)
   lhv = MJ/kg, only for pathways without catalog energy
-  upstream, chemicals, distribution, endUse = g CO2e/MJ fuel
+  upstream = g CO2e/MJ fuel; chemicals, distribution, endUse = historical direct CI only. New inputs: chemical1Kg, chemical2Kg, fugitiveCh4Kg, fugitiveN2oKg, fugitiveCo2Kg = kg/MJ fuel; matching chemical and fugitive Ef = g CO2e/kg. truck/rail/marine Km = km, FuelKg = kg finished fuel/MJ, DeliveryEf = g CO2e/tonne-km. exhaustVehicle = integer 1–8 (car, light truck, heavy truck, bus, rail, marine, aircraft, stationary/other); exhaustEnergy = MJ/activity; exhaustFossilCo2, exhaustCh4, exhaustN2o = g/activity; exhaustCh4Gwp, exhaustN2oGwp = g CO2e/g gas.
   ng = MJ natural gas per MJ fuel; gasfactor = g CO2e/MJ natural gas
   kwh = kWh per MJ fuel; grid = g CO2e/kWh
   transport = kg/1000 × km × truckfactor (g CO2e/MJ): kg = feedstock kg per MJ fuel, km = distance, truckfactor = g CO2e/tonne-km.
     For a transport value given directly in g CO2e/MJ = X, use kg = 1, km = X, truckfactor = 1000.
   Co-product allocation: method none | energy | mass | economic | displacement; coProducts (name, annual dry mass kg, lhv MJ/kg, price USD/kg); fuelMass kg/year, fuelPrice USD/kg (mass/economic); displacementCredit = positive g CO2e/MJ; sharedStages from ${SHARED_STAGES.join(", ")}.
 Dairy RNG (kind "dairy"; digester = Covered Lagoon | Enclosed Vessel | Complete Mix | Plug Flow | Fixed Film):
-  cows, dry, heifers = head; vs, dryvs, heifervs = kg VS/head/day; bo = m3 CH4/kg VS; temp = °C; months = reporting months 1-12
-  storage = % VS to anaerobic storage; mcf = fraction; raw, vent, flare, biogasToUpgrading = scf in period; methane = % CH4
+  cows, dry, heifers, other = head; vs, dryvs, heifervs, othervs = kg VS/head/day; bo, drybo, heiferbo, otherbo = m3 CH4/kg VS; months = integer reporting months 1-12
+  storage, dryStorage, heiferStorage, otherStorage = % VS to anaerobic storage; mcf, dryMcf, heiferMcf, otherMcf = fraction 0–1. Other cattle excluded from avoided credit. This is category-specific screening, not the CARB monthly model; raw, vent, flare, biogasToUpgrading = scf in period; methane = % CH4
   leak = % of captured CH4; upgrading = % of upgrader CH4; injected = MMBtu HHV in period; pipe = miles
   grid = g CO2e/kWh; electricity = kWh in period; naturalGas = MMBtu HHV in period; diesel = US gallons in period
 Optimizer levers (optional, percent 0-100): power, rail, heat, tuning (general fuels); power, leak, gas, demand (dairy).`;

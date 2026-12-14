@@ -22,7 +22,9 @@ function buildFullCivantaReport(run) {
   return number;
  };
  const widths = {
-  'Calculation':[49,24,18,31,23,24,26,63],
+  'Copyright & Data Protection':[35,105],
+  'Baseline Manure':[36,21,23,23,22,22,24,24],
+  'Calculation':[49,24,18,31,23,24,26,63,24],
   'Inputs':[52,25,29,65],
   'Emission factors':[44,24,26,68],
   'Global factor library':[53,23,25,70,68],
@@ -49,7 +51,7 @@ function buildFullCivantaReport(run) {
   banner('Exported '+dated+' · globalbioenergywatch.org',76,21);
   banner(heading,77,34);
   banner('CIVanta scenario workspace · Indicative screening result',72,24);
-  add(name,null,[]);
+  banner('© '+new Date().getFullYear()+' Global Bioenergy Watch · Confidential when containing private data · See Copyright & Data Protection',72,34);
   section(name,name === 'Calculation' ? 'Results · fuel CI after selected allocation' : '01   '+heading);
   add(name,null,headers,Object.fromEntries(headers.map((_,i)=>[i,1])));
  };
@@ -64,7 +66,7 @@ function buildFullCivantaReport(run) {
 
  const I = 'Inputs', F = 'Emission factors', C = 'Calculation', A = 'Co-product allocation';
  const O = 'Optimization scenarios', S = 'Sensitivity analysis', E = 'Economic analysis', R = 'Regulatory credits';
- const G = 'Global factor library', K = 'Keys', M = 'Sources & methods';
+ const G = 'Global factor library', K = 'Keys', M = 'Sources & methods', P = 'Copyright & Data Protection', B = 'Baseline Manure';
  const i = key => ref(I,key), f = key => ref(F,key), c = (key,index) => ref(C,key,index);
  const setting = key => ref(I,'setting:'+key);
  const al = (key,index) => ref(A,key,index), opt = (key,index) => ref(O,key,index), e = key => ref(E,key), r = key => ref(R,key);
@@ -77,20 +79,26 @@ function buildFullCivantaReport(run) {
  add(I,null,['Input origin',inputs._example ? 'Includes illustrative data loaded in the form' : 'Facility entries or documented values']);
  const groups = farm ? run.dairySections : [
   ['Production',['volume','lhv']],
-  ['Upstream & feedstock transport',[legacy?'fixed':'upstream','km','kg']],
-  ['Process energy',['ng','kwh']],
-  ['Chemicals & fugitives',['chemicals']],
-  ['Fuel distribution',['distribution']],
-  ['End use',['endUse']]
+  ['Upstream inventory',[legacy?'fixed':'upstream','upMethod','cropYield','feedRate',...upstreamMaterials.flatMap(([k])=>[k,k+'Ef'])]],
+  ['Feedstock transportation',['km','kg',...upstreamLegs.flat()]],
+  ['Process energy',['ng','kwh',...energyMeta]],
+  ['Chemicals & fugitives',downstreamGroups[0][2].flat()],
+  ['Fuel distribution',downstreamGroups[1][2].flat()],
+  ['End use',['exhaustVehicle',...downstreamGroups[2][2].flat()]]
  ];
  for (const [heading,keys] of groups) {
   section(I,heading);
   for (const key of keys) {
    if (key === 'lhv' && !run.measuredLhv) continue;
    const value = legacy && ['chemicals','distribution','endUse'].includes(key) ? null : inputs[key];
-   const [label,unit] = run.fieldLabels[key];
-   input(I,key,label,value,key==='volume'?b.unit+'/year':unit);
+   const [label,unit] = run.fieldLabels[key] || inventoryDetails.find(row=>row[0]===key)?.slice(1) || [key,''];
+   input(I,key,label,value,key==='volume'?b.unit+'/year':unit,key==='exhaustVehicle'?exhaustVehicles.slice(1).map((name,j)=>(j+1)+' = '+name).join('; '):undefined);
+   if(key==='exhaustVehicle') add(I,null,['Selected application',formula('IFERROR(CHOOSE('+i(key)+','+exhaustVehicles.slice(1).map(name=>'"'+name+'"').join(',')+'),"Not selected")',exhaustVehicles[value]||'Not selected')]);
   }
+ }
+ if(!farm&&!legacy){
+  section(I,'Historical direct CI entries · retained only when activity inputs are blank');
+  for(const [label,key] of downstreamGroups) input(I,key,label,inputs[key],'g CO₂e/MJ','Historical input; superseded by activity inputs');
  }
  section(I,'Scenario settings');
  controls.forEach(key => input(I,'setting:'+key,labels[key],settings[key],'%'));
@@ -105,7 +113,7 @@ function buildFullCivantaReport(run) {
    ['ngBasis','Process natural gas LHV/HHV',.903,'ratio'],
    ['gasfactor','Process natural gas factor',63,'g CO₂e/MJ'],
    ['ch4Gwp','Methane warming potential',25,'g CO₂e/g CH₄'],
-   ['ch4Mass','Methane mass from volatile solids',.716,'kg/m³'],
+   ['ch4Mass','Methane density at LOP reference conditions',.68,'kg/m³'],
    ['ch4Scf','Methane mass at standard conditions',.0192,'kg/scf'],
    ['flareSlip','Flare slip',.02,'fraction'],
    ['dieselFactor','Diesel factor',12308,'g CO₂e/US gal'],
@@ -123,6 +131,29 @@ function buildFullCivantaReport(run) {
   input(F,'railReduction','Screening rail reduction at 100%',.78,'fraction','CIVanta optimizer coefficient');
  }
 
+ if (farm) {
+  title(B,'Category-specific baseline manure methane · screening',['Livestock category','Population (head)','VS (kg/head/day)','B₀ (m³ CH₄/kg VS)','Anaerobic share (%)','MCF (fraction)','Baseline CH₄ (t)','Eligible screening CH₄ (t)']);
+  const categories = [
+   ['Milking dairy cows','cows','vs','bo','storage','mcf'],
+   ['Non-milking dairy cows','dry','dryvs','drybo','dryStorage','dryMcf'],
+   ['Heifers','heifers','heifervs','heiferbo','heiferStorage','heiferMcf'],
+   ['Other cattle','other','othervs','otherbo','otherStorage','otherMcf']
+  ];
+  for (const [index,[label,...keys]] of categories.entries()) {
+   const values=keys.map(key=>inputs[key]??0);
+   const tonnes=values.reduce((product,value)=>product*value,1)/100*inputs.months/12*365*.68/1000;
+   const row=add(B,'herd'+index,[label,...keys.map((key,j)=>formula(i(key),values[j])),null,null],{1:4,2:4,3:4,4:4,5:4,6:4,7:4});
+   sheets[B].rows[row-1].cells[6]=formula('PRODUCT(B'+row+':F'+row+')/100*'+i('months')+'/12*'+f('year')+'*'+f('ch4Mass')+'/1000',tonnes);
+   sheets[B].rows[row-1].cells[7]=formula(index<3?'G'+row:'0',index<3?tonnes:0);
+  }
+  const first=refs[B].herd0,last=refs[B].herd3;
+  const totals=categories.map(([, ...keys])=>keys.map(key=>inputs[key]??0).reduce((product,value)=>product*value,1)/100*inputs.months/12*365*.68/1000);
+  add(B,'eligible',['Total baseline methane',null,null,null,null,null,formula('SUM(G'+first+':G'+last+')',totals.reduce((x,y)=>x+y,0)),formula('SUM(H'+first+':H'+last+')',totals.slice(0,3).reduce((x,y)=>x+y,0))],{6:4,7:4});
+  section(B,'Method and limitations');
+  add(B,null,['Screening only','Uses documented category-specific MCFs and average reporting days. Not the monthly CARB LOP degradation method.'],{});
+  add(B,null,['Other cattle','Excluded from dairy avoided methane credit; confirm applicable pathway eligibility.']);
+  add(B,null,['Inputs','Edit herd inputs in the Inputs worksheet; this table recalculates.']);
+ }
  title(C,'Lifecycle inventory · gross, allocated and scenario contributions',
   ['Result','Value','Unit','Method / status']);
  const annual = farm ? b.energyMj*12/inputs.months : b.energyMj;
@@ -170,21 +201,55 @@ function buildFullCivantaReport(run) {
  const optional = key => 'IF(AND('+t(key)+(legacy?'':','+i(key)+'>=0')+'),'+i(key)+',"")';
  const usedFactor = (key, factor) => 'IF(AND('+t(key)+','+i(key)+'=0),0,IF(AND('+t(key)+',ISNUMBER('+f(factor)+'),'+i(key)+'>=0,'+f(factor)+'>=0),'+i(key)+'*'+f(factor)+',""))';
  const transport = 'IF(AND('+t('kg')+','+t('km')+','+i('kg')+'>=0,'+i('km')+'>=0),IF(OR('+i('kg')+'=0,'+i('km')+'=0),0,IF(AND(ISNUMBER('+f('truckfactor')+'),'+f('truckfactor')+'>=0),'+i('kg')+'*'+i('km')+'*'+f('truckfactor')+'/1000,"")),"")';
+ // Excel mirrors downstreamStage: blank stage is omitted, partial/invalid groups block CI.
+ const downstreamKeys=index=>downstreamGroups[index][2].flat().concat(index===2?['exhaustVehicle']:[]);
+ const present=key=>'NOT(ISBLANK('+i(key)+'))';
+ const valid=key=>'AND(ISNUMBER('+i(key)+'),'+i(key)+'>=0)';
+ const any=keys=>'OR('+keys.map(present).join(',')+')';
+ const complete=keys=>'AND('+keys.map(valid).join(',')+')';
+ const stageValid=index=>{
+  const groups=downstreamGroups[index][2],old=downstreamGroups[index][1];
+  const oldValid='OR(ISBLANK('+i(old)+'),'+valid(old)+')';
+  const active=index===2?'AND('+complete(downstreamKeys(index))+','+i('exhaustVehicle')+'>=1,'+i('exhaustVehicle')+'<='+ (exhaustVehicles.length-1)+',INT('+i('exhaustVehicle')+')='+i('exhaustVehicle')+','+i('exhaustEnergy')+'>0)'
+   :'AND('+groups.map(keys=>'OR(NOT('+any(keys)+'),'+complete(keys)+')').join(',')+')';
+  return 'IF('+any(downstreamKeys(index))+','+active+','+oldValid+')';
+ };
+ const downstreamExpr=index=>{
+  const [label,old,groups]=downstreamGroups[index];
+  const result=index===2?'('+i('exhaustFossilCo2')+'+'+i('exhaustCh4')+'*'+i('exhaustCh4Gwp')+'+'+i('exhaustN2o')+'*'+i('exhaustN2oGwp')+')/'+i('exhaustEnergy')
+   :groups.map(keys=>'IF('+any(keys)+','+keys.map(i).join('*')+(index===1?'/1000':keys.length===1?'*1000':'')+',0)').join('+');
+  return 'IF('+stageValid(index)+',IF('+any(downstreamKeys(index))+','+result+','+optional(old)+'),"")';
+ };
+ const upstreamExpr=()=>{
+  const method=i('upMethod'),rate=i('feedRate'),yieldRef=i('cropYield');
+  const calc=(items,field)=>{
+   const groups=items.map(([k])=>[k,k+'Ef']);
+   const checks=groups.map(keys=>'OR(NOT('+any(keys)+'),'+complete(keys)+')').join(',');
+   const sum=groups.map(keys=>'IF('+any(keys)+','+keys.map(i).join('*')+',0)').join('+');
+   return 'IF(AND('+valid('feedRate')+','+rate+'>0,'+any(groups.flat())+','+checks+(field?','+valid('cropYield')+','+yieldRef+'>0':'')+'),('+sum+')*'+rate+(field?'/'+yieldRef:'')+',"")';
+  };
+  return 'IF(OR(ISBLANK('+method+'),'+method+'=1),IF('+t('upstream')+','+i('upstream')+',""),IF('+method+'=2,'+calc(upstreamMaterials.slice(0,10),true)+',IF('+method+'=3,'+calc(upstreamMaterials.slice(10),false)+',"")))';
+ };
+ const multiTransport=()=>{
+  const checks=upstreamLegs.map(keys=>'OR(NOT('+any(keys)+'),AND('+complete(keys)+','+i(keys[0])+'>=1,'+i(keys[0])+'<='+ (upstreamModes.length-1)+',INT('+i(keys[0])+')='+i(keys[0])+'))').join(',');
+  const sum=upstreamLegs.map(keys=>'IF('+any(keys)+','+keys.slice(1).map(i).join('*')+'/1000,0)').join('+');
+  return 'IF('+any(upstreamLegs.flat())+',IF(AND('+checks+'),'+sum+',""),'+transport+')';
+ };
  const stageCells = farm ? dairyWorkbookStages() : [
-  ['Upstream','Upstream supply','IF('+t(legacy?'fixed':'upstream')+','+i(legacy?'fixed':'upstream')+',"")','Scope not assigned'],
-  ['Transport','Feedstock transport',transport,'Scope 3'],
+  ['Upstream','Upstream supply',legacy?'IF('+t('fixed')+','+i('fixed')+',"")':upstreamExpr(),'Scope not assigned'],
+  ['Transport','Feedstock transport',multiTransport(),'Scope 3'],
   ['Process heat','Process energy',usedFactor('ng','gasfactor'),'Scope 1'],
   ['Electricity','Process energy',usedFactor('kwh','grid'),'Scope 2'],
-  ['Chemicals and fugitives','Chemicals & fugitives',legacy?'""':optional('chemicals'),'Scope not assigned'],
-  ['Fuel distribution','Fuel distribution',legacy?'""':optional('distribution'),'Scope 3'],
-  ['End use','Tailpipe & end use',legacy?'""':optional('endUse'),'Scope 3']
+  ['Chemicals and fugitives','Chemicals & fugitives',legacy?'""':downstreamExpr(0),'Scope not assigned'],
+  ['Fuel distribution','Fuel distribution',legacy?'""':downstreamExpr(1),'Scope 3'],
+  ['End use','Tailpipe & end use',legacy?'""':downstreamExpr(2),'Scope 3']
  ];
  function dairyWorkbookStages() {
   const energy = '('+i('injected')+'*'+f('mmbtu')+'*'+f('delivered')+')';
   const methane = '('+i('methane')+'/100*'+f('ch4Scf')+'/1000)';
   const captured = '('+i('raw')+'*'+methane+')';
   const losses = '('+captured+'*'+i('leak')+'/100+('+i('biogasToUpgrading')+'*'+i('upgrading')+'/100+'+i('vent')+'+'+i('flare')+'*'+f('flareSlip')+')*'+methane+')';
-  const counterfactual = '('+['cows','dry','heifers'].map((key,j)=>i(key)+'*'+i(['vs','dryvs','heifervs'][j])).join('+')+')*'+i('months')+'/12*'+f('year')+'*'+i('bo')+'*'+i('storage')+'/100*'+i('mcf')+'*'+f('ch4Mass')+'/1000';
+  const counterfactual = ref(B,'eligible',7);
   return [
    ['Avoided baseline methane','Manure baseline','-MAX(0,MIN('+counterfactual+','+captured+'-'+losses+'))*1000000*'+f('ch4Gwp')+'/'+energy,'Lifecycle adjustment'],
    ['Methane leakage / slip','Digester and upgrading',losses+'*1000000*'+f('ch4Gwp')+'/'+energy,'Scope 1'],
@@ -238,8 +303,7 @@ function buildFullCivantaReport(run) {
  const adj = add(C,'displacement',['Co-product displacement',null,null,formula(signedCredit,disp),formula(signedCredit,disp),
   formula('IF(AND(ISNUMBER(D'+(sheets[C].rows.length+1)+'),ISNUMBER('+c('energy')+')),D'+(sheets[C].rows.length+1)+'*'+c('energy')+'/1000000,"")',disp*annual/1e6),
   'Lifecycle adjustment','Applies only to documented displacement'],{3:4,4:4,5:4});
- const optionalFields = legacy || farm ? [] : ['chemicals','distribution','endUse'];
- const optionalChecks=optionalFields.map(key=>',OR('+i(key)+'="",AND('+t(key)+','+i(key)+'>=0))').join('');
+ const optionalChecks=legacy||farm?'':[0,1,2].map(index=>','+stageValid(index)).join('');
  const ready = 'AND(ISNUMBER('+c('energy')+'),'+al('qa')+'="Ready"'+
   (farm?','+validFarmInput:',COUNT('+stageCells.slice(0,4).map(([key])=>c(key,1)).join(',')+')=4'+optionalChecks)+')';
  const setValue = (sheet,key,expr,value,unit,note='') => {
@@ -291,6 +355,31 @@ function buildFullCivantaReport(run) {
    {name:'Baseline',value:'B',values:contributions.map(row=>row.before),color:'5F7D8C'},
    {name:'Scenario',value:'C',values:contributions.map(row=>row.after),color:'08765A'}
   ]};
+ // Signed lifecycle magnitude shares use one absolute denominator per scenario.
+ if(farm || contributions.some(row=>row.before<0||row.after<0)){
+  section(C,'Lifecycle contribution magnitude shares');
+  add(C,null,['Stage','Baseline magnitude share','Scenario magnitude share'],{0:1,1:1,2:1});
+  const last=contributionFirst+contributions.length-1;
+  const absTotal=column=>'SUMIF('+column+contributionFirst+':'+column+last+',">0")-SUMIF('+column+contributionFirst+':'+column+last+',"<0")';
+  const baseMagnitude=contributions.reduce((sum,row)=>sum+Math.abs(row.before??0),0);
+  const optMagnitude=contributions.reduce((sum,row)=>sum+Math.abs(row.after??0),0);
+  contributions.forEach((row,j)=>{
+   const n=contributionFirst+j;
+   const shareFormula=column=>'IF(AND(ISNUMBER('+column+n+'),('+absTotal(column)+')>0),ABS('+column+n+')/('+absTotal(column)+'),"")';
+   add(C,null,[row.title,formula(shareFormula('B'),row.before==null||!baseMagnitude?'':Math.abs(row.before)/baseMagnitude),formula(shareFormula('C'),row.after==null||!optMagnitude?'':Math.abs(row.after)/optMagnitude)],{1:69,2:69});
+  });
+  add(C,null,['Magnitude share = absolute stage CI / sum of absolute stage CI. Signs remain in the contribution table.']);
+ }
+ // Chart categories are scenarios, with lifecycle stages as stacked series.
+ if(run.pro!==false){
+  section(C,'Stacked lifecycle comparison · signed contributions');
+  const letters=contributions.map((_,j)=>col(j+1));
+  add(C,null,['Scenario',...contributions.map(row=>row.title)]);
+  const start=sheets[C].rows.length+1;
+  add(C,null,['Baseline',...contributions.map((row,j)=>formula('N(B'+(contributionFirst+j)+')',row.before??0))]);
+  add(C,null,['Optimized',...contributions.map((row,j)=>formula('N(C'+(contributionFirst+j)+')',row.after??0))]);
+  sheets[C].chart={label:'Lifecycle CI comparison (g CO₂e/MJ)',first:start,last:start+1,category:'A',labels:['Baseline','Optimized'],stacked:true,horizontal:false,series:contributions.map((row,j)=>({name:row.title,value:letters[j],values:[row.before??0,row.after??0],color:['176B4A','E5B34B','3678AB','8965AB','C97B38','5A9E9B','64748B','A84848'][j%8]}))};
+ }
  writeAllocationAudit();
 
  function writeAllocationAudit() {
@@ -674,8 +763,30 @@ function buildFullCivantaReport(run) {
   ['Conditional LCFS','https://ww2.arb.ca.gov/our-work/programs/low-carbon-fuel-standard','Separate program inputs'],
   ['Conditional RINs','https://www.epa.gov/renewable-fuel-standard-program','Eligible quantity and approved equivalence value'],
   ['Conditional 45Z','https://www.irs.gov/pub/irs-drop/n-26-53.pdf','Requires independently supplied emissions rates; annual credit rounded to cents'],
-  ['Reference factors','See Global factor library and Emission factors','Facility overrides are recorded on the applied sheet']
+  ['Reference factors','See Global factor library and Emission factors','Facility overrides are recorded on the applied sheet'],
+  ['Chemicals & fugitives','kg input/MJ × documented g CO₂e/kg; fossil CO₂ kg/MJ × 1000','Exclude overlap with upstream and utilities'],
+  ['Fuel distribution','Sum km × kg finished fuel/MJ × g CO₂e/tonne-km / 1000','Use mode-specific factors and actual transported mass per leg'],
+  ['End use','(fossil CO₂ + CH₄ × GWP + N₂O × GWP) per activity unit / MJ per same unit','User-supplied vehicle-specific factors; biogenic CO₂ excluded, subject to program boundary']
  ]) add(M,null,row);
+ title(P,'Copyright, permitted use and data protection',['Topic','Guidelines']);
+ sheets[P].rows[1].cells[0] = 'Global Bioenergy Watch (GBW)';
+ for (const row of [
+  ['Copyright','© '+new Date().getFullYear()+' Global Bioenergy Watch. All rights reserved in original GBW content.'],
+  ['Intellectual property','CIvanta’s original software, workbook design, proprietary calculation logic, models and analytical methods remain the intellectual property of GBW. Third-party data, factors and methodologies remain subject to their respective ownership and terms.'],
+  ['Permitted use','Pilot participants may use this workbook for internal technical evaluation, scenario testing and feedback under the applicable pilot terms. Input editing and recalculation are permitted.'],
+  ['Redistribution and reuse','Do not distribute, publish, resell, sublicense or incorporate GBW’s proprietary workbook materials into another product without prior written permission, except as permitted by applicable law or written agreement.'],
+  ['Confidentiality','Treat non-public facility data, commercial information, model details and identifiable results as confidential. Observe any signed mutual NDA and applicable confidentiality obligations.'],
+  ['Participant data ownership','Participants retain their rights in data and materials they supply. This notice does not transfer ownership of participant data to GBW.'],
+  ['Secure storage and sharing','Store downloaded files in an approved, access-controlled location. Share only with authorized colleagues who need the information. Use secure transfer methods and avoid public links or personal cloud storage for confidential files.'],
+  ['External AI and third parties','Do not upload confidential participant data or proprietary GBW content to unapproved AI tools, external services or third parties. Obtain the necessary authorization before external processing or disclosure.'],
+  ['Data minimization','Use sample, synthetic or appropriately anonymized data where practical. Avoid including unnecessary personal information or sensitive identifiers.'],
+  ['Retention and deletion','Follow the applicable pilot agreement, NDA, organizational retention requirements and law when retaining, returning or securely deleting data. Report suspected unauthorized disclosure promptly to the relevant information owner.'],
+  ['Workbook security','This pilot workbook is editable and is not password-protected. The copyright notice and guidelines do not technically restrict copying, editing or redistribution.'],
+  ['Results and limitations','CIvanta outputs are indicative screening estimates, not certified carbon intensity scores or regulatory approvals. Independently verify results before relying on them for regulatory, financial or commercial decisions.'],
+  ['Questions and permissions','Contact info@globalbioenergywatch.org for permissions, pilot feedback or data protection questions.'],
+  ['Website','https://www.globalbioenergywatch.org/civanta'],
+  ['Applicable agreements','These guidelines are informational and do not amend or replace a signed NDA, pilot agreement, applicable license or legal obligation.']
+ ]) add(P,null,row);
  if (run.pro === false) {
   for (const key of ['scenario','reduction']) sheets[C].rows[refs[C][key]-1].cells = [];
   for (const key of [...stageCells.map(([key])=>key),'displacement'])
@@ -690,9 +801,9 @@ function buildFullCivantaReport(run) {
   sheets[C].chart.series = [sheets[C].chart.series[0]];
   sheets[I].rows.splice(refs[I]['setting:'+controls[0]]-2);
   sheets[M].rows = sheets[M].rows.filter(row=>!['Optimizer','Conditional LCFS','Conditional RINs','Conditional 45Z'].includes(row.cells[0]));
-  return [C,I,F,G,K,M,A].map(name=>sheets[name]);
+  return [P,C,...(farm?[B]:[]),I,F,G,K,M,A].map(name=>sheets[name]);
  }
- return [C,I,F,G,K,O,S,E,R,M,A].map(name=>sheets[name]);
+ return [P,C,...(farm?[B]:[]),I,F,G,K,O,S,E,R,M,A].map(name=>sheets[name]);
 }
 
 let getSavedCreditInputs = () => ({});
@@ -746,7 +857,17 @@ async function downloadCivantaExcel(options = {}) {
    if (!options.silent) void civantaPro.enter('download', () => downloadCivantaExcel());
    return false;
   }
+  if (options.silent) {
+   if (options.termsAccepted !== true) return false;
+  } else {
+   setExcelDownloadStatus('');
+   const {requestExcelConsent} = await import('./excel-consent.mjs?v=1');
+   if (!(await requestExcelConsent(openWorkspaceDialog))) return false;
+   civantaTrack('civanta_excel_terms_accepted', {terms_version:'2026-09',privacy_version:'2026-11'});
+   if (!(await civantaPro.refresh())) return false;
+  }
   if (!baseline) return;
+  setExcelDownloadStatus('Preparing workbook…');
   const run = fullCivantaSnapshot(baseline);
   run.pro = pro;
   const asset = async name => {
