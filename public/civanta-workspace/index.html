@@ -378,7 +378,7 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=ai-audit-pilot-1"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=ai-audit-paused-1"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
   <div class="portfolio-wordmark">CIVanta<span aria-hidden="true">.</span></div>
@@ -505,7 +505,7 @@ details.assume[open] summary{margin-bottom:13px}
  <button type="button" class="secondary" id="genericExample">Load example</button>
  <button type="button" class="secondary ci-download" data-download-excel id="downloadExcel" disabled aria-describedby="excelDownloadHint">Download Excel</button>
  <button type="button" id="runButton" class="primary" data-quick-label="Run CI" disabled>Run CI Calculation →</button>
- <button type="button" class="secondary" id="runAiAudit" hidden>AI Audit · Pilot</button><button type="button" class="primary" id="goOptimize" hidden>Optimize this CI →</button>
+ <button type="button" class="primary" id="goOptimize" hidden>Optimize this CI →</button>
  <span id="excelDownloadHint" class="sr-only">Run a valid CI calculation to unlock Excel.</span>
 </div>
 <p id="excelDownloadStatus" class="excel-download-status" role="status"></p>
@@ -718,15 +718,7 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="pathway-picker.js?v=pathway-colors-1" defer></script>
 <script src="pathway-inventory.js?v=4" defer></script>
 <script src="allocation.js?v=upstream-inventory-1" defer></script>
-<dialog id="ciResultDialog" class="civanta-pro-dialog" aria-labelledby="ciResultTitle"><h2 id="ciResultTitle">Lifecycle assessment results</h2><div id="ciResultDialogBody"></div><form method="dialog" class="cta"><button class="secondary" value="audit">AI Audit · Pilot</button><button class="primary" value="continue">Continue</button></form></dialog>
-<dialog id="aiAuditDialog" class="civanta-pro-dialog" aria-labelledby="aiAuditTitle">
-<h2 id="aiAuditTitle">AI Inventory Auditor <small class="muted">Pilot</small></h2>
-<p class="small">Preliminary screening only. Not an independent verification or regulatory compliance determination. This pilot is limited to example datasets; do not submit confidential facility data.</p>
-<label class="allocation-check"><input id="aiAuditConsent" type="checkbox"><span>I authorize sending the displayed example inventory and CI results to OpenAI for this review.</span></label>
-<div class="cta"><button type="button" id="aiAuditSubmit" class="primary" disabled>Run AI review</button><form method="dialog"><button class="secondary">Close</button></form></div>
-<p id="aiAuditStatus" role="status" aria-live="polite"></p>
-<div id="aiAuditResults"></div><button type="button" id="aiAuditExport" class="secondary" hidden>Download review JSON</button>
-</dialog>
+<dialog id="ciResultDialog" class="civanta-pro-dialog" aria-labelledby="ciResultTitle"><h2 id="ciResultTitle">Lifecycle assessment results</h2><div id="ciResultDialogBody"></div><form method="dialog" class="cta"><button class="primary">Continue</button></form></dialog>
 <dialog id="civantaProDialog" class="civanta-pro-dialog" aria-labelledby="civantaProTitle">
  <h2 id="civantaProTitle">CIVanta Pro</h2>
  <p id="civantaProDetail"></p>
@@ -734,7 +726,7 @@ details.assume[open] summary{margin-bottom:13px}
 </dialog>
 <script src="pro-access.js?v=analytics-1" defer></script>
 <script src="energy-factors.js?v=1" defer></script>
-<script src="calculator.js?v=ai-audit-pilot-1" defer></script>
+<script src="calculator.js?v=ai-audit-paused-1" defer></script>
 <script src="full-report.js?v=inventory-nav-1" defer></script>
 <script src="plants.js?v=dairy-baseline-1" defer></script>
 <script src="interface.js?v=signin-gold-3" defer></script></body></html>
