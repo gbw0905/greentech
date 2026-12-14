@@ -13,6 +13,11 @@ const TEAM_MEMBERS = [
     linkedinUrl: "https://www.linkedin.com/in/asifulalam0905024/",
   },
   {
+    name: "Nashid Mumtaz",
+    role: "Climate Modeler",
+    linkedinUrl: "https://www.linkedin.com/in/nashid-mumtaz-5679a7295/",
+  },
+  {
     name: "Chukwuemeka Valentine Okolo",
     role: "Analyst",
     linkedinUrl: "https://www.linkedin.com/in/chukwuemeka-valentine-okolo-9332a2a7/",
@@ -31,16 +36,6 @@ const TEAM_MEMBERS = [
     name: "Muhammad Asif",
     role: "Developer",
     linkedinUrl: "https://www.linkedin.com/in/asifhasan973/",
-  },
-  {
-    name: "Rakibul Islam",
-    role: "UI/UX",
-    linkedinUrl: "https://www.linkedin.com/in/rakibul-islam-payel/",
-  },
-  {
-    name: "Jubaed Islam",
-    role: "Media Administrator",
-    linkedinUrl: "https://www.linkedin.com/in/jubaed-islam-587213354/",
   },
 ];
 
