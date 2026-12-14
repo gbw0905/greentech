@@ -1042,3 +1042,14 @@ body.embedded.plant-list-open { background: transparent; }
 #view2 #pane-builder #ciStackedComparison table{display:table}
 #studioReductionInsight{margin-top:16px}
 @media(max-width:800px){#view2 #optTabs{display:flex;overflow-x:auto}}
+
+/* Live CI target status: lower is better, including negative CI. */
+#view2 .resultbar[data-target-status="met"],.studio-target-status[data-target-status="met"]{--target-ink:#166534;--target-bg:#ECFDF3;--target-border:#86C9A4}
+#view2 .resultbar[data-target-status="missed"],.studio-target-status[data-target-status="missed"]{--target-ink:#B91C1C;--target-bg:#FFF1F2;--target-border:#F4A3A3}
+#view2 .resultbar[data-target-status="unset"],.studio-target-status[data-target-status="unset"]{--target-ink:#475569;--target-bg:#F1F5F9;--target-border:#CBD5E1}
+#view2 .resultbar[data-target-status] #rbOpt{color:var(--target-ink)}
+#view2 .resultbar[data-target-status] #rbTargetState,.studio-target-status{padding:10px 12px;border:1px solid var(--target-border);border-radius:8px;background:var(--target-bg);color:var(--target-ink);font-weight:650;line-height:1.5}
+#view2 .resultbar[data-target-status] #rbMeter i{background:var(--target-ink)}
+:root[data-theme="dark"] #view2 .resultbar[data-target-status="met"],:root[data-theme="dark"] .studio-target-status[data-target-status="met"]{--target-ink:#86efac;--target-bg:#163d2b;--target-border:#357a51}
+:root[data-theme="dark"] #view2 .resultbar[data-target-status="missed"],:root[data-theme="dark"] .studio-target-status[data-target-status="missed"]{--target-ink:#fca5a5;--target-bg:#49252b;--target-border:#99545a}
+:root[data-theme="dark"] #view2 .resultbar[data-target-status="unset"],:root[data-theme="dark"] .studio-target-status[data-target-status="unset"]{--target-ink:#cbd5e1;--target-bg:#263342;--target-border:#536477}
