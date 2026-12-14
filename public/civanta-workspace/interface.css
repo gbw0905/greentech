@@ -986,3 +986,20 @@ body.embedded.plant-list-open { background: transparent; }
 .transport-leg .grid{margin-top:10px}
 .energy-factor-picker{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:9px}
 @media(max-width:800px){.inventory-workspace{grid-template-columns:1fr}.inventory-sidebar{position:static}.inventory-sidebar h3{display:none}#inventoryNav{display:flex;overflow-x:auto}#inventoryNav button{flex:none}}
+
+/* Side-by-side live optimization workspace. */
+#view2 .optimizer-workbench{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:18px}
+#view2 .optimizer-workbench>.rail{grid-column:1;grid-row:1;position:static;min-width:0}
+#view2 .optimizer-comparison{grid-column:2;grid-row:1;position:sticky;top:16px;margin:0;min-width:0;align-self:start}
+#view2 .optimizer-workbench>.tabwrap{grid-column:1/-1;grid-row:2;min-width:0}
+#ciStackedComparison svg{display:block;width:100%;height:auto;max-height:290px}
+#ciStackedComparison table{font-size:12px;table-layout:fixed}
+#ciStackedComparison th:first-child,#ciStackedComparison td:first-child{width:46%;overflow-wrap:anywhere}
+@media(max-width:740px){
+ #view2 .optimizer-workbench{grid-template-columns:minmax(0,1fr);gap:12px}
+ #view2 .optimizer-comparison{grid-column:1;grid-row:1;position:sticky;top:0;z-index:4}
+ #view2 .optimizer-workbench>.rail{grid-column:1;grid-row:2}
+ #view2 .optimizer-workbench>.tabwrap{grid-row:3}
+ #ciStackedComparison svg{max-height:160px}
+ #ciStackedComparison table{display:none}
+}
