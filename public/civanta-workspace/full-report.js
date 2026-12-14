@@ -24,7 +24,7 @@ function buildFullCivantaReport(run) {
  const widths = {
   'Copyright & Data Protection':[35,105],
   'Baseline Manure':[36,21,23,23,22,22,24,24],
-  'Calculation':[49,24,18,31,23,24,26,63],
+  'Calculation':[49,24,18,31,23,24,26,63,24],
   'Inputs':[52,25,29,65],
   'Emission factors':[44,24,26,68],
   'Global factor library':[53,23,25,70,68],
@@ -79,8 +79,9 @@ function buildFullCivantaReport(run) {
  add(I,null,['Input origin',inputs._example ? 'Includes illustrative data loaded in the form' : 'Facility entries or documented values']);
  const groups = farm ? run.dairySections : [
   ['Production',['volume','lhv']],
-  ['Upstream & feedstock transport',[legacy?'fixed':'upstream','km','kg']],
-  ['Process energy',['ng','kwh']],
+  ['Upstream inventory',[legacy?'fixed':'upstream','upMethod','cropYield','feedRate',...upstreamMaterials.flatMap(([k])=>[k,k+'Ef'])]],
+  ['Feedstock transportation',['km','kg',...upstreamLegs.flat()]],
+  ['Process energy',['ng','kwh',...energyMeta]],
   ['Chemicals & fugitives',downstreamGroups[0][2].flat()],
   ['Fuel distribution',downstreamGroups[1][2].flat()],
   ['End use',['exhaustVehicle',...downstreamGroups[2][2].flat()]]
@@ -219,9 +220,24 @@ function buildFullCivantaReport(run) {
    :groups.map(keys=>'IF('+any(keys)+','+keys.map(i).join('*')+(index===1?'/1000':keys.length===1?'*1000':'')+',0)').join('+');
   return 'IF('+stageValid(index)+',IF('+any(downstreamKeys(index))+','+result+','+optional(old)+'),"")';
  };
+ const upstreamExpr=()=>{
+  const method=i('upMethod'),rate=i('feedRate'),yieldRef=i('cropYield');
+  const calc=(items,field)=>{
+   const groups=items.map(([k])=>[k,k+'Ef']);
+   const checks=groups.map(keys=>'OR(NOT('+any(keys)+'),'+complete(keys)+')').join(',');
+   const sum=groups.map(keys=>'IF('+any(keys)+','+keys.map(i).join('*')+',0)').join('+');
+   return 'IF(AND('+valid('feedRate')+','+rate+'>0,'+any(groups.flat())+','+checks+(field?','+valid('cropYield')+','+yieldRef+'>0':'')+'),('+sum+')*'+rate+(field?'/'+yieldRef:'')+',"")';
+  };
+  return 'IF(OR(ISBLANK('+method+'),'+method+'=1),IF('+t('upstream')+','+i('upstream')+',""),IF('+method+'=2,'+calc(upstreamMaterials.slice(0,10),true)+',IF('+method+'=3,'+calc(upstreamMaterials.slice(10),false)+',"")))';
+ };
+ const multiTransport=()=>{
+  const checks=upstreamLegs.map(keys=>'OR(NOT('+any(keys)+'),AND('+complete(keys)+','+i(keys[0])+'>=1,'+i(keys[0])+'<='+ (upstreamModes.length-1)+',INT('+i(keys[0])+')='+i(keys[0])+'))').join(',');
+  const sum=upstreamLegs.map(keys=>'IF('+any(keys)+','+keys.slice(1).map(i).join('*')+'/1000,0)').join('+');
+  return 'IF('+any(upstreamLegs.flat())+',IF(AND('+checks+'),'+sum+',""),'+transport+')';
+ };
  const stageCells = farm ? dairyWorkbookStages() : [
-  ['Upstream','Upstream supply','IF('+t(legacy?'fixed':'upstream')+','+i(legacy?'fixed':'upstream')+',"")','Scope not assigned'],
-  ['Transport','Feedstock transport',transport,'Scope 3'],
+  ['Upstream','Upstream supply',legacy?'IF('+t('fixed')+','+i('fixed')+',"")':upstreamExpr(),'Scope not assigned'],
+  ['Transport','Feedstock transport',multiTransport(),'Scope 3'],
   ['Process heat','Process energy',usedFactor('ng','gasfactor'),'Scope 1'],
   ['Electricity','Process energy',usedFactor('kwh','grid'),'Scope 2'],
   ['Chemicals and fugitives','Chemicals & fugitives',legacy?'""':downstreamExpr(0),'Scope not assigned'],
@@ -339,6 +355,16 @@ function buildFullCivantaReport(run) {
    {name:'Baseline',value:'B',values:contributions.map(row=>row.before),color:'5F7D8C'},
    {name:'Scenario',value:'C',values:contributions.map(row=>row.after),color:'08765A'}
   ]};
+ // Chart categories are scenarios, with lifecycle stages as stacked series.
+ if(run.pro!==false){
+  section(C,'Stacked lifecycle comparison · signed contributions');
+  const letters=contributions.map((_,j)=>col(j+1));
+  add(C,null,['Scenario',...contributions.map(row=>row.title)]);
+  const start=sheets[C].rows.length+1;
+  add(C,null,['Baseline',...contributions.map((row,j)=>formula('N(B'+(contributionFirst+j)+')',row.before??0))]);
+  add(C,null,['Optimized',...contributions.map((row,j)=>formula('N(C'+(contributionFirst+j)+')',row.after??0))]);
+  sheets[C].chart={label:'Lifecycle CI comparison (g CO₂e/MJ)',first:start,last:start+1,category:'A',labels:['Baseline','Optimized'],stacked:true,horizontal:false,series:contributions.map((row,j)=>({name:row.title,value:letters[j],values:[row.before??0,row.after??0],color:['176B4A','E5B34B','3678AB','8965AB','C97B38','5A9E9B','64748B','A84848'][j%8]}))};
+ }
  writeAllocationAudit();
 
  function writeAllocationAudit() {
