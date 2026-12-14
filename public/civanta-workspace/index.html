@@ -565,6 +565,7 @@ details.assume[open] summary{margin-bottom:13px}
   <p id="rbTargetState"></p>
   <div class="rb-meter" id="rbMeter" role="progressbar" aria-label="Progress toward CI target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
  </div>
+ <section class="inventory-section"><h3>Lifecycle CI comparison</h3><div id="ciStackedComparison"></div></section>
  <details class="ciscale" id="ciScaleDetails">
   <summary>View CI scale</summary>
   <div id="ciScale"></div><p class="ciscale-note" id="ciScaleNote"></p>
@@ -723,14 +724,15 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="analytics.js?v=1" defer></script>
 <script src="pathway-picker.js?v=pathway-colors-1" defer></script>
 <script src="pathway-inventory.js?v=4" defer></script>
-<script src="allocation.js?v=activity-inventory-1" defer></script>
+<script src="allocation.js?v=upstream-inventory-1" defer></script>
+<dialog id="ciResultDialog" class="civanta-pro-dialog" aria-labelledby="ciResultTitle"><h2 id="ciResultTitle">Lifecycle assessment results</h2><div id="ciResultDialogBody"></div><form method="dialog" class="cta"><button class="primary">Continue</button></form></dialog>
 <dialog id="civantaProDialog" class="civanta-pro-dialog" aria-labelledby="civantaProTitle">
  <h2 id="civantaProTitle">CIVanta Pro</h2>
  <p id="civantaProDetail"></p>
  <div class="cta"><button id="closeCivantaPro" type="button" class="secondary">Keep calculating CI</button><a class="civanta-pro-upgrade" href="/pricing" target="_top">Go for Pro →</a></div>
 </dialog>
 <script src="pro-access.js?v=analytics-1" defer></script>
-<script src="calculator.js?v=activity-inventory-1" defer></script>
-<script src="full-report.js?v=activity-inventory-1" defer></script>
+<script src="calculator.js?v=upstream-inventory-1" defer></script>
+<script src="full-report.js?v=upstream-inventory-1" defer></script>
 <script src="plants.js?v=dairy-baseline-1" defer></script>
 <script src="interface.js?v=signin-gold-3" defer></script></body></html>

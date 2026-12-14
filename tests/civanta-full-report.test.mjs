@@ -49,8 +49,8 @@ test('allocated stage and chart caches use the same fuel share exactly once',()=
  const run=fixture({method:'mass'});const book=build(run);const before=4*2/3,after=before*.65;
  assert.equal(row(book,'Calculation','Electricity')[3].v,before);
  assert.equal(row(book,'Calculation','Electricity')[4].v,after);
- const chart=sheet(book,'Calculation').chart;const idx=chart.labels.indexOf('Electricity');
- assert.equal(chart.series[0].values[idx],before);assert.equal(chart.series[1].values[idx],after);
+ const chart=sheet(book,'Calculation').chart;const electricity=chart.series.find(s=>s.name==='Electricity');
+ assert.equal(electricity.values[0],before);assert.equal(electricity.values[1],after);assert.equal(chart.stacked,true);
 });
 test('complete sample credits export as conditional estimates without eligibility attestations',()=>{
  const book=build(fixture());
@@ -130,4 +130,12 @@ test('physical downstream inputs normalize emissions and reject incomplete activ
  const book=build(run);
  for(const label of ['Chemical input 1','Truck delivery distance','Rail delivery distance','Marine delivery distance','Vehicle / combustion type','Fuel energy consumed per activity'])assert.ok(row(book,'Inputs',label));
  for(const label of ['Chemicals and fugitives','Fuel distribution','End use'])assert.match(row(book,'Calculation',label)[1].f,/'Inputs'!/);
+});
+
+test('upstream field activity and multimodal transport use physical units',()=>{
+ const {upstreamActivity,upstreamTransport}=runInNewContext(allocationSource+'\n({upstreamActivity,upstreamTransport})',{});
+ assert.equal(upstreamActivity({upMethod:2,cropYield:10000,feedRate:.05,nitrogen:100,nitrogenEf:5000},true),2.5);
+ assert.equal(upstreamActivity({upMethod:3,feedRate:.05,supplyPower:2,supplyPowerEf:400},true),40);
+ assert.equal(upstreamTransport({upMode0:1,upKm0:100,upMass0:.05,upEf0:100,upMode1:2,upKm1:500,upMass1:.05,upEf1:20},true),1);
+ assert.throws(()=>upstreamTransport({upMode0:1,upKm0:100},true),/Complete transport/);
 });

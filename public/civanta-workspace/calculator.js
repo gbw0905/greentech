@@ -39,7 +39,7 @@ function renderFuelPath(list, route) {
 function openWorkspaceDialog(dialog,onClose) {
  const frame = window.frameElement;
  const host = frame?.ownerDocument.defaultView || window;
- const siteBackdrop = ['pathwayReview','civantaProDialog','civantaExcelConsent'].includes(dialog.id) && frame?.parentElement?.matches('.civanta-host')
+ const siteBackdrop = ['pathwayReview','civantaProDialog','civantaExcelConsent','ciResultDialog'].includes(dialog.id) && frame?.parentElement?.matches('.civanta-host')
   ? host.document.createElement('div')
   : null;
  const siteSiblings = [];
@@ -237,11 +237,13 @@ function usesMeasuredLhv(path) {
 }
 function requiredInventoryFields(path) {
  const legacy = generic._mode === 'legacy';
- const keys = ['volume', legacy ? 'fixed' : 'upstream', 'km', 'kg', 'ng', 'kwh'];
+ const keys = ['volume','ng','kwh'];
+ if(legacy||!generic.upMethod||generic.upMethod===1)keys.push(legacy?'fixed':'upstream');
+ if(!upstreamLegs.some(keys=>keys.some(k=>generic[k]!=null)))keys.push('km','kg');
  if (usesMeasuredLhv(path)) keys.splice(1, 0, 'lhv');
  if (legacy || generic.kwh > 0) keys.push('grid');
  if (generic.ng > 0) keys.push('gasfactor');
- if (generic.km > 0 && generic.kg > 0) keys.push('truckfactor');
+ if (!upstreamLegs.some(keys=>keys.some(k=>generic[k]!=null)) && generic.km > 0 && generic.kg > 0) keys.push('truckfactor');
  return keys;
 }
 function requiredAllocationEntries() {
@@ -286,6 +288,11 @@ function renderGFields() {
  const fields = new Map([...gfields, ...gadvance, ...inventoryDetails, energyField].map(field => [field[0],field]));
  const field = key => {
   const [,label,help] = fields.get(key);
+  if(key==='upMethod'||/^upMode\d$/.test(key)||key==='powerSource'||key==='gasSource'){
+   const choices=key==='upMethod'?['','Documented upstream CI','Cultivation / agricultural field inventory','Collection / harvesting / pretreatment']:key==='powerSource'?['','Regional grid mix','National grid mix','Solar','Wind','Hydro','Nuclear','Mixed supply','Custom']:key==='gasSource'?['','Regional natural gas','National natural gas','Renewable natural gas','Biogas','LNG','Biomass heat','Electric heat','Custom']:upstreamModes;
+   return '<label class="field"><span class="label">'+esc(label)+'</span><select data-key="'+key+'">'+choices.map((name,j)=>'<option value="'+(j||'')+'" '+((generic[key]??(key==='upMethod'?1:0))===j?'selected':'')+'>'+esc(name||'Select option')+'</option>').join('')+'</select><small>'+esc(help)+'</small></label>';
+  }
+  if(energyMeta.includes(key))return '<label class="field"><span class="label">'+esc(label)+'</span><input type="text" data-key="'+key+'" value="'+esc(generic[key]??'')+'" placeholder="Enter documented location or source"><small>'+esc(help)+'</small></label>';
   if (key==='exhaustVehicle') return `<label class="field"><span class="label">${esc(label)}</span><select data-key="exhaustVehicle"><option value="">Choose vehicle / application</option>${exhaustVehicles.slice(1).map((name,index)=>`<option value="${index+1}" ${generic.exhaustVehicle===index+1?'selected':''}>${esc(name)}</option>`).join('')}</select><small>${esc(help)}</small></label>`;
   return fieldHtml(key, label, key === 'volume' ? basis.unit + '/year' : help, generic);
  };
@@ -297,10 +304,12 @@ function renderGFields() {
  const section = (title, keys, note = '') => `<section class="inventory-section"><h3>${title}</h3>${note ? `<p class="small muted">${note}</p>` : ''}<div class="grid">${keys.map(field).join('')}</div></section>`;
  $('productionFields').innerHTML = field('volume') + (usesMeasuredLhv(path) ? field('lhv') : '');
  $('inventoryStages').innerHTML =
-  section('Upstream & feedstock transport', [legacy ? 'fixed' : 'upstream','km','kg','truckfactor'],
-   legacy ? 'Combined net contribution from this plant’s saved inventory.'
-    : 'Enter upstream supply emissions separately from the transport, energy and downstream stages below.') +
-  section('Process energy', ['ng','gasfactor','kwh','grid'], 'Enter the applicable emission factors when the energy source is used.') +
+  (legacy?section('Upstream supply',['fixed'],'Historical combined inventory.'):section('Upstream supply method',['upMethod'],'Choose physical field inventory or a documented upstream CI; exclude separately modeled transport and process energy.')+
+   ((generic.upMethod??1)===1?section('Documented upstream CI',['upstream']):section(generic.upMethod===2?'Cultivation inventory':'Collection and pretreatment',['feedRate',...(generic.upMethod===2?['cropYield']:[]),...upstreamMaterials.slice(generic.upMethod===2?0:10,generic.upMethod===2?10:13).flatMap(([k])=>[k,k+'Ef'])],'Enter documented activity and matching factor pairs; unused pairs can remain blank.'))) +
+  section('Feedstock transport — historical / single truck',['km','kg','truckfactor'],'Used only when no multi-leg entries are supplied.')+
+  section('Feedstock transportation — multiple legs',upstreamLegs.flat(),'Up to six independently specified legs. Leave unused legs blank; entries replace the single-truck calculation.')+
+  section('Process heat',['gasSource','gasRegion','gasReference','ng','gasfactor'],'Choose supply type and document origin, factor source, year and boundary. Enter the applicable lifecycle factor.')+
+  section('Electricity',['powerSource','powerRegion','powerReference','kwh','grid'],'Choose electricity supply and document the grid region and factor source. Enter the applicable factor; no unverified defaults are applied.') +
   (legacy ? '' : downstream(0,'Chemicals & fugitives','Optional · enter chemical consumption and fugitive gas mass per MJ of fuel, with documented factors. Leave unused groups blank.')) +
   `<section class="inventory-section"><div class="row space"><h3>Co-product allocation</h3><button type="button" class="secondary" id="resetAllocation">Reset</button></div><p class="small muted">Allocate shared lifecycle emissions once. Fuel distribution and end use stay with the fuel.</p><div id="allocationFields"></div></section>` +
   (legacy ? '' : downstream(1,'Fuel distribution','Optional · enter each transport mode’s distance, transported mass per MJ and freight emission factor. Sum all delivery legs; leave unused modes blank.') +
@@ -322,7 +331,8 @@ $('genericFields').addEventListener('input', event => {
  const key = control.dataset.key;
  if (!key) return;
  if (key.startsWith('alloc')) editAllocation(control);
- else generic[key] = control.value === '' ? undefined : key==='exhaustVehicle' ? Number(control.value) : control.valueAsNumber;
+ else generic[key] = control.value === '' ? undefined : control.tagName==='SELECT' ? Number(control.value) : control.type==='text' ? control.value : control.valueAsNumber;
+ if(key==='upMethod'){markDirty();renderGFields();return;}
  markDirty();
  updateAllocationPreview();
  syncInventoryRequired(CATALOG.find(item=>item.id===sel.id));
@@ -415,10 +425,10 @@ function genericGrossParts(v) {
  const legacy = v._mode === 'legacy';
  const has = (...keys) => keys.every(key => Number.isFinite(v[key]));
  return {
-  Upstream: (legacy ? v.fixed : v.upstream) ?? null,
+  Upstream: legacy ? v.fixed??null : upstreamActivity(v),
   'Process heat': v.ng === 0 ? 0 : has('ng','gasfactor') ? v.ng * v.gasfactor : null,
   Electricity: v.kwh === 0 ? 0 : has('kwh','grid') ? v.kwh * v.grid : null,
-  Transport: !has('km','kg') ? null : v.km === 0 || v.kg === 0 ? 0 :
+  Transport: upstreamTransport(v)!==undefined ? upstreamTransport(v) : !has('km','kg') ? null : v.km === 0 || v.kg === 0 ? 0 :
    has('truckfactor') ? v.kg / 1000 * v.km * v.truckfactor : null,
   'Chemicals and fugitives': legacy ? null : downstreamStage(v,0),
   'Fuel distribution': legacy ? null : downstreamStage(v,1),
@@ -430,7 +440,8 @@ function computeGeneric() {
  const v = generic;
  if (v.volume <= 0) throw inputError('Enter production greater than zero.', 'volume');
  const nonnegative = ['ng','kwh','km','grid','kg','gasfactor','truckfactor'];
- if (v._mode !== 'legacy') for(let index=0;index<3;index++) downstreamStage(v,index,true);
+ if(v._mode!=='legacy'){upstreamActivity(v,true);for(let index=0;index<3;index++)downstreamStage(v,index,true);}
+ upstreamTransport(v,true);
  const negative = nonnegative.find(key => v[key] < 0);
  if (negative) throw inputError('Enter zero or a positive value.', negative);
  const basis = productionBasis(p);
@@ -462,7 +473,7 @@ function inputError(message, field) {
 }
 // Saved with every calculation in the member's history. Change it whenever
 // computeGeneric or computeDairy would give a different result for the same inputs.
-const CIVANTA_ENGINE_VERSION = 'civanta-frontend-2026-12-activity-inventory';
+const CIVANTA_ENGINE_VERSION = 'civanta-frontend-2026-12-upstream-inventory';
 
 if (typeof window !== 'undefined' && new URLSearchParams(window.location?.search).get('audit') === '1') {
  window.civantaEngineAudit = {
@@ -493,6 +504,7 @@ $('runButton').onclick = () => {
   $('validation').textContent = '';
   $('runResult').classList.remove('hide');
   renderRunResult();
+  showCiResultDialog(baseline);
  } catch (error) {
   calculationError = error;
   baseline = null;
@@ -501,8 +513,30 @@ $('runButton').onclick = () => {
   syncResultActions();
  }
 };
+
+const ciStageColors=['#176B4A','#E5B34B','#3678AB','#8965AB','#C97B38','#5A9E9B','#64748B','#A84848'];
+function ciContributionMarkup(parts,other=null,forceSigned=false){
+ const names=[...new Set([...Object.keys(parts),...Object.keys(other||{})])].filter(k=>Number.isFinite(parts[k])||Number.isFinite(other?.[k]));
+ const rows=names.map((name,i)=>({name,color:ciStageColors[i%ciStageColors.length],a:parts[name]||0,b:other?.[name]||0}));
+ const signed=forceSigned||rows.some(r=>r.a<0||r.b<0);
+ const sums=key=>({positive:rows.reduce((s,r)=>s+Math.max(0,r[key]),0),negative:rows.reduce((s,r)=>s+Math.min(0,r[key]),0)});
+ const a=sums('a'),b=sums('b');
+ const legend='<table style="width:100%;margin-top:14px;font-size:13px"><thead><tr><th style="text-align:left">Lifecycle stage</th><th>Baseline g/MJ</th><th>'+(other?'Optimized g/MJ':signed?'Share of gross / credits':'Share')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><span style="display:inline-block;width:10px;height:10px;background:'+r.color+';margin-right:7px"></span>'+esc(r.name)+'</td><td style="text-align:center">'+fmt(r.a,2)+'</td><td style="text-align:center">'+(other?fmt(r.b,2):fmt((signed&&r.a<0?Math.abs(r.a)/(Math.abs(a.negative)||1):r.a/(a.positive||1))*100,1)+'%')+'</td></tr>').join('')+'</tbody></table>';
+ if(!other&&!signed)return '<div style="display:flex;height:45px;border-radius:6px;overflow:hidden;background:#e8efed">'+rows.filter(r=>r.a>0).map(r=>'<div title="'+esc(r.name)+' '+fmt(r.a/a.positive*100,1)+'%" style="width:'+r.a/a.positive*100+'%;background:'+r.color+'"></div>').join('')+'</div><div style="display:flex;justify-content:space-between;font-size:12px"><span>0%</span><span>100%</span></div>'+legend;
+ const lo=Math.min(a.negative,b.negative,0),hi=Math.max(a.positive,b.positive,1e-9),span=hi-lo,zero=220-hi/span*180;
+ const y=v=>zero-v/span*180;
+ const cols=other?['a','b']:['a'];
+ const svg='<svg viewBox="0 0 340 260" role="img" aria-label="Stacked lifecycle CI in grams per megajoule" style="width:100%;max-height:310px"><line x1="38" x2="325" y1="'+zero+'" y2="'+zero+'" stroke="currentColor" opacity=".5"/>'+cols.map((k,j)=>{let p=0,n=0;const x=other?75+j*130:135;return rows.map(r=>{const v=r[k],start=v>=0?p:n;if(v>=0)p+=v;else n+=v;return '<rect x="'+x+'" y="'+Math.min(y(start),y(start+v))+'" width="70" height="'+Math.abs(y(start)-y(start+v))+'" fill="'+r.color+'"><title>'+esc(r.name)+': '+fmt(v,2)+'</title></rect>';}).join('')+'<text x="'+(x+35)+'" y="239" text-anchor="middle" fill="currentColor" font-size="12">'+(k==='a'?'Baseline':'Optimized')+'</text><text x="'+(x+35)+'" y="254" text-anchor="middle" fill="currentColor" font-size="11">'+fmt(p+n,2)+' g/MJ</text>';}).join('')+'<text x="32" y="'+(zero+4)+'" text-anchor="end" fill="currentColor" font-size="11">0</text></svg>';
+ return (signed?'<p class="small">Gross emissions: '+fmt(a.positive,2)+' · Credits: '+fmt(a.negative,2)+' · Net: '+fmt(a.positive+a.negative,2)+' gCO₂e/MJ</p>':'')+svg+legend;
+}
+function showCiResultDialog(b){
+ const dialog=$('ciResultDialog');if(!dialog||dialog.open)return;
+ $('ciResultDialogBody').innerHTML='<div class="metric"><span class="small muted">Modeled net carbon intensity</span><strong>'+fmt(b.ci,2)+'</strong><small>g CO₂e/MJ · screening estimate</small></div>'+ciContributionMarkup(b.parts,null,b.kind==='dairy');
+ openWorkspaceDialog(dialog);
+}
+
 function bars(container,parts){const max=Math.max(1,...Object.values(parts).map(v=>Math.abs(v)));$(container).innerHTML=Object.entries(parts).map(([name,value])=>`<div class="chartrow"><span>${esc(name)}</span><div class="track"><div class="bar ${value<0?'neg':''}" style="width:${100*Math.abs(value)/max}%"></div></div><b style="text-align:right">${fmt(value,1)}</b></div>`).join('')}
-function renderRunResult(){if(!baseline)return;const b=baseline;$('runResultContent').innerHTML=`<div style="margin-top:22px" class="grid"><div class="metric"><span class="small muted">Modeled baseline CI</span><strong>${fmt(b.ci,2)}</strong><small>g CO₂e/MJ · ${(b.kind==='dairy'?b.inputs:generic)._example?'illustrative inputs':'screening output'}</small></div><div class="metric"><span class="small muted">${b.kind==='dairy'?'Farm gas delivered':'Annual fuel production'}</span><strong>${fmt(b.volume,0)}</strong><small>${b.unit} ${b.kind==='dairy'?'during reporting period':'per year'}</small></div></div><h3 style="margin-top:23px">Where the emissions come from</h3><div id="runBars"></div><div class="callout">${b.kind==='dairy'?'Negative bars represent modeled avoided manure methane. Positive bars represent project losses, energy use and delivery. This demonstration simplifies the official CARB approach.':'The upstream component uses the separate net lifecycle contribution entered in the form. Check its model boundary and avoid counting utilities or transport twice.'}</div>`;bars('runBars',b.parts)}
+function renderRunResult(){if(!baseline)return;const b=baseline;$('runResultContent').innerHTML=`<div style="margin-top:22px" class="grid"><div class="metric"><span class="small muted">Modeled baseline CI</span><strong>${fmt(b.ci,2)}</strong><small>g CO₂e/MJ · ${(b.kind==='dairy'?b.inputs:generic)._example?'illustrative inputs':'screening output'}</small></div><div class="metric"><span class="small muted">${b.kind==='dairy'?'Farm gas delivered':'Annual fuel production'}</span><strong>${fmt(b.volume,0)}</strong><small>${b.unit} ${b.kind==='dairy'?'during reporting period':'per year'}</small></div></div><h3 style="margin-top:23px">Where the emissions come from</h3><div id="runBars"></div><div class="callout">${b.kind==='dairy'?'Negative bars represent modeled avoided manure methane. Positive bars represent project losses, energy use and delivery. This demonstration simplifies the official CARB approach.':'The upstream component uses the separate net lifecycle contribution entered in the form. Check its model boundary and avoid counting utilities or transport twice.'}</div>`;$('runBars').innerHTML=ciContributionMarkup(b.parts,null,b.kind==='dairy')}
 $('goOptimize').onclick = () => show(2);
 function scenario(o){return scenarioFor(baseline,o)}
 function scenarioFor(b,o){if(!b)return null;let parts={...b.parts};if(b.kind==='generic'){parts=applyCivantaAllocation({...b.gross, Electricity:b.gross.Electricity*(1-o.power/100),Transport:b.gross.Transport*(1-o.rail/100*.78),'Process heat':b.gross['Process heat']*(1-o.heat/100)*(1-o.tuning/100)},b.allocation)}else{parts['Methane leakage / slip']=b.parts['Methane leakage / slip']*(1-o.leak/100);parts['Grid electricity']=b.parts['Grid electricity']*(1-o.power/100);parts['Process natural gas']=b.parts['Process natural gas']*(1-o.gas/100);parts['Pipeline delivery']=b.parts['Pipeline delivery']*(1-o.demand/100)}return {parts,ci:Object.values(parts).reduce((a,v)=>a+v,0)}}
@@ -809,6 +843,7 @@ function renderOptimization(){const b=baseline;if(!b)return;const o=scenario(opt
  meter.setAttribute('aria-valuenow',String(Math.round(prog)));
  syncValueStat();
  drawCiScale(b,o,optimizationTarget);
+ const compare=$('ciStackedComparison');if(compare)compare.innerHTML=ciContributionMarkup(b.parts,o.parts,b.kind==='dairy');
  drawActivePane();}
 
 function syncValueStat(){const vw=$('rbValWrap');if(!vw||!baseline)return;

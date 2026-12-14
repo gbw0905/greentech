@@ -143,6 +143,39 @@ function applyCivantaAllocation(gross, allocation) {
  return parts;
 }
 
+
+const upstreamMaterials=[['nitrogen','Nitrogen fertilizer','kg N/ha'],['phosphate','Phosphate fertilizer','kg P₂O₅/ha'],['potash','Potash fertilizer','kg K₂O/ha'],['pesticide','Pesticides','kg/ha'],['lime','Lime','kg/ha'],['farmDiesel','Field diesel','L/ha'],['farmPower','Field electricity','kWh/ha'],['irrigation','Irrigation water','m³/ha'],['soilN2o','Direct + indirect soil N₂O','kg N₂O/ha'],['landUse','Annualized land-use emissions','kg CO₂e/ha'],['supplyDiesel','Collection / harvesting diesel','L/kg feedstock'],['supplyPower','Pretreatment electricity','kWh/kg feedstock'],['supplyHeat','Pretreatment heat','MJ/kg feedstock']];
+const upstreamLegs=Array.from({length:6},(_,i)=>['upMode'+i,'upKm'+i,'upMass'+i,'upEf'+i]);
+const upstreamModes=['','Truck','Rail','Marine vessel','Inland barge','Pipeline','Other'];
+const upstreamKeys=['upMethod','cropYield','feedRate',...upstreamMaterials.flatMap(([k])=>[k,k+'Ef']),...upstreamLegs.flat()];
+const energyMeta=['powerRegion','powerSource','powerReference','gasRegion','gasSource','gasReference'];
+inventoryDetails.push(['upMethod','Upstream method','1 = documented direct CI; 2 = cultivation; 3 = collection / pretreatment'],['cropYield','Crop yield','kg feedstock/ha'],['feedRate','Feedstock consumption','kg feedstock/MJ fuel'],...upstreamMaterials.flatMap(([k,label,unit])=>[[k,label,unit],[k+'Ef',label+' factor',k==='landUse'?'g CO₂e/kg CO₂e (normally 1000)':'g CO₂e per activity unit']]),...upstreamLegs.flatMap(([m,d,q,f],j)=>[[m,'Leg '+(j+1)+' mode','Transport mode code'],[d,'Leg '+(j+1)+' distance','km'],[q,'Leg '+(j+1)+' feedstock mass','kg/MJ fuel'],[f,'Leg '+(j+1)+' freight factor','g CO₂e/tonne-km']]),...energyMeta.map(k=>[k,({powerRegion:'Electricity location / grid region',powerSource:'Electricity source',powerReference:'Electricity factor source / year / boundary',gasRegion:'Thermal fuel supply origin',gasSource:'Thermal fuel type',gasReference:'Thermal factor source / year / boundary'})[k],'Documented selection']));
+function upstreamActivity(v,strict=false){
+ const fail=(field,message)=>{if(strict)throw Object.assign(new Error(message),{field});return null;};
+ const nonneg=k=>Number.isFinite(v[k])&&v[k]>=0;
+ if(!v.upMethod||v.upMethod===1)return Number.isFinite(v.upstream)?v.upstream:null;
+ if(![2,3].includes(v.upMethod))return fail('upMethod','Select an upstream method.');
+ if(!nonneg('feedRate')||v.feedRate<=0)return fail('feedRate','Enter positive feedstock consumption.');
+ if(v.upMethod===2&&(!nonneg('cropYield')||v.cropYield<=0))return fail('cropYield','Enter positive crop yield.');
+ const items=upstreamMaterials.slice(v.upMethod===2?0:10,v.upMethod===2?10:13);
+ let sum=0, used=false;
+ for(const [k] of items){if(v[k]==null&&v[k+'Ef']==null)continue;used=true;if(!nonneg(k)||!nonneg(k+'Ef'))return fail(k,'Complete the upstream activity and documented factor.');sum+=v[k]*v[k+'Ef'];}
+ if(!used)return fail(items[0][0],'Enter at least one documented activity, or explicit zero and factor.');
+ return sum*v.feedRate/(v.upMethod===2?v.cropYield:1);
+}
+function upstreamTransport(v,strict=false){
+ const active=upstreamLegs.filter(keys=>keys.some(k=>v[k]!=null));
+ if(!active.length)return undefined;
+ let total=0;
+ for(const [m,d,q,f] of active){
+  if(!Number.isInteger(v[m])||v[m]<1||v[m]>=upstreamModes.length||![d,q,f].every(k=>Number.isFinite(v[k])&&v[k]>=0)){
+   if(strict)throw Object.assign(new Error('Complete transport mode, distance, mass and factor.'),{field:m});return null;
+  }
+  total+=v[d]*v[q]*v[f]/1000;
+ }
+ return total;
+}
+
 function renderAllocationFields() {
  const a = allocation;
  const select = (id, label, options, value) => `<label class="field"><span class="label">${label}</span><select data-key="${id}">${Object.entries(options).map(([key,text]) => `<option value="${key}" ${key===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
