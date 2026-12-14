@@ -378,7 +378,7 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=inventory-nav-1"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=optimizer-layout-1"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
   <div class="portfolio-wordmark">CIVanta<span aria-hidden="true">.</span></div>
@@ -565,7 +565,6 @@ details.assume[open] summary{margin-bottom:13px}
   <p id="rbTargetState"></p>
   <div class="rb-meter" id="rbMeter" role="progressbar" aria-label="Progress toward CI target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
  </div>
- <section class="inventory-section"><h3>Lifecycle CI comparison</h3><div id="ciStackedComparison"></div></section>
  <details class="ciscale" id="ciScaleDetails">
   <summary>View CI scale</summary>
   <div id="ciScale"></div><p class="ciscale-note" id="ciScaleNote"></p>
@@ -573,7 +572,7 @@ details.assume[open] summary{margin-bottom:13px}
 </section>
 
 
-<div class="workbench">
+<div class="workbench optimizer-workbench">
  <div class="rail">
   <div class="levers">
    <h3>Levers</h3>
@@ -583,6 +582,7 @@ details.assume[open] summary{margin-bottom:13px}
   </div>
  </div>
 
+ <section class="inventory-section optimizer-comparison" aria-labelledby="ciComparisonTitle"><h3 id="ciComparisonTitle">Lifecycle CI comparison</h3><p class="small muted">Updates as you adjust the optimization levers.</p><div id="ciStackedComparison"></div></section>
  <div class="tabwrap">
   <div class="tabbar" id="optTabs" role="tablist">
    <button type="button" role="tab" data-pane="impact" class="active">What moves CI</button>
@@ -733,7 +733,7 @@ details.assume[open] summary{margin-bottom:13px}
 </dialog>
 <script src="pro-access.js?v=analytics-1" defer></script>
 <script src="energy-factors.js?v=1" defer></script>
-<script src="calculator.js?v=inventory-nav-1" defer></script>
+<script src="calculator.js?v=optimizer-layout-1" defer></script>
 <script src="full-report.js?v=inventory-nav-1" defer></script>
 <script src="plants.js?v=dairy-baseline-1" defer></script>
 <script src="interface.js?v=signin-gold-3" defer></script></body></html>
