@@ -1035,3 +1035,10 @@ body.embedded.plant-list-open { background: transparent; }
 #view2 #ciStackedComparison table{display:table}
 @media(max-width:800px){#view2 #optTabs{display:flex;overflow-x:auto}#view2 #optTabs button{flex:0 0 auto;white-space:nowrap}#view2 #optControls,.studio-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#view2 #optControls{grid-template-columns:1fr}.studio-bar-row,.studio-ranking-row{grid-template-columns:95px minmax(0,1fr) auto;gap:6px;font-size:11px}}
+
+/* Four distinct optimization modules. */
+#view2 #optTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#view2 #pane-builder #ciStackedComparison svg{max-height:300px}
+#view2 #pane-builder #ciStackedComparison table{display:table}
+#studioReductionInsight{margin-top:16px}
+@media(max-width:800px){#view2 #optTabs{display:flex;overflow-x:auto}}
