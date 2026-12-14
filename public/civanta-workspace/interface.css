@@ -971,3 +971,18 @@ body.embedded.plant-list-open { background: transparent; }
 :root[data-theme="dark"] .pathway-connectors path[data-depth="1"][data-selected="true"] { stroke:#86efac; }
 :root[data-theme="dark"] .pathway-connectors path[data-depth="2"].pathway-spine,
 :root[data-theme="dark"] .pathway-connectors path[data-depth="2"][data-selected="true"] { stroke:#fcd34d; }
+
+.inventory-workspace{display:grid;grid-template-columns:minmax(180px,220px) minmax(0,1fr);gap:18px;align-items:start}
+.inventory-sidebar{position:sticky;top:16px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.inventory-sidebar h3{font-size:16px;margin:0 0 12px}
+#inventoryNav{display:grid;gap:5px}
+#inventoryNav button{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);padding:10px;font-size:13px}
+#inventoryNav button span{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;min-width:24px;height:24px}
+#inventoryNav button[aria-current="step"]{background:#DBEAFE;color:#1D4ED8;border-color:#93C5FD;font-weight:700}
+.inventory-main{min-width:0}
+.inventory-workspace [hidden]{display:none!important}
+.inventory-step-actions{margin-top:16px}
+.transport-leg{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.transport-leg .grid{margin-top:10px}
+.energy-factor-picker{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:9px}
+@media(max-width:800px){.inventory-workspace{grid-template-columns:1fr}.inventory-sidebar{position:static}.inventory-sidebar h3{display:none}#inventoryNav{display:flex;overflow-x:auto}#inventoryNav button{flex:none}}
