@@ -88,8 +88,9 @@ export function AdminLogin() {
       const { error: err } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          ...(provider === "azure" ? { scopes: "email" } : {}),
           redirectTo: `${window.location.origin}/api/auth/callback?next=%2Fadmin`,
+          // Azure omits the email claim unless it is requested explicitly.
+          ...(provider === "azure" && { scopes: "email" }),
         },
       });
       if (err) throw err;

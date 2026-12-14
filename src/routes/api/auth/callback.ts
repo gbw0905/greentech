@@ -14,9 +14,14 @@ export const Route = createFileRoute("/api/auth/callback")({
         const errorPage = next === "/admin" ? "/admin" : "/auth";
 
         if (!code) {
+          // The provider or Supabase reports failures (e.g. no email from Azure) here instead of a code.
+          const providerError =
+            url.searchParams.get("error_description") ?? url.searchParams.get("error");
+          console.error("OAuth callback without code:", providerError);
+          const message = providerError ? encodeURIComponent(providerError) : "missing_code";
           return new Response(null, {
             status: 302,
-            headers: { location: `${origin}${errorPage}?error=missing_code` },
+            headers: { location: `${origin}${errorPage}?error=${message}` },
           });
         }
 
