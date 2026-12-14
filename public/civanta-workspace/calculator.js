@@ -900,26 +900,24 @@ function syncValueStat(){const vw=$('rbValWrap');if(!vw||!baseline)return;
   $('rbVal').textContent=dollars(z.credit);$('rbValSub').textContent=`per year at ${fmt(econ.share,0)}% eligible`}
  else vw.hidden=true}
 let studioSense='ranking';
-function studioCompact(b,o){
- const rows=[...new Set([...Object.keys(b.parts),...Object.keys(o.parts)])].filter(k=>Number.isFinite(b.parts[k])||Number.isFinite(o.parts[k]));
- const signed=rows.some(k=>(b.parts[k]||0)<0||(o.parts[k]||0)<0);
- if(signed||b.kind==='dairy')return ciContributionMarkup(b.parts,o.parts,true);
- const max=Math.max(b.ci,o.ci,1e-9);
- return [['Baseline',b],['Scenario',o]].map(([label,v])=>'<div class="studio-bar-row"><span>'+label+'</span><div class="studio-bar-track">'+rows.map((k,i)=>'<span title="'+esc(k)+': '+fmt(v.parts[k]||0,2)+' g/MJ" style="width:'+Math.max(0,v.parts[k]||0)/max*100+'%;background:'+ciStageColors[i%ciStageColors.length]+'"></span>').join('')+'</div><strong>'+fmt(v.ci,2)+'</strong></div>').join('')+'<div class="studio-legend">'+rows.map((k,i)=>'<span><i style="background:'+ciStageColors[i%ciStageColors.length]+'"></i>'+esc(k)+'</span>').join('')+'</div>';
-}
 function studioSummary(b,o,controls){
  const delta=b.ci-o.ci;
  return '<div class="studio-summary-grid">'+[['Baseline CI',fmt(b.ci,2)],['Scenario CI',fmt(o.ci,2)],['CI reduction',fmt(delta,2)],['Relative reduction',b.ci>0?fmt(delta/b.ci*100,1)+'%':'Not applicable']].map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div><p class="small muted">CI values in g CO₂e/MJ. Screening estimates only.</p><h3>Selected measures</h3><table class="studio-summary-table"><thead><tr><th>Measure</th><th>Applied share</th></tr></thead><tbody>'+controls.map(k=>'<tr><td>'+esc(OPT_LABELS[k])+'</td><td>'+optim[k]+'%</td></tr>').join('')+'</tbody></table><p>'+(!Number.isFinite(optimizationTarget)?'No CI target specified.':o.ci<=optimizationTarget?'CI target achieved.':'CI target not yet achieved.')+'</p>';
 }
 function drawActivePane(){const b=baseline;if(!b)return;const o=scenario(optim),controls=optControls();
  const eff=controls.map(k=>({k,label:OPT_LABELS[k],now:b.ci-scenario(only(k,optim[k])).ci,full:b.ci-scenario(only(k,100)).ci}));
- if(optTab==='builder'){$('studioCompactComparison').innerHTML=studioCompact(b,o);}
+ if(optTab==='builder'){
+  $('ciStackedComparison').innerHTML=ciContributionMarkup(b.parts,o.parts,b.kind==='dairy');
+  const changes=Object.keys(b.parts).filter(k=>Number.isFinite(b.parts[k])&&Number.isFinite(o.parts[k])).map(k=>({name:k,delta:b.parts[k]-o.parts[k]})).sort((x,y)=>y.delta-x.delta);
+  const top=changes[0],net=b.ci-o.ci;
+  $('studioReductionInsight').textContent=top&&top.delta>1e-6?'Largest modeled reduction: '+top.name+' ('+fmt(top.delta,2)+' g CO₂e/MJ). Net CI change: '+fmt(net,2)+' g CO₂e/MJ reduction.':'No positive stage reduction at the selected settings.';
+ }
  else if(optTab==='range'){
   $('studioRanking').hidden=studioSense!=='ranking';$('studioCurves').hidden=studioSense!=='curves';$('studioInteraction').hidden=studioSense!=='interaction';
   document.querySelectorAll('[data-sense-view]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.senseView===studioSense)));
   if(studioSense==='ranking')$('studioRanking').innerHTML='<h3>Maximum modeled CI reduction</h3><p class="why">Each measure applied independently at 100%. Overlapping impacts are not additive.</p>'+eff.slice().sort((a,b)=>b.full-a.full).map(e=>'<div class="studio-ranking-row"><span>'+esc(e.label)+'</span><div class="studio-bar-track"><span style="background:#176B4A;width:'+Math.max(0,e.full)/Math.max(1e-9,...eff.map(x=>Math.abs(x.full)))*100+'%"></span></div><strong>'+fmt(e.full,2)+' g/MJ</strong></div>').join('');
   else if(studioSense==='curves')drawCurves(b,controls);else drawHeatmap(b,controls);
- }else if(optTab==='stages'){ $('ciStackedComparison').innerHTML=ciContributionMarkup(b.parts,o.parts,b.kind==='dairy');drawStages(b,o);}
+ }
  else if(optTab==='summary')$('studioSummary').innerHTML=studioSummary(b,o,controls);
  else if(optTab==='econ')updateEcon();}
 

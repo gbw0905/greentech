@@ -378,7 +378,7 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=optimization-studio-1"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=optimization-four-1"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
   <div class="portfolio-wordmark">CIVanta<span aria-hidden="true">.</span></div>
@@ -575,11 +575,10 @@ details.assume[open] summary{margin-bottom:13px}
 <div class="optimization-studio">
  <div class="tabwrap studio-tabs">
   <div class="tabbar" id="optTabs" role="tablist" aria-label="Optimization Studio">
-   <button type="button" role="tab" data-pane="builder" class="active">Scenario Builder</button>
-   <button type="button" role="tab" data-pane="stages">Emission Analysis</button>
-   <button type="button" role="tab" data-pane="range">Sensitivity Analysis</button>
-   <button type="button" role="tab" data-pane="econ">Economics</button>
-   <button type="button" role="tab" data-pane="summary">Scenario Summary</button>
+   <button type="button" role="tab" data-pane="builder" class="active">Scenario Optimization</button>
+   <button type="button" role="tab" data-pane="range">Sensitivity &amp; Uncertainty</button>
+   <button type="button" role="tab" data-pane="econ">Techno-Economics</button>
+   <button type="button" role="tab" data-pane="summary">Decision Summary</button>
   </div>
   <div class="tabpane" id="pane-builder">
    <h3>Build your optimized scenario</h3>
@@ -590,9 +589,9 @@ details.assume[open] summary{margin-bottom:13px}
    <div class="presets" id="optPresets"><button type="button" data-preset="power">Clean electricity</button><button type="button" data-preset="balanced">Balanced mix</button><button type="button" data-preset="strong">Everything at 100%</button></div>
    <div id="optControls"></div>
   </div>
-   <section class="studio-compact"><h3>Live lifecycle comparison</h3><div id="studioCompactComparison"></div></section>
+   <section class="studio-compact"><h3>Lifecycle contribution comparison</h3><div id="ciStackedComparison"></div><p id="studioReductionInsight" class="readout"></p></section>
   </div>
-  <div class="tabpane" id="pane-summary" hidden><h3>Scenario summary</h3><p class="why">Review selected measures and modeled results before continuing to credit potential.</p><div id="studioSummary"></div></div>
+  <div class="tabpane" id="pane-summary" hidden><h3>Decarbonization decision summary</h3><p class="why">Review selected measures and modeled results before continuing to credit potential.</p><div id="studioSummary"></div></div>
   <div class="tabpane" id="pane-impact" hidden>
    <h3>Explore the levers with the largest potential</h3>
    <p class="why">The pale bar is everything a lever can do at 100%. The solid bar is what your current setting delivers. A long pale bar with a short solid one is unused headroom.</p>
@@ -603,7 +602,7 @@ details.assume[open] summary{margin-bottom:13px}
   </div>
 
   <div class="tabpane" id="pane-range" hidden>
-   <h3>Sensitivity analysis</h3><div class="studio-subtabs" role="group" aria-label="Sensitivity views"><button type="button" data-sense-view="ranking" aria-pressed="true">Parameter ranking</button><button type="button" data-sense-view="curves" aria-pressed="false">Response curves</button><button type="button" data-sense-view="interaction" aria-pressed="false">Interaction map</button></div><div id="studioRanking"></div><div id="studioCurves" hidden><h3>CI as each lever is applied from 0 to 100%</h3>
+   <h3>Sensitivity &amp; Uncertainty</h3><p class="why">Explore deterministic improvement sensitivity. Probabilistic inventory uncertainty is not yet available.</p><div class="studio-subtabs" role="group" aria-label="Sensitivity views"><button type="button" data-sense-view="ranking" aria-pressed="true">Parameter ranking</button><button type="button" data-sense-view="curves" aria-pressed="false">Response curves</button><button type="button" data-sense-view="interaction" aria-pressed="false">Interaction map</button></div><div id="studioRanking"></div><div id="studioCurves" hidden><h3>CI as each lever is applied from 0 to 100%</h3>
    <p class="why">One line per lever, each applied independently from the same baseline. Focus a lever below, then click a dot to test a setting. A steeper line means stronger sensitivity.</p>
    <div class="graph-subhead"><span>Compare levers</span><span class="muted">Select a lever to focus · choose a dot to set its slider</span></div>
    <div id="curveControls" class="curve-controls" aria-label="Response curve view"></div>
@@ -614,14 +613,6 @@ details.assume[open] summary{margin-bottom:13px}
    <div class="heat-controls"><label>Horizontal input<select id="heatX" aria-label="Horizontal sensitivity lever"></select></label><label>Vertical input<select id="heatY" aria-label="Vertical sensitivity lever"></select></label></div>
    <div class="heat-scroll"><div id="interactionHeatmap" class="interaction-heatmap"></div></div>
    <div id="heatReadout" class="readout" aria-live="polite"></div></div>
-  </div>
-
-  <div class="tabpane" id="pane-stages" hidden>
-   <h3>Lifecycle contribution analysis</h3><div id="ciStackedComparison"></div>
-   <p class="why">Where the emissions sit now and where your scenario moves them. Levers can only act on the stages they touch.</p>
-   <div id="contribCompare"></div>
-   <div class="legend"><span><i class="sq" style="background:#5f7d8c"></i>Baseline</span><span><i class="sq" style="background:#0e8a6b"></i>Scenario</span></div>
-   <div class="readout" id="stageReadout"></div>
   </div>
 
   <div class="tabpane" id="pane-econ" hidden>
@@ -735,7 +726,7 @@ details.assume[open] summary{margin-bottom:13px}
 </dialog>
 <script src="pro-access.js?v=analytics-1" defer></script>
 <script src="energy-factors.js?v=1" defer></script>
-<script src="calculator.js?v=optimization-studio-1" defer></script>
+<script src="calculator.js?v=optimization-four-1" defer></script>
 <script src="full-report.js?v=inventory-nav-1" defer></script>
 <script src="plants.js?v=dairy-baseline-1" defer></script>
 <script src="interface.js?v=signin-gold-3" defer></script></body></html>
