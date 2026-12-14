@@ -281,7 +281,14 @@ function syncInventoryRequired(path) {
  $('allocationShared').classList.toggle('ci-required',required.has('allocationShared'));
 }
 
+let inventoryStep=0, transportVisible=1, inventoryOwner=null;
 function renderGFields() {
+ if(inventoryOwner!==generic){inventoryOwner=generic;inventoryStep=0;transportVisible=1;}
+ // Migrate historical single-truck data once, without double counting.
+ if(!upstreamLegs.some(keys=>keys.some(k=>generic[k]!=null))&&Number.isFinite(generic.km)&&Number.isFinite(generic.kg)){
+  Object.assign(generic,{upMode0:1,upKm0:generic.km,upMass0:generic.kg,upEf0:generic.km===0||generic.kg===0?0:generic.truckfactor});
+ }
+ transportVisible=Math.max(transportVisible,1,...upstreamLegs.map((keys,i)=>keys.some(k=>generic[k]!=null)?i+1:0));
  const path = CATALOG.find(item => item.id === sel.id);
  const basis = productionBasis(path);
  const legacy = generic._mode === 'legacy';
@@ -306,8 +313,7 @@ function renderGFields() {
  $('inventoryStages').innerHTML =
   (legacy?section('Upstream supply',['fixed'],'Historical combined inventory.'):section('Upstream supply method',['upMethod'],'Choose physical field inventory or a documented upstream CI; exclude separately modeled transport and process energy.')+
    ((generic.upMethod??1)===1?section('Documented upstream CI',['upstream']):section(generic.upMethod===2?'Cultivation inventory':'Collection and pretreatment',['feedRate',...(generic.upMethod===2?['cropYield']:[]),...upstreamMaterials.slice(generic.upMethod===2?0:10,generic.upMethod===2?10:13).flatMap(([k])=>[k,k+'Ef'])],'Enter documented activity and matching factor pairs; unused pairs can remain blank.'))) +
-  section('Feedstock transport — historical / single truck',['km','kg','truckfactor'],'Used only when no multi-leg entries are supplied.')+
-  section('Feedstock transportation — multiple legs',upstreamLegs.flat(),'Up to six independently specified legs. Leave unused legs blank; entries replace the single-truck calculation.')+
+  '<section class="inventory-section" data-inventory-category="2"><h3>Feedstock transportation</h3><p class="small muted">Choose a mode, then complete its activity data. For no transport, enter a zero-distance truck leg. Add legs only as needed.</p>'+upstreamLegs.slice(0,transportVisible).map((keys,j)=>'<div class="transport-leg"><div class="row space"><strong>Transport leg '+(j+1)+'</strong><button type="button" class="secondary" data-remove-leg="'+j+'">Remove</button></div><div class="grid">'+field(keys[0])+(generic[keys[0]]?keys.slice(1).map(field).join(''):'')+'</div></div>').join('')+'<button type="button" class="secondary" id="addTransportLeg" '+(transportVisible>=upstreamLegs.length?'disabled':'')+'>+ Add transport leg</button></section>'+
   section('Process heat',['gasSource','gasRegion','gasReference','ng','gasfactor'],'Choose supply type and document origin, factor source, year and boundary. Enter the applicable lifecycle factor.')+
   section('Electricity',['powerSource','powerRegion','powerReference','kwh','grid'],'Choose electricity supply and document the grid region and factor source. Enter the applicable factor; no unverified defaults are applied.') +
   (legacy ? '' : downstream(0,'Chemicals & fugitives','Optional · enter chemical consumption and fugitive gas mass per MJ of fuel, with documented factors. Leave unused groups blank.')) +
@@ -324,6 +330,42 @@ function renderGFields() {
  renderAllocationFields();
  updateAllocationPreview();
  syncInventoryRequired(path);
+ $('addTransportLeg').onclick=()=>{transportVisible=Math.min(upstreamLegs.length,transportVisible+1);renderGFields();};
+ $('inventoryStages').querySelectorAll('[data-remove-leg]').forEach(btn=>btn.onclick=()=>{
+  const n=Number(btn.dataset.removeLeg);
+  for(let j=n;j<upstreamLegs.length;j++)upstreamLegs[j].forEach((key,k)=>{generic[key]=upstreamLegs[j+1]?generic[upstreamLegs[j+1][k]]:undefined;});
+  // Removing all legs must not resurrect migrated historical transport.
+  delete generic.km;delete generic.kg;delete generic.truckfactor;
+  transportVisible=Math.max(1,transportVisible-1);markDirty();renderGFields();
+ });
+ setupInventoryNavigation(legacy);
+ setupEnergyFactorPicker();
+}
+
+function setupInventoryNavigation(legacy){
+ const titles=['Production','Upstream inventory','Feedstock transport','Process energy','Chemicals & fugitives','Co-product allocation','Fuel distribution','End use'];
+ const sections=[...$('genericFields').querySelectorAll('.inventory-section')].filter(e=>!e.parentElement.closest('.inventory-section'));
+ const groupFor=section=>{const title=section.querySelector('h3')?.textContent||'';return title==='Production'?0:title.startsWith('Upstream')||/Cultivation|Collection|Documented upstream/.test(title)?1:title==='Feedstock transportation'?2:/Process heat|Electricity/.test(title)?3:title.startsWith('Chemicals')?4:title.startsWith('Co-product')?5:title==='Fuel distribution'?6:7;};
+ const available=legacy?[0,1,2,3,5]:[0,1,2,3,4,5,6,7];
+ if(!available.includes(inventoryStep))inventoryStep=0;
+ // Keep all inputs mounted so calculation and validation can read hidden stages.
+ const showStep=step=>{
+  inventoryStep=step;
+  sections.forEach(section=>section.hidden=groupFor(section)!==step);
+  $('inventoryStages').querySelectorAll(':scope > p').forEach(p=>p.hidden=true);
+  $('inventoryNav').innerHTML=available.map((n,j)=>'<button type="button" data-inventory-step="'+n+'" '+(n===step?'aria-current="step"':'')+'><span>'+(j+1)+'</span>'+titles[n]+'</button>').join('');
+  $('inventoryNav').querySelectorAll('button').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.inventoryStep)));
+  $('inventoryStepLabel').textContent='Step '+(available.indexOf(step)+1)+' of '+available.length+' · '+titles[step];
+  $('inventoryPrevious').disabled=available.indexOf(step)===0;
+  $('inventoryNext').disabled=available.indexOf(step)===available.length-1;
+ };
+ $('inventoryPrevious').onclick=()=>showStep(available[Math.max(0,available.indexOf(inventoryStep)-1)]);
+ $('inventoryNext').onclick=()=>showStep(available[Math.min(available.length-1,available.indexOf(inventoryStep)+1)]);
+ showStep(inventoryStep);
+}
+function setupEnergyFactorPicker(){
+ // Populated by the reference-data script, never by unverified model output.
+ if(typeof installEnergyFactorPicker==='function')installEnergyFactorPicker(generic,()=>{markDirty();renderGFields();});
 }
 
 $('genericFields').addEventListener('input', event => {
@@ -332,7 +374,7 @@ $('genericFields').addEventListener('input', event => {
  if (!key) return;
  if (key.startsWith('alloc')) editAllocation(control);
  else generic[key] = control.value === '' ? undefined : control.tagName==='SELECT' ? Number(control.value) : control.type==='text' ? control.value : control.valueAsNumber;
- if(key==='upMethod'){markDirty();renderGFields();return;}
+ if(key==='upMethod'||/^upMode\d$/.test(key)){markDirty();renderGFields();return;}
  markDirty();
  updateAllocationPreview();
  syncInventoryRequired(CATALOG.find(item=>item.id===sel.id));
