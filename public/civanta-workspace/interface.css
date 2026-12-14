@@ -1003,3 +1003,35 @@ body.embedded.plant-list-open { background: transparent; }
  #ciStackedComparison svg{max-height:160px}
  #ciStackedComparison table{display:none}
 }
+
+/* Optimization Studio: focused analytical views, shared live scenario metrics. */
+#view2 .optimization-studio{margin-top:18px;min-width:0}
+#view2 .studio-tabs{min-width:0;overflow:hidden}
+#view2 #optTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;background:var(--bg)}
+#view2 #optTabs button{min-height:48px;padding:8px;font-size:14px;border-radius:8px}
+#view2 .studio-tabs .tabpane{padding:clamp(16px,2.5vw,28px)}
+#view2 #pane-builder .levers{border:0;padding:0;background:transparent;box-shadow:none;position:static}
+#view2 #pane-builder .levers>h3,#view2 #pane-builder .levers>.sub{display:none}
+#view2 #optControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#view2 #optControls .lever{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0;background:var(--bg)}
+#view2 #optControls .lever-pct{font-size:22px;font-weight:750}
+#view2 .studio-compact{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.studio-bar-row,.studio-ranking-row{display:grid;grid-template-columns:minmax(80px,145px) minmax(0,1fr) minmax(55px,auto);gap:12px;align-items:center;margin:12px 0;font-size:13px}
+.studio-bar-track{display:flex;min-width:0;height:24px;background:var(--bg);border-radius:5px;overflow:hidden}
+.studio-bar-track span{display:block;height:100%;flex-shrink:0}
+.studio-bar-row strong,.studio-ranking-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.studio-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12px}
+.studio-legend span{display:inline-flex;align-items:center;gap:6px}
+.studio-legend i{width:10px;height:10px;border-radius:2px}
+.studio-subtabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px}
+.studio-subtabs button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 14px}
+.studio-subtabs button[aria-pressed="true"]{background:#193B59;color:white;border-color:#193B59}
+.studio-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.studio-summary-grid>div{padding:14px;border:1px solid var(--line);border-radius:10px;display:grid;gap:6px}
+.studio-summary-grid strong{font-size:24px;font-variant-numeric:tabular-nums}
+.studio-summary-table{width:100%;border-collapse:collapse}
+.studio-summary-table td,.studio-summary-table th{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+#view2 .optimization-studio [hidden]{display:none!important}
+#view2 #ciStackedComparison table{display:table}
+@media(max-width:800px){#view2 #optTabs{display:flex;overflow-x:auto}#view2 #optTabs button{flex:0 0 auto;white-space:nowrap}#view2 #optControls,.studio-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#view2 #optControls{grid-template-columns:1fr}.studio-bar-row,.studio-ranking-row{grid-template-columns:95px minmax(0,1fr) auto;gap:6px;font-size:11px}}
