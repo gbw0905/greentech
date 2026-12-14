@@ -355,6 +355,21 @@ function buildFullCivantaReport(run) {
    {name:'Baseline',value:'B',values:contributions.map(row=>row.before),color:'5F7D8C'},
    {name:'Scenario',value:'C',values:contributions.map(row=>row.after),color:'08765A'}
   ]};
+ // Signed lifecycle magnitude shares use one absolute denominator per scenario.
+ if(farm || contributions.some(row=>row.before<0||row.after<0)){
+  section(C,'Lifecycle contribution magnitude shares');
+  add(C,null,['Stage','Baseline magnitude share','Scenario magnitude share'],{0:1,1:1,2:1});
+  const last=contributionFirst+contributions.length-1;
+  const absTotal=column=>'SUMIF('+column+contributionFirst+':'+column+last+',">0")-SUMIF('+column+contributionFirst+':'+column+last+',"<0")';
+  const baseMagnitude=contributions.reduce((sum,row)=>sum+Math.abs(row.before??0),0);
+  const optMagnitude=contributions.reduce((sum,row)=>sum+Math.abs(row.after??0),0);
+  contributions.forEach((row,j)=>{
+   const n=contributionFirst+j;
+   const shareFormula=column=>'IF(AND(ISNUMBER('+column+n+'),('+absTotal(column)+')>0),ABS('+column+n+')/('+absTotal(column)+'),"")';
+   add(C,null,[row.title,formula(shareFormula('B'),row.before==null||!baseMagnitude?'':Math.abs(row.before)/baseMagnitude),formula(shareFormula('C'),row.after==null||!optMagnitude?'':Math.abs(row.after)/optMagnitude)],{1:69,2:69});
+  });
+  add(C,null,['Magnitude share = absolute stage CI / sum of absolute stage CI. Signs remain in the contribution table.']);
+ }
  // Chart categories are scenarios, with lifecycle stages as stacked series.
  if(run.pro!==false){
   section(C,'Stacked lifecycle comparison · signed contributions');
