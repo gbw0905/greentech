@@ -378,7 +378,7 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=pathway-colors-1"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=inventory-nav-1"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
   <div class="portfolio-wordmark">CIVanta<span aria-hidden="true">.</span></div>
@@ -513,13 +513,13 @@ details.assume[open] summary{margin-bottom:13px}
  <h2 id="inputTitle" tabindex="-1">Facility inventory</h2>
  <div id="genericForm" class="hide">
   <p class="muted inventory-intro">Enter measured or documented values for each stage.</p>
-  <div id="genericFields">
+  <div class="inventory-workspace"><aside class="inventory-sidebar"><h3>Lifecycle inventory</h3><nav id="inventoryNav" aria-label="Inventory steps"></nav></aside><div class="inventory-main"><p id="inventoryStepLabel" class="muted" aria-live="polite"></p><div id="genericFields">
    <section class="inventory-section">
     <h3>Production</h3>
     <div id="productionFields" class="grid inventory-production"></div>
    </section>
    <div id="inventoryStages"></div>
-  </div>
+  </div><div class="row space inventory-step-actions"><button type="button" id="inventoryPrevious" class="secondary">← Previous</button><button type="button" id="inventoryNext" class="primary">Next →</button></div></div></div>
  </div>
  <div id="dairyForm" class="hide"><span class="pill">Specialized dairy RNG model</span><h3 style="margin-top:12px">Follow the methane from the farm to the pipeline</h3><p class="muted">Farm methane and the no-project manure baseline are essential. This is <strong>not</strong> the standard industrial fuel input form.</p><div class="subnav" id="dairyTabs"></div><div id="dairyContent"></div><div class="row space" style="margin-top:18px"><button class="secondary" id="dairyPrev">← Previous section</button><div class="row"><button class="primary" id="dairyNext">Next section →</button></div></div></div>
  <div class="error" id="validation" tabindex="-1" role="alert"></div>
@@ -732,7 +732,8 @@ details.assume[open] summary{margin-bottom:13px}
  <div class="cta"><button id="closeCivantaPro" type="button" class="secondary">Keep calculating CI</button><a class="civanta-pro-upgrade" href="/pricing" target="_top">Go for Pro →</a></div>
 </dialog>
 <script src="pro-access.js?v=analytics-1" defer></script>
-<script src="calculator.js?v=upstream-inventory-1" defer></script>
-<script src="full-report.js?v=upstream-inventory-1" defer></script>
+<script src="energy-factors.js?v=1" defer></script>
+<script src="calculator.js?v=inventory-nav-1" defer></script>
+<script src="full-report.js?v=inventory-nav-1" defer></script>
 <script src="plants.js?v=dairy-baseline-1" defer></script>
 <script src="interface.js?v=signin-gold-3" defer></script></body></html>
