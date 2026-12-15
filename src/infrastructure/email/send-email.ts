@@ -1,12 +1,20 @@
 import * as React from "react";
 import { render } from "@react-email/render";
 import { Resend } from "resend";
+import wordmarkDataUrl from "../../../public/email/gbw-official-wordmark-hq.jpg?inline";
 import { TEMPLATES } from "./registry";
 
 // Server-only: reads RESEND_API_KEY. Never import from client components.
 
 const SITE_NAME = "Global Bioenergy Watch";
 const SENDER_EMAIL = "noreply@globalbioenergywatch.org";
+
+const inlineWordmark = {
+  filename: "gbw-official-wordmark.jpg",
+  contentType: "image/jpeg",
+  contentId: "gbw-wordmark@globalbioenergywatch.org",
+  content: wordmarkDataUrl.slice(wordmarkDataUrl.indexOf(",") + 1),
+};
 
 export type SendTemplateEmailResult =
   { sent: true } | { sent: false; reason: "recipient_suppressed" };
@@ -48,7 +56,10 @@ export async function sendTemplateEmail(
   }
 
   const templateData = options.templateData ?? {};
-  const element = React.createElement(template.component, templateData);
+  const element = React.createElement(template.component, {
+    ...templateData,
+    ...(template.inlineWordmark ? { logoSrc: `cid:${inlineWordmark.contentId}` } : {}),
+  });
   const html = await render(element);
   const text = await render(element, { plainText: true });
   const subject =
@@ -62,6 +73,7 @@ export async function sendTemplateEmail(
     subject,
     html,
     text,
+    ...(template.inlineWordmark ? { attachments: [inlineWordmark] } : {}),
     replyTo: options.replyTo || SENDER_EMAIL,
     ...(options.idempotencyKey || options.unsubscribeUrl
       ? {

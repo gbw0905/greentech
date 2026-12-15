@@ -11,6 +11,8 @@ export interface TemplateEntry {
   component: ComponentType<any>;
   subject: string | ((data: Record<string, any>) => string);
   displayName?: string;
+  /** Send the GBW wordmark inside the message for templates that accept logoSrc. */
+  inlineWordmark?: boolean;
   previewData?: Record<string, any>;
   /** Fixed recipient — overrides caller-provided recipientEmail when set. */
   to?: string;
