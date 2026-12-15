@@ -15,6 +15,7 @@ interface Item {
   publishedAt?: string;
 }
 interface Props {
+  logoSrc?: string;
   dateLabel?: string;
   items?: Item[];
   unsubscribeUrl?: string;
@@ -127,7 +128,13 @@ function UpdateContent({
   );
 }
 
-export const PolicyAlert = ({ dateLabel = "", items = [], unsubscribeUrl, edition = "subscriber" }: Props) => {
+export const PolicyAlert = ({
+  dateLabel = "",
+  items = [],
+  unsubscribeUrl,
+  edition = "subscriber",
+  logoSrc = LOGO_URL,
+}: Props) => {
   const isDeskFlyer = edition === "desk-flyer";
   const featured = items.slice(0, 2);
   const remaining = items.slice(2);
@@ -144,7 +151,7 @@ export const PolicyAlert = ({ dateLabel = "", items = [], unsubscribeUrl, editio
         <Container style={styles.container}>
           <Section style={styles.logoHeader}>
             <Img
-              src={LOGO_URL}
+              src={logoSrc}
               width={330}
               height={103}
               alt="Global Bioenergy Watch — Policy | Markets | Sustainable Fuels"
@@ -223,6 +230,7 @@ export const template = {
     }));
     return "GBW Daily Brief | " + date + " | " + items.length + " updates";
   },
+  inlineWordmark: true,
   displayName: "High-resolution daily policy and market brief",
   previewData: {
     dateLabel: "Tuesday, 17 November 2026",

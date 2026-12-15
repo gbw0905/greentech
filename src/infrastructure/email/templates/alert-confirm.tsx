@@ -14,6 +14,7 @@ import {
 import type { TemplateEntry } from "../registry";
 
 interface Props {
+  logoSrc?: string;
   confirmUrl?: string;
   fuels?: string[];
   countries?: string[];
@@ -61,7 +62,12 @@ const footer = {
   lineHeight: "18px",
 };
 
-const AlertConfirm = ({ confirmUrl = "#", fuels = [], countries = [] }: Props) => (
+const AlertConfirm = ({
+  confirmUrl = "#",
+  fuels = [],
+  countries = [],
+  logoSrc = site + "/email/gbw-official-wordmark-hq.jpg",
+}: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>One quick step to activate your GBW Daily Brief subscription</Preview>
@@ -69,7 +75,7 @@ const AlertConfirm = ({ confirmUrl = "#", fuels = [], countries = [] }: Props) =
       <Container style={container}>
         <Section style={header}>
           <Img
-            src={site + "/email/gbw-official-wordmark-hq.jpg"}
+            src={logoSrc}
             alt="Global Bioenergy Watch — Policy | Markets | Sustainable Fuels"
             width="330"
             height="103"
@@ -111,6 +117,7 @@ const AlertConfirm = ({ confirmUrl = "#", fuels = [], countries = [] }: Props) =
 export const template = {
   component: AlertConfirm,
   subject: "Confirm your GBW Daily Brief subscription",
+  inlineWordmark: true,
   displayName: "Daily brief subscription confirmation",
   previewData: {
     confirmUrl: `${site}/alerts/confirm?token=example`,
