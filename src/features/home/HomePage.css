@@ -9,8 +9,8 @@
 [data-home="true"] :is(main, .program-ribbon, .jurisdiction-section, .intelligence-surface) {
   background: #fff;
 }
-[data-home="true"] main section h2,
-[data-home="true"] main section h2 > span {
+[data-home="true"] main section:not(.home-hero) h2,
+[data-home="true"] main section:not(.home-hero) h2 > span {
   color: var(--home-logo-blue);
 }
 [data-home="true"] .gbw-footer :is(.footer-newsletter, .footer-col) h2 {

@@ -1,10 +1,7 @@
 import { useEffect, useRef } from "react";
-import { ArrowRight } from "lucide-react";
 import type { HomeStats } from "../home-stats";
 import type { BioenergyMarketValue } from "../bioenergy-market-value";
 import { DottedPolicyGlobe } from "./DottedPolicyGlobe";
-import fieldImage from "@/assets/topic-ethanol.jpg";
-import refineryImage from "@/assets/topic-biodiesel.jpg";
 import styles from "./HomeHero.module.css";
 
 export function HomeHero({
@@ -16,49 +13,40 @@ export function HomeHero({
 }) {
   return (
     <section
-      className={`${styles.hero} home-hero`}
+      className={`${styles["hero"]} home-hero`}
       aria-labelledby="home-hero-title"
       data-motion-owned="true"
     >
-      <div className={styles.scene}>
-        <div className={`${styles.layout} home-container`}>
-          <div className={styles.copy}>
-            <h1 id="home-hero-title" className={styles.title}>
-              Global bioenergy policy and markets, in one place.
-            </h1>
-            <p className={styles.description}>
-              Track fuel mandates by country, follow energy prices, and read the latest policy and
-              market news from around the world.
-            </p>
-            <div className={styles.actions}>
-              <a href="#updates" className={styles.primary}>
-                Read the latest updates <ArrowRight size={18} aria-hidden="true" />
-              </a>
-              <a href="#map" className={styles.secondary}>
-                Explore the policy map
-              </a>
-            </div>
-          </div>
-          <div className={styles.globe}>
-            <DottedPolicyGlobe />
+      <div className={`${styles["layout"]} home-container`}>
+        <div className={styles["copy"]}>
+          <div className={styles["live"]}>Live policy and market intelligence</div>
+          <h1 id="home-hero-title" className={styles["title"]}>
+            <span>
+              <span>Global bioenergy policy </span>
+            </span>
+            <span>
+              <span>and markets, in one place.</span>
+            </span>
+          </h1>
+          <p className={styles["description"]}>
+            Global Bioenergy Watch delivers global bioenergy intelligence, market insights, policy
+            analysis, and innovative carbon intensity modeling solutions. We empower businesses,
+            researchers, and policymakers to navigate evolving regulatory frameworks, assess lifecycle
+            emissions, and identify decarbonization opportunities. Through CIvanta, independent research,
+            and data-driven insights, we bridge science, technology, and industry to accelerate the
+            global transition toward a sustainable, low-carbon energy future.
+          </p>
+          <div className={styles["actions"]}>
+            <a href="#map" className={styles["primary"]}>
+              Open the policy map
+            </a>
+            <a href="#updates" className={styles["secondary"]}>
+              Read today&apos;s updates
+            </a>
           </div>
         </div>
-        <div className={styles.visual}>
-          <img
-            className={styles.field}
-            src={fieldImage}
-            width={768}
-            height={512}
-            alt="An agricultural field with a fuel production facility on the horizon"
-            fetchPriority="high"
-          />
-          <img
-            className={styles.refinery}
-            src={refineryImage}
-            width={768}
-            height={512}
-            alt="Storage tanks and processing equipment at dusk"
-          />
+        <div className={styles["visual"]}>
+          <DottedPolicyGlobe />
         </div>
       </div>
       <dl className={`${styles["stats"]} home-container`}>
