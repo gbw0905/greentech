@@ -140,7 +140,7 @@ export function LatestUpdatesSection({ updates }: { updates: PolicyUpdate[] }) {
                 role="tab"
                 aria-selected={filter === value}
                 onClick={() => setFilter(value)}
-                className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-semibold capitalize transition-colors ${
+                className={`inline-flex h-9 items-center gap-2 rounded-full px-4 max-[359px]:gap-1 max-[359px]:px-2 text-[14px] font-semibold capitalize transition-colors ${
                   filter === value ? "bg-[#0e2a43] text-white" : "text-[#4c6278] hover:bg-[#eef3f7]"
                 }`}
               >

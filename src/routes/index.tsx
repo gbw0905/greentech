@@ -109,14 +109,14 @@ function Dashboard() {
     <main>
       <HomeHero stats={stats ?? null} marketValue={marketValue ?? null} />
 
+      <LatestUpdatesSection updates={topFive} />
+
       <section id="markets" className="benchmark-section" aria-labelledby="markets-title">
         <OilPricePanel />
       </section>
 
       <ProgramRibbon />
       <PolicyMapSection counts={counts} />
-
-      <LatestUpdatesSection updates={topFive} />
 
       {data.error && (
         <div className="mx-auto max-w-[80rem] px-5 py-8 lg:px-8 lg:py-10">
