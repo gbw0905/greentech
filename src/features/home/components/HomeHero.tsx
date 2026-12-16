@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Globe2, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowRight } from "lucide-react";
 import type { HomeStats } from "../home-stats";
 import type { BioenergyMarketValue } from "../bioenergy-market-value";
 import { DottedPolicyGlobe } from "./DottedPolicyGlobe";
@@ -14,9 +14,6 @@ export function HomeHero({
   stats: HomeStats | null;
   marketValue: BioenergyMarketValue | null;
 }) {
-  const globeDialog = useRef<HTMLDialogElement>(null);
-  const [globeOpen, setGlobeOpen] = useState(false);
-
   return (
     <section
       className={`${styles.hero} home-hero`}
@@ -25,12 +22,10 @@ export function HomeHero({
     >
       <div className={styles.scene}>
         <div className={`${styles.layout} home-container`}>
-          <div>
+          <div className={styles.copy}>
             <h1 id="home-hero-title" className={styles.title}>
               Global bioenergy policy and markets, in one place.
             </h1>
-          </div>
-          <div>
             <p className={styles.description}>
               Track fuel mandates by country, follow energy prices, and read the latest policy and
               market news from around the world.
@@ -43,6 +38,9 @@ export function HomeHero({
                 Explore the policy map
               </a>
             </div>
+          </div>
+          <div className={styles.globe}>
+            <DottedPolicyGlobe />
           </div>
         </div>
         <div className={styles.visual}>
@@ -61,37 +59,8 @@ export function HomeHero({
             height={512}
             alt="Storage tanks and processing equipment at dusk"
           />
-          <button
-            type="button"
-            className={styles.globeButton}
-            aria-haspopup="dialog"
-            onClick={() => {
-              globeDialog.current?.showModal();
-              setGlobeOpen(true);
-            }}
-          >
-            <Globe2 size={17} aria-hidden="true" /> Explore the globe
-          </button>
         </div>
       </div>
-      <dialog
-        ref={globeDialog}
-        className={styles.dialog}
-        aria-labelledby="home-globe-title"
-        onClose={() => setGlobeOpen(false)}
-      >
-        <div className={styles.dialogHeader}>
-          <h2 id="home-globe-title">Explore the globe</h2>
-          <button
-            type="button"
-            aria-label="Close globe"
-            onClick={() => globeDialog.current?.close()}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-        {globeOpen && <DottedPolicyGlobe />}
-      </dialog>
       <dl className={`${styles["stats"]} home-container`}>
         {[
           {

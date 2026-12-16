@@ -8,10 +8,17 @@
 }
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(26px, 5vw, 80px);
   padding-block: clamp(30px, 4.2vw, 58px);
+}
+.copy {
+  min-width: 0;
+}
+.globe {
+  width: min(100%, 380px);
+  justify-self: center;
 }
 .title {
   margin: 0;
@@ -22,7 +29,7 @@
   text-wrap: balance;
 }
 .description {
-  margin: 0;
+  margin: 18px 0 0;
   max-width: 44ch;
   color: #3c5465;
   font-size: clamp(16px, 1.3vw, 19px);
@@ -36,8 +43,7 @@
   margin-top: 26px;
 }
 .primary,
-.secondary,
-.globeButton {
+.secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -62,7 +68,6 @@
   text-decoration: underline;
 }
 .visual {
-  position: relative;
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 3px;
@@ -84,58 +89,9 @@
 .refinery {
   object-position: 50% 54%;
 }
-.globeButton {
-  position: absolute;
-  right: var(--home-gutter, 24px);
-  bottom: 14px;
-  z-index: 1;
-  padding: 3px 12px;
-  border: 1px solid #ffffffa1;
-  border-radius: 30px;
-  color: #153950;
-  background: #ffffffef;
-  cursor: pointer;
-}
-.scene :is(a, button):focus-visible,
-.dialog button:focus-visible {
+.scene a:focus-visible {
   outline: 3px solid #016ca6;
   outline-offset: 3px;
-}
-.dialog {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(440px, calc(100vw - 32px), 85svh);
-  max-height: 90svh;
-  overflow: auto;
-  padding: 18px;
-  border: 1px solid #cfdfd9;
-  border-radius: 16px;
-  background: #fff;
-  color: #12364d;
-}
-.dialog::backdrop {
-  background: #071c1ac9;
-}
-.dialogHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.dialogHeader h2 {
-  margin: 0;
-  font: 700 21px/1.2 var(--font-display);
-}
-.dialogHeader button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #cfdfd9;
-  background: white;
-  cursor: pointer;
 }
 .stats {
   display: grid;
@@ -184,6 +140,9 @@
   }
   .description {
     max-width: 50ch;
+  }
+  .globe {
+    width: min(100%, 320px);
   }
   .actions {
     margin-top: 16px;
