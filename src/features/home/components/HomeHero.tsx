@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Globe2, X } from "lucide-react";
 import type { HomeStats } from "../home-stats";
 import type { BioenergyMarketValue } from "../bioenergy-market-value";
 import { DottedPolicyGlobe } from "./DottedPolicyGlobe";
@@ -11,46 +12,73 @@ export function HomeHero({
   stats: HomeStats | null;
   marketValue: BioenergyMarketValue | null;
 }) {
+  const globeDialog = useRef<HTMLDialogElement>(null);
+  const [globeOpen, setGlobeOpen] = useState(false);
+
   return (
     <section
-      className={`${styles["hero"]} home-hero`}
+      className={`${styles.hero} home-hero`}
       aria-labelledby="home-hero-title"
       data-motion-owned="true"
     >
-      <div className={`${styles["layout"]} home-container`}>
-        <div className={styles["copy"]}>
-          <div className={styles["live"]}>Live policy and market intelligence</div>
-          <h1 id="home-hero-title" className={styles["title"]}>
-            <span>
-              <span>
-                Global <em className={styles["accent"]}>bioenergy</em> policy
-              </span>
-            </span>
-            <span>
-              <span>and markets, in one place.</span>
-            </span>
-          </h1>
-          <p className={styles["description"]}>
-            Global Bioenergy Watch delivers global bioenergy intelligence, market insights, policy
-            analysis, and innovative carbon intensity modeling solutions. We empower businesses,
-            researchers, and policymakers to navigate evolving regulatory frameworks, assess lifecycle
-            emissions, and identify decarbonization opportunities. Through CIvanta, independent research,
-            and data-driven insights, we bridge science, technology, and industry to accelerate the
-            global transition toward a sustainable, low-carbon energy future.
-          </p>
-          <div className={styles["actions"]}>
-            <a href="#map" className={styles["primary"]}>
-              Open the policy map
-            </a>
-            <a href="#updates" className={styles["secondary"]}>
-              Read today&apos;s updates
-            </a>
+      <div className={styles.scene}>
+        <img
+          className={styles.landscape}
+          src="/civanta-workspace/assets/civanta-landscape.jpg"
+          alt=""
+          width={1536}
+          height={1024}
+          fetchPriority="high"
+        />
+        <div className={`${styles.layout} home-container`}>
+          <div className={styles.copy}>
+            <h1 id="home-hero-title" className={styles.title}>
+              The policies shaping bioenergy markets.
+            </h1>
+            <p className={styles.description}>
+              Track fuel mandates, follow market prices, and model the carbon intensity of your fuel
+              pathway with CIvanta.
+            </p>
+            <div className={styles.actions}>
+              <a href="#map" className={styles.primary}>
+                Open the policy map <ArrowRight size={18} aria-hidden="true" />
+              </a>
+              <a href="#updates" className={styles.secondary}>
+                Read today&apos;s updates
+              </a>
+            </div>
           </div>
-        </div>
-        <div className={styles["visual"]}>
-          <DottedPolicyGlobe />
+          <button
+            type="button"
+            className={styles.globeButton}
+            aria-haspopup="dialog"
+            onClick={() => {
+              globeDialog.current?.showModal();
+              setGlobeOpen(true);
+            }}
+          >
+            <Globe2 size={17} aria-hidden="true" /> Explore the globe
+          </button>
         </div>
       </div>
+      <dialog
+        ref={globeDialog}
+        className={styles.dialog}
+        aria-labelledby="home-globe-title"
+        onClose={() => setGlobeOpen(false)}
+      >
+        <div className={styles.dialogHeader}>
+          <h2 id="home-globe-title">Explore the globe</h2>
+          <button
+            type="button"
+            aria-label="Close globe"
+            onClick={() => globeDialog.current?.close()}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        {globeOpen && <DottedPolicyGlobe />}
+      </dialog>
       <dl className={`${styles["stats"]} home-container`}>
         {[
           {
