@@ -158,17 +158,17 @@ export function LatestUpdatesSection({ updates }: { updates: PolicyUpdate[] }) {
         </MotionReveal>
 
         {visibleUpdates.length > 0 ? (
-          <div className="mt-3 grid gap-4 min-[901px]:grid-cols-[1.05fr_1fr]">
-            <MotionReveal className="flex [&>a]:w-full">
+          <div className="mt-3 grid grid-cols-1 gap-4 min-[901px]:grid-cols-[1.05fr_1fr]">
+            <MotionReveal className="flex min-w-0 [&>a]:min-w-0 [&>a]:w-full">
               <FeaturedUpdate update={visibleUpdates[0]!} />
             </MotionReveal>
             {visibleUpdates.length > 1 && (
-              <div className="grid gap-4 min-[541px]:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 min-[541px]:grid-cols-2">
                 {visibleUpdates.slice(1).map((update, index) => (
                   <MotionReveal
                     key={update.id}
                     delay={(index + 1) * 0.09}
-                    className="flex [&>a]:w-full"
+                    className="flex min-w-0 [&>a]:min-w-0 [&>a]:w-full"
                   >
                     <UpdateTile update={update} />
                   </MotionReveal>
