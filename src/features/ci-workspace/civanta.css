@@ -1,4 +1,5 @@
 .civanta-page {
+  --font-display: var(--font-sans);
   display: grid;
   align-content: center;
   min-height: calc(100svh - var(--site-chrome-height, 111px));
@@ -13,7 +14,7 @@
     center 55%;
   background-size: cover;
   background-repeat: no-repeat;
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
 }
 .civanta-shell {
   width: 100%;
@@ -35,8 +36,7 @@
 .site-shell .civanta-intro h1 {
   margin: 0 0 12px;
   font:
-    650 clamp(48px, 5vw, 68px)/1.05 "Bricolage Grotesque",
-    sans-serif;
+    650 clamp(48px, 5vw, 68px)/1.05 var(--font-display);
   letter-spacing: -0.05em;
 }
 .civanta-intro h1 > span {
@@ -136,8 +136,7 @@
 .civanta-tool h3 {
   margin: 0 0 20px;
   font:
-    600 27px/1.2 "Bricolage Grotesque",
-    sans-serif;
+    600 27px/1.2 var(--font-display);
   letter-spacing: -0.025em;
 }
 .civanta-tool-description {

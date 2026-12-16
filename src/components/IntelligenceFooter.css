@@ -1,12 +1,12 @@
 .gbw-footer {
   --ink: #0e2a43;
   --leaf: #178a6b;
-  --display: "Bricolage Grotesque", sans-serif;
+  --display: var(--font-display);
   --footer-columns: repeat(2, minmax(0, 1fr));
   --footer-column-gap: 70px;
   background: radial-gradient(ellipse at top right, #164c51 0, transparent 55%), #0e2a43;
   color: #b6c9d6;
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
   flex-shrink: 0;
   overflow: clip;
 }

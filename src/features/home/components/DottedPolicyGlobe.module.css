@@ -44,8 +44,7 @@
   background: transparent;
   color: #4c6278;
   font:
-    500 14px "Instrument Sans",
-    sans-serif;
+    500 14px var(--font-sans);
   cursor: pointer;
   transition:
     border-color 0.2s,
@@ -160,8 +159,7 @@
   text-anchor: middle;
   fill: #4c6278;
   font:
-    600 16px "Instrument Sans",
-    sans-serif;
+    600 16px var(--font-sans);
 }
 .flowPulse {
   fill: none;
@@ -174,15 +172,13 @@
   text-anchor: middle;
   fill: #7b91a5;
   font:
-    500 14px "Instrument Sans",
-    sans-serif;
+    500 14px var(--font-sans);
 }
 .flowWord {
   text-anchor: middle;
   fill: #0e2a43;
   font:
-    600 30px "Bricolage Grotesque",
-    sans-serif;
+    600 30px var(--font-display);
   opacity: 0;
   animation: flowWord 12s var(--delay) infinite;
 }

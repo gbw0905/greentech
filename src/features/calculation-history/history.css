@@ -1,5 +1,6 @@
 .history-panel {
-  font-family: "Instrument Sans", sans-serif;
+  --font-display: var(--font-sans);
+  font-family: var(--font-sans);
   background: white;
   border: 1px solid #d7e4ed;
   border-radius: 20px;
@@ -26,8 +27,7 @@
 }
 .history-heading h2 {
   font:
-    650 25px/1.3 "Bricolage Grotesque",
-    sans-serif;
+    650 25px/1.3 var(--font-display);
   margin: 8px 0;
 }
 .history-heading p,
@@ -225,5 +225,5 @@
 }
 .history-run h3,
 .history-metric strong {
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--font-display);
 }

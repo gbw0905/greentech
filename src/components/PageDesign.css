@@ -14,8 +14,8 @@
   --policy-soft: #fdecef;
   --radius-lg: 18px;
   --radius-md: 12px;
-  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --display: var(--font-display);
+  --body: var(--font-sans);
   --shadow: 0 12px 30px -22px rgba(14, 42, 67, 0.55);
   color-scheme: light;
 }

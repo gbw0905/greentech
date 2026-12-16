@@ -1,5 +1,4 @@
-@import url("./assets/civanta-actions.css?v=11");
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap");
+@import url("./assets/civanta-actions.css?v=12");
 
 :root {
   --ink: #102d40;
@@ -245,7 +244,7 @@ body.embedded.plant-list-open { background: transparent; }
 }
 .portfolio-wordmark {
   margin-bottom: 18px;
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--body);
   font-size: clamp(48px, 5.5vw, 74px);
   font-weight: 650;
   line-height: 1;
@@ -855,13 +854,6 @@ body.embedded.plant-list-open { background: transparent; }
   .ci-snapshot-value { grid-column: 1/-1; }
 }
 
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("./assets/bricolage-latin.woff2") format("woff2");
-  font-weight: 400 800;
-  font-display: swap;
-}
-.annual-energy { font-family: "Bricolage Grotesque", sans-serif; }
 
 
 #view2 .ci-snapshot h2 { margin-bottom: 8px; font-size: 22px; }
@@ -1055,9 +1047,6 @@ body.embedded.plant-list-open { background: transparent; }
 :root[data-theme="dark"] #view2 .resultbar[data-target-status="missed"],:root[data-theme="dark"] .studio-target-status[data-target-status="missed"]{--target-ink:#fca5a5;--target-bg:#49252b;--target-border:#99545a}
 :root[data-theme="dark"] #view2 .resultbar[data-target-status="unset"],:root[data-theme="dark"] .studio-target-status[data-target-status="unset"]{--target-ink:#cbd5e1;--target-bg:#263342;--target-border:#536477}
 
-/* CIvanta typography trial — scoped to the workspace. */
-:root{--civanta-font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--body:var(--civanta-font)}
-body,button,input,select,textarea,svg text,.portfolio-wordmark,.annual-energy{font-family:var(--body)}
 #view2 :is(.ci-snapshot-metric strong,.lever-pct,.studio-summary-grid strong),table,input[type="number"]{font-variant-numeric:tabular-nums}
 #view2 :is(h2,h3,.lever-top b,.ci-snapshot-metric strong,.lever-pct){font-weight:600}
 #view2 #optTabs button{font-weight:500}

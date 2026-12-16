@@ -433,7 +433,7 @@
   padding: 48px 16px;
   background: #edf4f7;
   color: #0e2a43;
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
 }
 .admin-auth .auth-card {
   width: min(100%, 420px);

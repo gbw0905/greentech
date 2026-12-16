@@ -2,7 +2,7 @@
   min-height: 80svh;
   background: radial-gradient(circle at 82% 5%, #e9f2fa, transparent 35%), #f5f8fb;
   color: #102d43;
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
   padding: 22px 22px 64px;
 }
 .pricing-shell {
@@ -39,8 +39,7 @@
 .pricing-hero h1 {
   margin: 8px 0;
   font:
-    750 clamp(36px, 3.7vw, 53px)/1.08 "Bricolage Grotesque",
-    sans-serif;
+    750 clamp(36px, 3.7vw, 53px)/1.08 var(--font-display);
   letter-spacing: -0.05em;
 }
 .pricing-hero > p {
@@ -64,8 +63,7 @@
   background: transparent;
   color: #526a7b;
   font:
-    700 15px "Instrument Sans",
-    sans-serif;
+    700 15px var(--font-sans);
   cursor: pointer;
 }
 .pricing-billing button[aria-pressed="true"] {
@@ -112,8 +110,7 @@
 .pricing-card-top h2 {
   margin: 12px 0 5px;
   font:
-    700 31px "Bricolage Grotesque",
-    sans-serif;
+    700 31px var(--font-display);
 }
 .pricing-card-pro .pricing-card-top span,
 .pricing-card-pro .pricing-card li svg {
@@ -127,15 +124,14 @@
 .pricing-price {
   margin: 31px 0 24px;
   font:
-    750 48px "Bricolage Grotesque",
-    sans-serif;
+    750 48px var(--font-sans);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.05em;
 }
 .pricing-price small {
   color: #6d8290;
   font:
-    500 17px "Instrument Sans",
-    sans-serif;
+    500 17px var(--font-sans);
   letter-spacing: 0;
 }
 .pricing-card-action {
@@ -201,8 +197,7 @@
   display: block;
   margin: 9px 0 4px;
   font:
-    700 19px "Bricolage Grotesque",
-    sans-serif;
+    700 19px var(--font-display);
 }
 .pricing-trust-row p {
   margin: 0;

@@ -8,8 +8,6 @@
   --border-strong: #d6e1ea;
   --surface: #ffffff;
   --surface-2: #eef3f7;
-  --font-display: "Bricolage Grotesque", sans-serif;
-  --font-sans: "Instrument Sans", sans-serif;
   background: #eef3f7;
   color: var(--foreground);
   font-family: var(--font-sans);

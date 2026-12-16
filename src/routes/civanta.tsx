@@ -5,7 +5,7 @@ import { capture } from "@/features/analytics/client";
 
 export const Route = createFileRoute("/civanta")({
   head: () => ({
-    links: [{ rel: "stylesheet", href: "/civanta-workspace/assets/civanta-actions.css?v=11" }],
+    links: [{ rel: "stylesheet", href: "/civanta-workspace/assets/civanta-actions.css?v=12" }],
     meta: [
       { title: "CIVanta | Global Bioenergy Watch" },
       {

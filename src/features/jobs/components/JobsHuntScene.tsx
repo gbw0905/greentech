@@ -156,7 +156,7 @@ export function JobsHuntScene() {
         context.roundRect(-w * 0.4, -h * 0.36, w * 0.8, h * 0.28, 3 * point.scale);
         context.fill();
         context.fillStyle = card.color;
-        context.font = `600 ${7 * point.scale}px 'Instrument Sans', sans-serif`;
+        context.font = `600 ${7 * point.scale}px Inter, sans-serif`;
         context.fillText(card.label, -w * 0.35, -h * 0.16, w * 0.7);
         context.fillStyle = "rgba(14,42,67,.12)";
         for (let i = 0; i < 3; i++) {

@@ -1,8 +1,8 @@
-@import url("./civanta-fonts.css?v=2");
+@import url("/fonts/gbw.css");
 
 :root {
   --civanta-review-shade: #102d4052;
-  --civanta-font: "Bricolage Digits", "Instrument Sans", system-ui, sans-serif;
+  --civanta-font: "Inter", system-ui, sans-serif;
 }
 
 .civanta-host,

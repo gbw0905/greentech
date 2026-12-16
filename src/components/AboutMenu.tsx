@@ -63,7 +63,7 @@ export function AboutMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="group inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border-0 bg-transparent px-3 font-['Instrument_Sans'] text-sm font-medium whitespace-nowrap text-[#4c6278] transition-colors hover:bg-[#eef3f7] hover:text-[#0e2a43]"
+        className="group inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border-0 bg-transparent px-3 font-sans text-sm font-medium whitespace-nowrap text-[#4c6278] transition-colors hover:bg-[#eef3f7] hover:text-[#0e2a43]"
       >
         More
         <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -78,7 +78,7 @@ export function AboutMenu() {
           >
             {ITEMS.map((item) => {
               const itemClass =
-                "block rounded-[9px] px-3 py-2.5 font-['Instrument_Sans'] text-sm font-medium text-[#4c6278] transition-colors hover:bg-[#eef3f7] hover:text-[#0e2a43]";
+                "block rounded-[9px] px-3 py-2.5 font-sans text-sm font-medium text-[#4c6278] transition-colors hover:bg-[#eef3f7] hover:text-[#0e2a43]";
 
               if ("href" in item) {
                 return (

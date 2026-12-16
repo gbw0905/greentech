@@ -6,7 +6,7 @@
   border-radius: 9px;
   background: #fff;
   color: #0e2a43;
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
 }
 .heading {
   display: flex;
@@ -134,7 +134,7 @@
 }
 .resultTop strong {
   color: var(--change-color);
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-family: var(--font-display);
   font-size: 20px;
   line-height: 1.1;
   font-weight: 600;

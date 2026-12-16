@@ -1,4 +1,5 @@
 .ci-workspace-page {
+  --font-display: var(--font-sans);
   --calculator-accent: #286ba8;
   --calculator-soft: #e8f2fb;
   --calculator-line: #bfd5e9;
@@ -6,14 +7,14 @@
   padding: 16px clamp(16px, 3vw, 44px) 64px;
   background: radial-gradient(circle at 82% 2%, #dceaf8, transparent 34%), #f4f8fc;
   color: #102d43;
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
 }
 .ci-workspace-page :is(button, input, select, textarea) {
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
 }
 .ci-workspace-page input[type="number"],
 .ci-workspace-page .calculator-floating-result strong {
-  font-family: "Bricolage Grotesque", sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .ci-workspace-page.calculator-credit-page {
   --calculator-accent: #286ba8;
@@ -84,8 +85,7 @@
 .calculator-heading-copy h1 {
   margin: 0;
   font:
-    700 clamp(30px, 2.7vw, 40px)/1.08 "Bricolage Grotesque",
-    sans-serif;
+    700 clamp(30px, 2.7vw, 40px)/1.08 var(--font-display);
   letter-spacing: -0.045em;
 }
 .calculator-lede {
@@ -177,8 +177,7 @@
   border-radius: 9px;
   background: #f7fafb;
   font:
-    650 14px "Instrument Sans",
-    sans-serif;
+    650 14px var(--font-sans);
   cursor: pointer;
 }
 .calculator-history-toggle:hover,
@@ -272,8 +271,7 @@
 }
 .calculator-floating-identity strong {
   font:
-    700 15px/1.2 "Instrument Sans",
-    sans-serif;
+    700 15px/1.2 var(--font-sans);
 }
 .calculator-floating-state {
   width: fit-content;
@@ -298,8 +296,7 @@
 .calculator-floating-result strong {
   white-space: nowrap;
   font:
-    750 26px/1 "Instrument Sans",
-    sans-serif;
+    750 26px/1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
 }
@@ -374,13 +371,12 @@
   background: #fff;
   box-shadow: 0 24px 80px #071d2c55;
   color: #102d43;
-  font-family: "Instrument Sans", sans-serif;
+  font-family: var(--font-sans);
 }
 .scenario-save-dialog h2 {
   margin: 0 0 22px;
   font:
-    700 28px/1.1 "Instrument Sans",
-    sans-serif;
+    700 28px/1.1 var(--font-sans);
 }
 .scenario-save-dialog label {
   display: block;
@@ -414,8 +410,7 @@
   background: #fff;
   color: #17384f;
   font:
-    700 14px "Instrument Sans",
-    sans-serif;
+    700 14px var(--font-sans);
   cursor: pointer;
 }
 .scenario-save-actions button[type="submit"] {
@@ -507,8 +502,7 @@
 .calculator-pro-upgrade h3 {
   margin: 5px 0;
   font:
-    700 23px "Instrument Sans",
-    sans-serif;
+    700 23px var(--font-sans);
 }
 .calculator-pro-upgrade p {
   margin: 0;

@@ -20,8 +20,7 @@
 .program-ribbon h2 {
   margin: 0 0 22px;
   font:
-    500 16px/1.4 "Instrument Sans",
-    sans-serif;
+    500 16px/1.4 var(--font-sans);
   color: #5c7485;
 }
 .program-ribbon-window {

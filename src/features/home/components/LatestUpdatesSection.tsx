@@ -51,7 +51,7 @@ function FeaturedUpdate({ update }: { update: PolicyUpdate }) {
       </span>
       <div className="relative mt-auto w-full bg-[#0e2a43] px-7 py-6 min-[1101px]:px-8 min-[1101px]:py-7">
         <UpdateMeta update={update} />
-        <h3 className="mt-4 font-['Bricolage_Grotesque'] text-[clamp(1.55rem,2vw,1.85rem)]/[1.18] font-semibold tracking-[-0.02em]">
+        <h3 className="mt-4 font-display text-[clamp(1.55rem,2vw,1.85rem)]/[1.18] font-semibold tracking-[-0.02em]">
           {update.title}
         </h3>
         <div className="mt-4 flex items-center justify-between gap-3 text-xs text-white/65">
@@ -86,7 +86,7 @@ function UpdateTile({ update }: { update: PolicyUpdate }) {
       </div>
       <div className="flex min-h-0 flex-1 flex-col p-3">
         <UpdateMeta update={update} />
-        <h3 className="mt-2 line-clamp-2 font-['Bricolage_Grotesque'] text-[1.02rem]/[1.3] font-semibold tracking-[-0.01em]">
+        <h3 className="mt-2 line-clamp-2 font-display text-[1.02rem]/[1.3] font-semibold tracking-[-0.01em]">
           {update.title}
         </h3>
         <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-[#7b8ea0]">
@@ -118,12 +118,12 @@ export function LatestUpdatesSection({ updates }: { updates: PolicyUpdate[] }) {
   return (
     <section
       id="updates"
-      className="scroll-mt-[106px] border-t border-[#d6e1ea] bg-[#eef3f7] py-8 font-['Instrument_Sans'] text-[#0e2a43] min-[961px]:py-9"
+      className="scroll-mt-[106px] border-t border-[#d6e1ea] bg-[#eef3f7] py-8 font-sans text-[#0e2a43] min-[961px]:py-9"
     >
       <div className="home-container">
         <MotionReveal className="flex flex-col justify-between gap-4 min-[821px]:flex-row min-[821px]:items-end">
           <div>
-            <h2 className="font-['Bricolage_Grotesque'] text-[clamp(2rem,3.4vw,2.75rem)]/[1.05] font-semibold tracking-[-0.03em]">
+            <h2 className="font-display text-[clamp(2rem,3.4vw,2.75rem)]/[1.05] font-semibold tracking-[-0.03em]">
               Latest updates
             </h2>
           </div>
