@@ -3,6 +3,8 @@ import { ArrowRight, Globe2, X } from "lucide-react";
 import type { HomeStats } from "../home-stats";
 import type { BioenergyMarketValue } from "../bioenergy-market-value";
 import { DottedPolicyGlobe } from "./DottedPolicyGlobe";
+import fieldImage from "@/assets/topic-ethanol.jpg";
+import refineryImage from "@/assets/topic-biodiesel.jpg";
 import styles from "./HomeHero.module.css";
 
 export function HomeHero({
@@ -23,50 +25,53 @@ export function HomeHero({
     >
       <div className={styles.scene}>
         <div className={`${styles.layout} home-container`}>
-          <div className={styles.copy}>
+          <div>
             <h1 id="home-hero-title" className={styles.title}>
               Global bioenergy policy and markets, in one place.
             </h1>
+          </div>
+          <div>
             <p className={styles.description}>
-              Explore fuel mandates by country, follow prices across bioenergy markets, and estimate
-              the carbon intensity of a fuel pathway with CIvanta.
+              Track fuel mandates by country, follow energy prices, and read the latest policy and
+              market news from around the world.
             </p>
             <div className={styles.actions}>
-              <a href="#map" className={styles.primary}>
-                Open the policy map <ArrowRight size={18} aria-hidden="true" />
+              <a href="#updates" className={styles.primary}>
+                Read the latest updates <ArrowRight size={18} aria-hidden="true" />
               </a>
-              <a href="#updates" className={styles.secondary}>
-                Read today&apos;s updates
+              <a href="#map" className={styles.secondary}>
+                Explore the policy map
               </a>
             </div>
           </div>
-          <div className={styles.visual}>
-            <img
-              className={styles.landscape}
-              src="/civanta-workspace/assets/civanta-landscape.jpg"
-              width={1536}
-              height={1024}
-              alt=""
-              fetchPriority="high"
-            />
-            <a href="/civanta" className={styles.featureLink}>
-              <span>
-                <small>CIvanta</small>Model a fuel pathway
-              </span>
-              <ArrowRight size={23} aria-hidden="true" />
-            </a>
-            <button
-              type="button"
-              className={styles.globeButton}
-              aria-haspopup="dialog"
-              onClick={() => {
-                globeDialog.current?.showModal();
-                setGlobeOpen(true);
-              }}
-            >
-              <Globe2 size={17} aria-hidden="true" /> Explore the globe
-            </button>
-          </div>
+        </div>
+        <div className={styles.visual}>
+          <img
+            className={styles.field}
+            src={fieldImage}
+            width={768}
+            height={512}
+            alt="An agricultural field with a fuel production facility on the horizon"
+            fetchPriority="high"
+          />
+          <img
+            className={styles.refinery}
+            src={refineryImage}
+            width={768}
+            height={512}
+            alt="Storage tanks and processing equipment at dusk"
+          />
+          <button
+            type="button"
+            className={styles.globeButton}
+            aria-haspopup="dialog"
+            onClick={() => {
+              globeDialog.current?.showModal();
+              setGlobeOpen(true);
+            }}
+          >
+            <Globe2 size={17} aria-hidden="true" /> Explore the globe
+          </button>
         </div>
       </div>
       <dialog
