@@ -4,27 +4,7 @@
   font-family: var(--font-sans);
 }
 .scene {
-  position: relative;
-  isolation: isolate;
   background: #fff;
-}
-.backdrop,
-.scene::before {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.backdrop {
-  z-index: -2;
-  object-fit: cover;
-  object-position: center 54%;
-}
-.scene::before {
-  content: "";
-  z-index: -1;
-  background: linear-gradient(90deg, rgb(255 255 255 / 96%), rgb(255 255 255 / 88%) 42%, rgb(255 255 255 / 12%) 74%, transparent);
 }
 .layout {
   display: grid;
@@ -39,7 +19,6 @@
 .globe {
   width: min(100%, 380px);
   justify-self: center;
-  background: radial-gradient(closest-side, white 71%, rgb(255 255 255 / 65%) 85%, transparent);
 }
 .title {
   margin: 0;
@@ -87,6 +66,28 @@
   color: #154f70;
   text-underline-offset: 5px;
   text-decoration: underline;
+}
+.visual {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3px;
+  background: white;
+  height: clamp(190px, 19vw, 320px);
+  overflow: hidden;
+}
+.visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+}
+.field {
+  object-position: 52% 53%;
+}
+.refinery {
+  object-position: 50% 54%;
 }
 .scene a:focus-visible {
   outline: 3px solid #016ca6;
@@ -146,11 +147,9 @@
   .actions {
     margin-top: 16px;
   }
-  .scene::before {
-    background: linear-gradient(180deg, rgb(255 255 255 / 96%), rgb(255 255 255 / 91%) 38%, rgb(255 255 255 / 78%) 52%, rgb(255 255 255 / 12%) 80%);
-  }
-  .backdrop {
-    object-position: 64% center;
+  .visual {
+    height: clamp(160px, 31vw, 220px);
+    grid-template-columns: 1.12fr 1fr;
   }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
