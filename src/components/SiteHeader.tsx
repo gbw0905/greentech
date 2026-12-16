@@ -75,6 +75,12 @@ const NAV_GROUPS = [
   },
 ] as const;
 
+const HOME_NAV_GROUPS = NAV_GROUPS.map((group) =>
+  group.label === "Products"
+    ? { ...group, items: group.items.filter((item) => item.to !== "/civanta") }
+    : group,
+);
+
 export function SiteHeader({
   activeSection = null,
 }: {
@@ -86,6 +92,7 @@ export function SiteHeader({
   const [hydrated, setHydrated] = useState(false);
   const locationHref = useRouterState({ select: (state) => state.location.href });
   const isHome = locationHref.split(/[?#]/)[0] === "/";
+  const navGroups = isHome ? HOME_NAV_GROUPS : NAV_GROUPS;
   useEffect(() => setHydrated(true), []);
   useEffect(() => {
     setMobileNavOpen(false);
@@ -130,7 +137,7 @@ export function SiteHeader({
         >
           <nav aria-label="Primary" className="gbw-desktop-nav">
             <NavigationMenu.List className="gbw-nav-list">
-              {NAV_GROUPS.map((group) => (
+              {navGroups.map((group) => (
                 <NavigationMenu.Item
                   key={group.label}
                   value={group.label}
@@ -205,7 +212,7 @@ export function SiteHeader({
             if (event.key === "Escape") setMobileNavOpen(false);
           }}
         >
-          {NAV_GROUPS.map((group) =>
+          {navGroups.map((group) =>
             group.label === "Bioenergy Jobs" ? (
               <Link
                 key={group.label}
