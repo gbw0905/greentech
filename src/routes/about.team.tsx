@@ -37,6 +37,11 @@ const TEAM_MEMBERS = [
     role: "Developer",
     linkedinUrl: "https://www.linkedin.com/in/asifhasan973/",
   },
+  {
+    name: "Mohammad Ariful Islam",
+    role: "Accountant",
+    linkedinUrl: "https://www.linkedin.com/in/mohammad-ariful-islam-4936ba44b/",
+  },
 ];
 
 export const Route = createFileRoute("/about/team")({
