@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import type { HomeStats } from "../home-stats";
 import type { BioenergyMarketValue } from "../bioenergy-market-value";
 import { DottedPolicyGlobe } from "./DottedPolicyGlobe";
-import fieldImage from "@/assets/topic-ethanol.jpg";
 import refineryImage from "@/assets/topic-biodiesel.jpg";
 import styles from "./HomeHero.module.css";
 
@@ -21,6 +20,14 @@ export function HomeHero({
       data-motion-owned="true"
     >
       <div className={styles.scene}>
+        <img
+          className={styles.backdrop}
+          src={refineryImage}
+          width={768}
+          height={512}
+          alt=""
+          fetchPriority="high"
+        />
         <div className={`${styles.layout} home-container`}>
           <div className={styles.copy}>
             <h1 id="home-hero-title" className={styles.title}>
@@ -42,23 +49,6 @@ export function HomeHero({
           <div className={styles.globe}>
             <DottedPolicyGlobe />
           </div>
-        </div>
-        <div className={styles.visual}>
-          <img
-            className={styles.field}
-            src={fieldImage}
-            width={768}
-            height={512}
-            alt="An agricultural field with a fuel production facility on the horizon"
-            fetchPriority="high"
-          />
-          <img
-            className={styles.refinery}
-            src={refineryImage}
-            width={768}
-            height={512}
-            alt="Storage tanks and processing equipment at dusk"
-          />
         </div>
       </div>
       <dl className={`${styles["stats"]} home-container`}>
