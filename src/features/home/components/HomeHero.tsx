@@ -22,9 +22,7 @@ export function HomeHero({
           <div className={styles["live"]}>Live policy and market intelligence</div>
           <h1 id="home-hero-title" className={styles["title"]}>
             <span>
-              <span>
-                Global <em className={styles["accent"]}>bioenergy</em> policy
-              </span>
+              <span>Global bioenergy policy </span>
             </span>
             <span>
               <span>and markets, in one place.</span>

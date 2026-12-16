@@ -1,8 +1,13 @@
 /* One content edge for every homepage section and its footer. */
 [data-home="true"] {
+  --home-logo-blue: #016ca6;
+  background: #fff;
   --home-content-width: var(--site-content-width, 1240px);
   --home-gutter: var(--site-gutter, 32px);
   --home-container-width: min(var(--home-content-width), calc(100% - 2 * var(--home-gutter)));
+}
+[data-home="true"] :is(main, .program-ribbon, .jurisdiction-section, .intelligence-surface) {
+  background: #fff;
 }
 [data-home="true"] .home-hero,
 [data-home="true"] .benchmark-section,

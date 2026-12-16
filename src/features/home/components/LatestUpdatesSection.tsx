@@ -118,7 +118,7 @@ export function LatestUpdatesSection({ updates }: { updates: PolicyUpdate[] }) {
   return (
     <section
       id="updates"
-      className="scroll-mt-[106px] border-t border-[#d6e1ea] bg-[#eef3f7] py-8 font-sans text-[#0e2a43] min-[961px]:py-9"
+      className="scroll-mt-[106px] border-t border-[#d6e1ea] bg-white py-8 font-sans text-[#0e2a43] min-[961px]:py-9"
     >
       <div className="home-container">
         <MotionReveal className="flex flex-col justify-between gap-4 min-[821px]:flex-row min-[821px]:items-end">
