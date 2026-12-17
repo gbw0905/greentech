@@ -146,7 +146,7 @@ function matchesKeyword(text: string, keyword: string) {
   return words.length > 1 && words.every((word) => text.includes(word));
 }
 
-function selectEvidence(sections: Section[], keywords: string[]) {
+export function selectEvidence(sections: Section[], keywords: string[]) {
   const normalizedKeywords = keywords.map((keyword) => keyword.toLocaleLowerCase());
   const scored = sections.map((section, index) => {
     const text = section.text.toLocaleLowerCase();

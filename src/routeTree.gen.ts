@@ -54,6 +54,7 @@ import { Route as ApiDocumentAnalyzeRouteImport } from './routes/api/document-an
 import { Route as ApiDocumentExplainRouteImport } from './routes/api/document-explain'
 import { Route as ApiDocumentHistoryRouteImport } from './routes/api/document-history'
 import { Route as ApiDocumentHistoryItemRouteImport } from './routes/api/document-history-item'
+import { Route as ApiDocumentQuestionRouteImport } from './routes/api/document-question'
 import { Route as AssistantThreadIdRouteImport } from './routes/assistant.$threadId'
 import { Route as CivantaOptimizerRouteImport } from './routes/civanta_.optimizer'
 import { Route as CountriesSlugRouteImport } from './routes/countries.$slug'
@@ -309,6 +310,11 @@ const ApiDocumentHistoryItemRoute = ApiDocumentHistoryItemRouteImport.update({
   path: '/api/document-history-item',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDocumentQuestionRoute = ApiDocumentQuestionRouteImport.update({
+  id: '/api/document-question',
+  path: '/api/document-question',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
   id: '/$threadId',
   path: '/$threadId',
@@ -505,6 +511,7 @@ export interface FileRoutesByFullPath {
   '/api/document-explain': typeof ApiDocumentExplainRoute
   '/api/document-history': typeof ApiDocumentHistoryRoute
   '/api/document-history-item': typeof ApiDocumentHistoryItemRoute
+  '/api/document-question': typeof ApiDocumentQuestionRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/civanta/optimizer': typeof CivantaOptimizerRoute
   '/countries/$slug': typeof CountriesSlugRouteWithChildren
@@ -579,6 +586,7 @@ export interface FileRoutesByTo {
   '/api/document-explain': typeof ApiDocumentExplainRoute
   '/api/document-history': typeof ApiDocumentHistoryRoute
   '/api/document-history-item': typeof ApiDocumentHistoryItemRoute
+  '/api/document-question': typeof ApiDocumentQuestionRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/civanta/optimizer': typeof CivantaOptimizerRoute
   '/supply/$panel': typeof SupplyPanelRoute
@@ -655,6 +663,7 @@ export interface FileRoutesById {
   '/api/document-explain': typeof ApiDocumentExplainRoute
   '/api/document-history': typeof ApiDocumentHistoryRoute
   '/api/document-history-item': typeof ApiDocumentHistoryItemRoute
+  '/api/document-question': typeof ApiDocumentQuestionRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
   '/civanta_/optimizer': typeof CivantaOptimizerRoute
   '/countries/$slug': typeof CountriesSlugRouteWithChildren
@@ -733,6 +742,7 @@ export interface FileRouteTypes {
     | '/api/document-explain'
     | '/api/document-history'
     | '/api/document-history-item'
+    | '/api/document-question'
     | '/assistant/$threadId'
     | '/civanta/optimizer'
     | '/countries/$slug'
@@ -807,6 +817,7 @@ export interface FileRouteTypes {
     | '/api/document-explain'
     | '/api/document-history'
     | '/api/document-history-item'
+    | '/api/document-question'
     | '/assistant/$threadId'
     | '/civanta/optimizer'
     | '/supply/$panel'
@@ -882,6 +893,7 @@ export interface FileRouteTypes {
     | '/api/document-explain'
     | '/api/document-history'
     | '/api/document-history-item'
+    | '/api/document-question'
     | '/assistant/$threadId'
     | '/civanta_/optimizer'
     | '/countries/$slug'
@@ -953,6 +965,7 @@ export interface RootRouteChildren {
   ApiDocumentExplainRoute: typeof ApiDocumentExplainRoute
   ApiDocumentHistoryRoute: typeof ApiDocumentHistoryRoute
   ApiDocumentHistoryItemRoute: typeof ApiDocumentHistoryItemRoute
+  ApiDocumentQuestionRoute: typeof ApiDocumentQuestionRoute
   CivantaOptimizerRoute: typeof CivantaOptimizerRoute
   CountriesSlugRoute: typeof CountriesSlugRouteWithChildren
   SupplyPanelRoute: typeof SupplyPanelRoute
@@ -1294,6 +1307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDocumentHistoryItemRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/document-question': {
+      id: '/api/document-question'
+      path: '/api/document-question'
+      fullPath: '/api/document-question'
+      preLoaderRoute: typeof ApiDocumentQuestionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assistant/$threadId': {
       id: '/assistant/$threadId'
       path: '/$threadId'
@@ -1604,6 +1624,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocumentExplainRoute: ApiDocumentExplainRoute,
   ApiDocumentHistoryRoute: ApiDocumentHistoryRoute,
   ApiDocumentHistoryItemRoute: ApiDocumentHistoryItemRoute,
+  ApiDocumentQuestionRoute: ApiDocumentQuestionRoute,
   CivantaOptimizerRoute: CivantaOptimizerRoute,
   CountriesSlugRoute: CountriesSlugRouteWithChildren,
   SupplyPanelRoute: SupplyPanelRoute,

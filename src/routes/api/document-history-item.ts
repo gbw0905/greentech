@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/document-history-item")({
             fileUrl = signed?.signedUrl ?? null;
           }
           const analysis = data.analysis as Record<string, unknown>;
-          return Response.json({ ...analysis, fileUrl });
+          return Response.json({ ...analysis, fileUrl, analysisId: path ? id : null });
         } catch (error) {
           console.error("document history item fetch failed", error);
           return Response.json({ error: "Failed to load analysis." }, { status: 500 });
