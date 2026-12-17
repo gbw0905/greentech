@@ -49,6 +49,7 @@ import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscri
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiCivantaAccessRouteImport } from './routes/api/civanta-access'
 import { Route as ApiCivantaCalculationsRouteImport } from './routes/api/civanta-calculations'
+import { Route as ApiCivantaPdfInputsRouteImport } from './routes/api/civanta-pdf-inputs'
 import { Route as ApiCivantaPlantsRouteImport } from './routes/api/civanta-plants'
 import { Route as ApiDocumentAnalyzeRouteImport } from './routes/api/document-analyze'
 import { Route as ApiDocumentExplainRouteImport } from './routes/api/document-explain'
@@ -285,6 +286,11 @@ const ApiCivantaCalculationsRoute = ApiCivantaCalculationsRouteImport.update({
   path: '/api/civanta-calculations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCivantaPdfInputsRoute = ApiCivantaPdfInputsRouteImport.update({
+  id: '/api/civanta-pdf-inputs',
+  path: '/api/civanta-pdf-inputs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCivantaPlantsRoute = ApiCivantaPlantsRouteImport.update({
   id: '/api/civanta-plants',
   path: '/api/civanta-plants',
@@ -506,6 +512,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/civanta-access': typeof ApiCivantaAccessRoute
   '/api/civanta-calculations': typeof ApiCivantaCalculationsRoute
+  '/api/civanta-pdf-inputs': typeof ApiCivantaPdfInputsRoute
   '/api/civanta-plants': typeof ApiCivantaPlantsRoute
   '/api/document-analyze': typeof ApiDocumentAnalyzeRoute
   '/api/document-explain': typeof ApiDocumentExplainRoute
@@ -581,6 +588,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/civanta-access': typeof ApiCivantaAccessRoute
   '/api/civanta-calculations': typeof ApiCivantaCalculationsRoute
+  '/api/civanta-pdf-inputs': typeof ApiCivantaPdfInputsRoute
   '/api/civanta-plants': typeof ApiCivantaPlantsRoute
   '/api/document-analyze': typeof ApiDocumentAnalyzeRoute
   '/api/document-explain': typeof ApiDocumentExplainRoute
@@ -658,6 +666,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/civanta-access': typeof ApiCivantaAccessRoute
   '/api/civanta-calculations': typeof ApiCivantaCalculationsRoute
+  '/api/civanta-pdf-inputs': typeof ApiCivantaPdfInputsRoute
   '/api/civanta-plants': typeof ApiCivantaPlantsRoute
   '/api/document-analyze': typeof ApiDocumentAnalyzeRoute
   '/api/document-explain': typeof ApiDocumentExplainRoute
@@ -737,6 +746,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/civanta-access'
     | '/api/civanta-calculations'
+    | '/api/civanta-pdf-inputs'
     | '/api/civanta-plants'
     | '/api/document-analyze'
     | '/api/document-explain'
@@ -812,6 +822,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/civanta-access'
     | '/api/civanta-calculations'
+    | '/api/civanta-pdf-inputs'
     | '/api/civanta-plants'
     | '/api/document-analyze'
     | '/api/document-explain'
@@ -888,6 +899,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/civanta-access'
     | '/api/civanta-calculations'
+    | '/api/civanta-pdf-inputs'
     | '/api/civanta-plants'
     | '/api/document-analyze'
     | '/api/document-explain'
@@ -960,6 +972,7 @@ export interface RootRouteChildren {
   ApiChatRoute: typeof ApiChatRoute
   ApiCivantaAccessRoute: typeof ApiCivantaAccessRoute
   ApiCivantaCalculationsRoute: typeof ApiCivantaCalculationsRoute
+  ApiCivantaPdfInputsRoute: typeof ApiCivantaPdfInputsRoute
   ApiCivantaPlantsRoute: typeof ApiCivantaPlantsRoute
   ApiDocumentAnalyzeRoute: typeof ApiDocumentAnalyzeRoute
   ApiDocumentExplainRoute: typeof ApiDocumentExplainRoute
@@ -1270,6 +1283,13 @@ declare module '@tanstack/react-router' {
       path: '/api/civanta-calculations'
       fullPath: '/api/civanta-calculations'
       preLoaderRoute: typeof ApiCivantaCalculationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/civanta-pdf-inputs': {
+      id: '/api/civanta-pdf-inputs'
+      path: '/api/civanta-pdf-inputs'
+      fullPath: '/api/civanta-pdf-inputs'
+      preLoaderRoute: typeof ApiCivantaPdfInputsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/civanta-plants': {
@@ -1619,6 +1639,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChatRoute: ApiChatRoute,
   ApiCivantaAccessRoute: ApiCivantaAccessRoute,
   ApiCivantaCalculationsRoute: ApiCivantaCalculationsRoute,
+  ApiCivantaPdfInputsRoute: ApiCivantaPdfInputsRoute,
   ApiCivantaPlantsRoute: ApiCivantaPlantsRoute,
   ApiDocumentAnalyzeRoute: ApiDocumentAnalyzeRoute,
   ApiDocumentExplainRoute: ApiDocumentExplainRoute,
