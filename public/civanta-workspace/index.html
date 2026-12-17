@@ -511,6 +511,18 @@ details.assume[open] summary{margin-bottom:13px}
 <p id="excelDownloadStatus" class="excel-download-status" role="status"></p>
 <div class="panel">
  <h2 id="inputTitle" tabindex="-1">Facility inventory</h2>
+ <details id="pdfInputs" class="panel-soft">
+  <summary><strong>Import inputs from a PDF</strong></summary>
+  <p>Select a facility report, energy bill or meter record. Check the plant, period, units and energy basis before applying individual values.</p>
+  <label class="field">Source PDF (up to 4 MB, 80 pages)<input id="pdfInputFile" type="file" accept="application/pdf,.pdf"></label>
+  <label><input type="checkbox" id="pdfConsent"> Send this PDF to Google Gemini for extraction. Approved values and their source references are saved with this plant.</label>
+  <div class="row"><button type="button" id="pdfRead" class="secondary" disabled>Read PDF</button></div>
+  <p id="pdfStatus" role="status" aria-live="polite"></p>
+  <div id="pdfReview"></div>
+  <button type="button" id="pdfApply" class="primary" hidden>Apply selected inputs</button>
+  <div id="pdfGaps"></div>
+  <div id="pdfSources"></div>
+ </details>
  <div id="genericForm" class="hide">
   <p class="muted inventory-intro">Enter measured or documented values for each stage.</p>
   <div class="inventory-workspace"><aside class="inventory-sidebar"><h3>Lifecycle inventory</h3><nav id="inventoryNav" aria-label="Inventory steps"></nav></aside><div class="inventory-main"><p id="inventoryStepLabel" class="muted" aria-live="polite"></p><div id="genericFields">
@@ -729,4 +741,4 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="calculator.js?v=ai-audit-paused-1" defer></script>
 <script src="full-report.js?v=inventory-nav-1" defer></script>
 <script src="plants.js?v=dairy-baseline-1" defer></script>
-<script src="interface.js?v=signin-gold-3" defer></script></body></html>
+<script src="interface.js?v=signin-gold-3" defer></script><script type="module" src="pdf-input-review.mjs"></script></body></html>

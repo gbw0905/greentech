@@ -41,7 +41,7 @@ function splitText(text: string, source: string): Section[] {
   return sections;
 }
 
-async function ensurePdfNodeRuntime() {
+export async function ensurePdfNodeRuntime() {
   if (typeof globalThis.DOMMatrix === "undefined") {
     const { DOMMatrix, DOMPoint, DOMRect } = await import("@napi-rs/canvas");
     Object.assign(globalThis, { DOMMatrix, DOMPoint, DOMRect });
