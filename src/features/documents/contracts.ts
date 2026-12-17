@@ -26,6 +26,7 @@ export type DocumentAnalysis = {
   };
   keywordCoverage: { supported: string[]; unsupported: string[] };
   analysisMode: "standard" | "expanded";
+  analysisId?: string | null;
   fileUrl?: string | null;
 };
 
@@ -48,3 +49,6 @@ export type SelectionExplanation = {
   relatedKeywords: string[];
   terms: { term: string; meaning: string }[];
 };
+
+export type DocumentAnswerPoint = EvidenceCitation & { answer: string };
+export type DocumentQuestionTurn = { question: string; points: DocumentAnswerPoint[] };

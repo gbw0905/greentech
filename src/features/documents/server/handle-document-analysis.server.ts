@@ -135,6 +135,7 @@ export async function handleDocumentAnalysis(request: Request): Promise<Response
         throw insertError;
       }
       historySaved = true;
+      if (!uploadError) result.analysisId = analysisId;
     } catch (saveError) {
       console.error("failed to save analysis history", saveError);
     }

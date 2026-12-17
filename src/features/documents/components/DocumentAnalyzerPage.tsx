@@ -22,6 +22,7 @@ import { SignInPrompt } from "@/features/auth/components/SignInPrompt";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import type { DocumentAnalysis } from "@/features/documents/contracts";
 import { DocumentViewer, type ActiveReference } from "./DocumentViewer";
+import { DocumentQuestions } from "./DocumentQuestions";
 import "./document-analyzer.css";
 
 type HistoryEntry = {
@@ -690,6 +691,19 @@ export function DocumentAnalyzerPage() {
               >
                 <p className="text-sm/relaxed text-foreground">{analysis.answer}</p>
               </div>
+              {signedIn &&
+                (analysis.analysisId ? (
+                  <DocumentQuestions
+                    key={analysis.analysisId}
+                    analysisId={analysis.analysisId}
+                    onCitation={hasViewer ? handleCitationClick : undefined}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    To ask follow-up questions, analyze the original file again so it can be saved
+                    with your briefing.
+                  </p>
+                ))}
               {analysis.keyPoints.length ? (
                 <div>
                   <h3 className="label-mono text-foreground">Key points</h3>
