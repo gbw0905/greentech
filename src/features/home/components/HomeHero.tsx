@@ -1,28 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import type { HomeStats } from "../home-stats";
 import type { BioenergyMarketValue } from "../bioenergy-market-value";
 import styles from "./HomeHero.module.css";
 
 const SCENES = [
-  {
-    image: "/hero/ethanol-production.webp",
-    title: "Ethanol production",
-    subtitle: "Ethanol & biofuels",
-    description: "Grain feedstocks, production pathways and market economics",
-  },
-  {
-    image: "/hero/renewable-diesel-saf.webp",
-    title: "Renewable diesel & SAF",
-    subtitle: "Renewable diesel & aviation fuels",
-    description: "Low-carbon fuel refining and sustainable aviation fuels",
-  },
-  {
-    image: "/hero/biodiesel-production.webp",
-    title: "Biodiesel production",
-    subtitle: "Biodiesel & processing",
-    description: "Biofuel processing, conversion technology and carbon intensity",
-  },
+  "/hero/ethanol-production.webp",
+  "/hero/renewable-diesel-saf.webp",
+  "/hero/biodiesel-production.webp",
 ] as const;
 
 export const HERO_SLIDE_INTERVAL_MS = 6500;
@@ -34,6 +18,7 @@ export function HomeHero({
   stats: HomeStats | null;
   marketValue: BioenergyMarketValue | null;
 }) {
+  const heroRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loaded, setLoaded] = useState<number[]>([]);
@@ -41,7 +26,7 @@ export function HomeHero({
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPlaying(!media.matches);
     const onMotionChange = (event: MediaQueryListEvent) => {
-      if (event.matches) setPlaying(false);
+      setPlaying(!event.matches);
     };
     media.addEventListener("change", onMotionChange);
     return () => media.removeEventListener("change", onMotionChange);
@@ -49,7 +34,7 @@ export function HomeHero({
   useEffect(() => {
     if (!playing || loaded.length < 2) return;
     const interval = window.setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || heroRef.current?.matches(":hover, :focus-within")) return;
       setActive((previous) => {
         for (let i = 1; i <= SCENES.length; i++) {
           const next = (previous + i) % SCENES.length;
@@ -67,12 +52,12 @@ export function HomeHero({
       aria-labelledby="home-hero-title"
       data-motion-owned="true"
     >
-      <div className={`${styles["layout"]} home-container`}>
+      <div ref={heroRef} className={`${styles["layout"]} home-container`}>
         <div className={styles["visual"]} aria-hidden="true">
-          {SCENES.map((scene, index) => (
+          {SCENES.map((imagePath, index) => (
             <img
-              key={scene.image}
-              src={scene.image}
+              key={imagePath}
+              src={imagePath}
               alt=""
               width={1672}
               height={941}
@@ -114,49 +99,6 @@ export function HomeHero({
             </a>
           </div>
         </div>
-        <div className={styles["caption"]}>
-          <div>
-            <p>AI-generated illustrative biofuel production scene</p>
-            <strong>{SCENES[active].title}</strong>
-            <small>{SCENES[active].description}</small>
-          </div>
-          <button
-            type="button"
-            className={styles["pause"]}
-            onClick={() => setPlaying((previous) => !previous)}
-            aria-label={playing ? "Pause scene rotation" : "Play scene rotation"}
-            title={playing ? "Pause scene rotation" : "Play scene rotation"}
-          >
-            {playing ? (
-              <Pause size={18} aria-hidden="true" />
-            ) : (
-              <Play size={18} aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </div>
-      <div
-        className={`${styles["domains"]} home-container`}
-        aria-label="Explore biofuel production sectors"
-      >
-        {SCENES.map((scene, index) => (
-          <button
-            type="button"
-            key={scene.image}
-            className={`${styles["domain"]} ${index === active ? styles["selected"] : ""}`}
-            aria-pressed={index === active}
-            onClick={() => {
-              setPlaying(false);
-              setActive(index);
-            }}
-          >
-            <img src={scene.image} alt="" width={64} height={43} loading="lazy" />
-            <span>
-              <strong>{scene.title}</strong>
-              <small>{scene.subtitle}</small>
-            </span>
-          </button>
-        ))}
       </div>
       <dl className={`${styles["stats"]} home-container`}>
         {[

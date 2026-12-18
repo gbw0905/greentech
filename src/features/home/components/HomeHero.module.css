@@ -8,7 +8,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 625px;
+  min-height: 465px;
   isolation: isolate;
   overflow: hidden;
   border-radius: 18px;
@@ -38,8 +38,8 @@
   position: relative;
   width: min(62%, 710px);
   min-width: 0;
-  margin: 48px 0 48px 4.5%;
-  padding: 35px 24px;
+  margin: 24px 0 24px 4.5%;
+  padding: 24px 24px;
   color: #fff;
   text-shadow:
     0 1px 5px #071925,
@@ -112,105 +112,14 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.caption {
-  position: absolute;
-  right: 28px;
-  bottom: 26px;
-  display: flex;
-  align-items: flex-end;
-  gap: 18px;
-  max-width: 40%;
-  color: white;
-  text-shadow:
-    0 1px 5px #071925,
-    1px 1px 2px #071925;
-}
-.caption p,
-.caption small {
-  display: block;
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.4;
-}
-.caption strong {
-  display: block;
-  margin: 3px 0;
-  font: 700 19px/1.25 var(--font-display);
-}
-.pause {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #fff;
-  border-radius: 50%;
-  color: #fff;
-  background: #102d40;
-  cursor: pointer;
-}
-.pause:hover {
-  background: #016ca6;
-}
-.layout :is(a, button):focus-visible {
+.layout a:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 4px;
-}
-.domains {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-bottom: 1px solid #dce6ee;
-}
-.domain {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 18px 16px;
-  min-height: 78px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  text-align: left;
-  background: #fff;
-  cursor: pointer;
-}
-.domain + .domain {
-  border-left: 1px solid #dce6ee;
-}
-.domain.selected {
-  border-bottom-color: #016ca6;
-  background: #f4f9fc;
-}
-.domain:hover {
-  background: #f4f9fc;
-}
-.domain img {
-  width: 64px;
-  height: 43px;
-  flex: 0 0 64px;
-  object-fit: cover;
-  border-radius: 5px;
-}
-.domain strong {
-  display: block;
-  color: #016ca6;
-  font-size: 14px;
-  font-weight: 650;
-}
-.domain small {
-  display: block;
-  color: #4c6278;
-  font-size: 12px;
-  margin-top: 3px;
-}
-.domain:focus-visible {
-  position: relative;
-  outline: 2px solid #016ca6;
-  outline-offset: -2px;
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 22px auto 0;
+  margin: 12px auto 0;
   border-top: 1px solid #dce6ee;
 }
 .stat {
@@ -246,7 +155,7 @@
 }
 @media (max-width: 1100px) {
   .layout {
-    min-height: 570px;
+    min-height: 445px;
   }
   .copy {
     width: 67%;
@@ -258,13 +167,13 @@
     padding-top: 18px;
   }
   .layout {
-    min-height: 570px;
+    min-height: 390px;
     border-radius: 12px;
   }
   .copy {
     width: auto;
     max-width: 100%;
-    margin: 60px 18px 112px;
+    margin: 26px 18px;
     padding: 20px 8px;
   }
   .title {
@@ -272,31 +181,6 @@
   }
   .scene {
     object-position: 60% center;
-  }
-  .caption {
-    left: 14px;
-    right: 14px;
-    bottom: 12px;
-    max-width: none;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .caption strong {
-    font-size: 16px;
-  }
-  .caption small {
-    display: none;
-  }
-  .domains {
-    grid-template-columns: 1fr;
-  }
-  .domain {
-    min-height: 60px;
-    padding: 12px;
-  }
-  .domain + .domain {
-    border-left: none;
-    border-top: 1px solid #dce6ee;
   }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -321,10 +205,10 @@
 }
 @media (max-width: 380px) {
   .layout {
-    min-height: 560px;
+    min-height: 380px;
   }
   .copy {
-    margin: 46px 13px 100px;
+    margin: 22px 13px;
     padding: 16px 0;
   }
   .title {
