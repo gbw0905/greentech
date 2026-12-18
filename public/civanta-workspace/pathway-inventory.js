@@ -104,6 +104,7 @@ const pathwayInventory = (() => {
     'rd-sunflower': [redCI(39.4, 'Typical European hydrotreated sunflower oil lifecycle result.'), reference('jrc', '§6.9, Tables 172 and 175–176', 'Sunflower oil extraction, refining and winterisation inputs are published. The downstream biodiesel conversion in this source uses FAME, so its energy inputs cannot be applied to hydrotreating.')],
     'rd-brown-grease': [reference('grease', 'Feedstock purification study', 'Brown grease can require sulfur removal before fuel production. The study covers feedstock treatment and does not provide a full hydrotreater inventory.')],
     'rd-poultry': [reference('rendering', 'Rendering LCA', 'The source covers poultry-fat production up to rendering. Hydrotreater hydrogen, heat and conversion yield still require plant-specific values.')],
+    'saf-ptl': [pem, reference('icao', 'Power-to-liquid SAF', 'Facility-specific screening only: use measured hydrogen and CO₂ inputs, power and thermal energy, and documented carbon accounting; no default CI is applied.')],
     'saf-hefa-soy': [safCapacity('Soybean HEFA', 550e6), directCI(24.7, 12.8, 0.9, 10.64, 0.4)],
     'saf-hefa-canola': [directCI(37.1, 25.3, 0.7, 10.6, 0.4)],
     'saf-hefa-rapeseed': [coreCI('Table 2, rapeseed/canola row', 47.4, 'The model groups rapeseed and canola and excludes induced land-use change.')],

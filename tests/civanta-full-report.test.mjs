@@ -129,7 +129,7 @@ test('physical downstream inputs normalize emissions and reject incomplete activ
  Object.assign(run.inputs,v);
  const book=build(run);
  for(const label of ['Chemical input 1','Truck delivery distance','Rail delivery distance','Marine delivery distance','Vehicle / combustion type','Fuel energy consumed per activity'])assert.ok(row(book,'Inputs',label));
- for(const label of ['Chemicals and fugitives','Fuel distribution','End use'])assert.match(row(book,'Calculation',label)[1].f,/'Inputs'!/);
+ for(const label of ['Chemicals and fugitives','Fuel distribution','End use'])assert.match(sheet(book,'Calculation').rows.find(r=>r.cells[0]===label&&r.cells[1]?.f).cells[1].f,/'Inputs'!/);
 });
 
 test('upstream field activity and multimodal transport use physical units',()=>{
@@ -138,4 +138,62 @@ test('upstream field activity and multimodal transport use physical units',()=>{
  assert.equal(upstreamActivity({upMethod:3,feedRate:.05,supplyPower:2,supplyPowerEf:400},true),40);
  assert.equal(upstreamTransport({upMode0:1,upKm0:100,upMass0:.05,upEf0:100,upMode1:2,upKm1:500,upMass1:.05,upEf1:20},true),1);
  assert.throws(()=>upstreamTransport({upMode0:1,upKm0:100},true),/Complete transport/);
+});
+
+test('e-SAF physical inventory, optimizer and workbook use the same explicit energy and carbon inputs',()=>{
+ const model=runInNewContext(allocationSource+'\n({esafExample,validateEsaf,esafPower,esafElectricity,esafUpstream,esafEndUse,esafFreight})',{});
+ const v={...model.esafExample,esafH2Ef:100,esafCo2Ef:25,esafCredit:70,esafCreditEvidence:'Test accounting basis'};
+ model.validateEsaf(v);
+ assert.ok(Math.abs(model.esafPower(v)-.665)<1e-12);
+ assert.ok(Math.abs(model.esafElectricity(v)-13.3)<1e-12);
+ assert.equal(model.esafUpstream(v),5);
+ assert.equal(model.esafEndUse(v),3.5);
+ assert.equal(model.esafFreight(v),0);
+ assert.throws(()=>model.validateEsaf({...v,esafCredit:74}),/cannot exceed/);
+ assert.throws(()=>model.validateEsaf({...v,esafCreditEvidence:''}),/evidence/);
+ assert.throws(()=>model.validateEsaf({...v,esafH2Kg:undefined}),/nonnegative/);
+ assert.throws(()=>model.validateEsaf({...v,esafCo2Source:''}),/source/);
+ const run=fixture();
+ run.inputs=v;
+ const gross={Upstream:5,Transport:0,'Process heat':0,Electricity:13.3,'Chemicals and fugitives':null,'Fuel distribution':null,'End use':3.5};
+ run.baseline.path={...run.baseline.path,id:'saf-ptl',fuel:'saf',name:'e-SAF'};
+ run.baseline.gross=gross;run.baseline.parts=gross;run.baseline.ci=21.8;
+ run.evaluate=levels=>{const parts={...gross,Electricity:13.3*(1-levels.power/100)};return {parts,ci:5+parts.Electricity+3.5};};
+ const book=build(run);
+ for(const label of ['Hydrogen consumed','Captured CO₂ consumed','Electrolysis and H₂ conditioning electricity','Capture and CO₂ conditioning electricity','Documented carbon reuse credit'])assert.ok(row(book,'Inputs',label));
+ for(const label of ['Upstream','Electricity','End use']){
+  const cell=sheet(book,'Calculation').rows.find(r=>r.cells[0]===label&&r.cells[1]?.f).cells[1];
+  assert.match(cell.f,/'Inputs'!/);
+  assert.equal(cell.v,gross[label]);
+  assert.ok(!cell.f.includes('undefined'));
+ }
+ assert.equal(row(book,'Calculation','Total baseline CI')[1].v,21.8);
+ assert.ok(Math.abs(row(book,'Calculation','Selected scenario CI')[1].v-(5+13.3*.65+3.5))<1e-12);
+ for(const sh of book)for(const r of sh.rows)for(const c of r.cells)if(c?.f)assert.ok(!c.f.includes('undefined'),sh.name+': '+c.f);
+});
+
+test('live CIvanta catalog retains all 84 unique pathways and upgrades the existing PtL route',()=>{
+ const calculator=readFileSync(new URL('../public/civanta-workspace/calculator.js',import.meta.url),'utf8');
+ const catalog=runInNewContext(calculator.split('\n')[0]+'\nCATALOG',{});
+ assert.equal(catalog.length,84);assert.equal(new Set(catalog.map(p=>p.id)).size,84);
+ const route=catalog.find(p=>p.id==='saf-ptl');
+ assert.match(route.technology,/e-SAF/);assert.equal(route.fuel,'saf');assert.equal(route.ci,null);
+ const extract=(start,end)=>calculator.slice(calculator.indexOf(start),calculator.indexOf(end));
+ const source=allocationSource+'\n'+calculator.split('\n')[0]+'\n'+
+  'let sel={id:"saf-ptl"},generic={...esafExample},allocation=newAllocation();\n'+
+  extract('const standardFuelSource','function requiredInventoryFields')+
+  extract('function validate(obj,fields)','function computeDairy()')+
+  extract('function inputError','const CIVANTA_ENGINE_VERSION')+
+  extract('function scenarioFor','const OPT_LABELS')+
+  '\n({computeGeneric,scenarioFor,change:(v)=>generic={...generic,...v}})';
+ const engine=runInNewContext(source,{});
+ const baseline=engine.computeGeneric();
+ assert.ok(Math.abs(baseline.ci-88.8)<1e-12);
+ assert.ok(Math.abs(baseline.kwh-.665)<1e-12);
+ assert.equal(baseline.energyMj,135e6);
+ assert.ok(Math.abs(engine.scenarioFor(baseline,{power:50,rail:0,heat:0,tuning:0}).ci-82.15)<1e-12);
+ engine.change({grid:400});
+ assert.ok(Math.abs(engine.computeGeneric().ci-341.5)<1e-12);
+ engine.change({esafH2Kg:undefined});
+ assert.throws(()=>engine.computeGeneric(),/nonnegative/);
 });

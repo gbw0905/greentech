@@ -272,6 +272,11 @@
   const model = plant.model ? copy(plant.model) : {};
   sel = model.sel || copy(initialSelection);
   generic = model.generic || {};
+  if(sel.id==='saf-ptl'){
+   const route=CATALOG.find(item=>item.id===sel.id);
+   sel={fuel:route.group,feed:route.feedstock,tech:route.technology,id:route.id};
+   generic._mode='detailed';
+  }
   if (!generic._mode && Number.isFinite(generic.fixed) && !Number.isFinite(generic.upstream)) generic._mode = 'legacy';
   allocation = model.allocation || newAllocation();
   dairy = model.dairy || {};

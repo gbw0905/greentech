@@ -176,6 +176,69 @@ function upstreamTransport(v,strict=false){
  return total;
 }
 
+// Power-to-liquid e-SAF uses the same lifecycle ledger, but physical H₂/CO₂
+// inventory, site electricity and documented carbon reuse are explicit.
+const isEsaf = path => path?.id === 'saf-ptl';
+const esafUpstreamKeys = ['esafH2Source','esafH2Kg','esafH2Ef','esafCo2Source','esafCo2Kg','esafCo2Ef','upstream'];
+const esafPowerKeys = ['esafH2Power','esafCo2Power'];
+const esafEndKeys = ['esafCombustion','esafNonCo2','esafCredit','esafCreditEvidence'];
+const esafTextKeys = ['esafH2Source','esafCo2Source'];
+const esafTextFields = [...esafTextKeys,'esafCreditEvidence'];
+const esafNumericKeys = [...esafUpstreamKeys,...esafPowerKeys,...esafEndKeys].filter(key=>!esafTextFields.includes(key));
+inventoryDetails.push(
+ ['esafH2Source','Hydrogen supply / technology','On-site electrolysis or purchased H₂; document electricity and supplier boundary'],
+ ['esafH2Kg','Hydrogen consumed','kg H₂/MJ finished e-SAF'],
+ ['esafH2Ef','Hydrogen supply emissions factor','g CO₂e/kg H₂ · exclude site energy counted below'],
+ ['esafCo2Source','Captured CO₂ source','DAC, biogenic point source or industrial point source; document origin and capture boundary'],
+ ['esafCo2Kg','Captured CO₂ consumed','kg CO₂/MJ finished e-SAF'],
+ ['esafCo2Ef','CO₂ supply emissions factor','g CO₂e/kg CO₂ · exclude site energy and any reuse credit'],
+ ['esafH2Power','Electrolysis and H₂ conditioning electricity','kWh/kg H₂ · site electricity only'],
+ ['esafCo2Power','Capture and CO₂ conditioning electricity','kWh/kg CO₂ · site electricity only'],
+ ['esafCombustion','Gross combustion CO₂','g CO₂/MJ finished fuel · include all carbon released at aircraft combustion'],
+ ['esafNonCo2','Other aircraft combustion GHGs','g CO₂e/MJ · CH₄ and N₂O on documented GWP basis'],
+ ['esafCredit','Documented carbon reuse credit','g CO₂/MJ · zero unless supported; limited to captured input and gross combustion'],
+ ['esafCreditEvidence','Carbon accounting method / evidence','Required for any nonzero credit; identify method, carbon source and basis; not a CCS credit']
+);
+const esafExample = {
+ _mode:'detailed',_example:true,volume:1e6,ng:0,kwh:.035,grid:20,km:0,kg:0,gasfactor:63,truckfactor:100,
+ esafH2Source:'Illustrative on-site PEM electrolysis',esafH2Kg:.010,esafH2Ef:0,
+ esafCo2Source:'Illustrative direct air capture',esafCo2Kg:.080,esafCo2Ef:0,
+ esafH2Power:55,esafCo2Power:1,upstream:2,esafCombustion:73,
+ esafNonCo2:.5,esafCredit:0,esafCreditEvidence:''
+};
+const esafComplete = (v,keys) => keys.every(k=>Number.isFinite(v[k])&&v[k]>=0);
+function esafPower(v){
+ return esafComplete(v,['esafH2Kg','esafH2Power','esafCo2Kg','esafCo2Power','kwh'])
+  ? v.esafH2Kg*v.esafH2Power + v.esafCo2Kg*v.esafCo2Power + v.kwh : null;
+}
+function esafUpstream(v){
+ return esafComplete(v,['esafH2Kg','esafH2Ef','esafCo2Kg','esafCo2Ef','upstream'])
+  ? v.esafH2Kg*v.esafH2Ef+v.esafCo2Kg*v.esafCo2Ef+v.upstream : null;
+}
+function esafElectricity(v){
+ const power=esafPower(v);
+ return power!==null&&esafComplete(v,['grid'])?power*v.grid:null;
+}
+function esafEndUse(v){
+ return esafComplete(v,['esafCombustion','esafNonCo2','esafCredit'])
+  ? v.esafCombustion+v.esafNonCo2-v.esafCredit:null;
+}
+function esafFreight(v){
+ const active=upstreamLegs.filter(keys=>keys.some(key=>v[key]!=null));
+ return active.length?active.reduce((sum,[,d,q])=>sum+v[d]*v[q]/1000,0):v.km*v.kg/1000;
+}
+function validateEsaf(v){
+ const fail=(field,message)=>{throw Object.assign(new Error(message),{field});};
+ for(const key of esafNumericKeys.concat(['volume','ng','kwh','grid'])){
+  if(!esafComplete(v,[key]))fail(key,'Enter a documented nonnegative e-SAF value.');
+ }
+ for(const key of esafTextKeys)if(typeof v[key]!=='string'||!v[key].trim())fail(key,'Document the hydrogen or CO₂ supply source.');
+ for(const key of ['esafH2Kg','esafCo2Kg','esafCombustion','volume'])if(v[key]<=0)fail(key,'Enter a positive e-SAF value.');
+ if(v.esafCredit>Math.min(v.esafCo2Kg*1000,v.esafCombustion))fail('esafCredit','Carbon reuse credit cannot exceed supplied CO₂ or gross combustion CO₂.');
+ if(v.esafCredit>0&&!v.esafCreditEvidence?.trim())fail('esafCreditEvidence','Document the carbon accounting method and evidence for the reuse credit.');
+ if(!Number.isFinite(esafPower(v))||!Number.isFinite(esafUpstream(v)))fail('esafH2Kg','Check the size and units of e-SAF inventory values.');
+}
+
 function renderAllocationFields() {
  const a = allocation;
  const select = (id, label, options, value) => `<label class="field"><span class="label">${label}</span><select data-key="${id}">${Object.entries(options).map(([key,text]) => `<option value="${key}" ${key===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
