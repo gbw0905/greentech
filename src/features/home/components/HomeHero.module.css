@@ -99,19 +99,24 @@
   font-weight: 600;
   color: #fff;
 }
-.primary {
-  background: #016ca6;
+.primary,
+.secondary {
   border-radius: 9px;
   padding: 12px 18px;
   box-shadow: 0 2px 8px #071925;
   text-shadow: none;
 }
+.primary {
+  background: #016ca6;
+}
+.secondary {
+  background: #176b4a;
+}
 .primary:hover {
   background: #005984;
 }
 .secondary:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: #10563b;
 }
 .layout a:focus-visible {
   outline: 3px solid #fff;
@@ -218,7 +223,8 @@
   .secondary {
     font-size: 14px;
   }
-  .primary {
+  .primary,
+  .secondary {
     padding: 11px 12px;
   }
   .stat {
