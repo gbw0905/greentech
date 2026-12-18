@@ -52,7 +52,7 @@ export function HomeHero({
       aria-labelledby="home-hero-title"
       data-motion-owned="true"
     >
-      <div ref={heroRef} className={`${styles["layout"]} home-container`}>
+      <div ref={heroRef} className={styles["layout"]}>
         <div className={styles["visual"]} aria-hidden="true">
           {SCENES.map((imagePath, index) => (
             <img
