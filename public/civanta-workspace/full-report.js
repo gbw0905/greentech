@@ -112,15 +112,15 @@ function buildFullCivantaReport(run) {
    ['mmbtu','Energy conversion',1055.05585,'MJ/MMBtu'],
    ['delivered','Delivered gas LHV/HHV',930/1030,'ratio'],
    ['ngBasis','Process natural gas LHV/HHV',.903,'ratio'],
-   ['gasfactor','Process natural gas factor',63,'g CO₂e/MJ'],
+   ['gasfactor','Process natural gas factor',inputs.gasfactor??63,'g CO₂e/MJ LHV'],
    ['ch4Gwp','Methane warming potential',25,'g CO₂e/g CH₄'],
    ['ch4Mass','Methane density at LOP reference conditions',.68,'kg/m³'],
    ['ch4Scf','Methane mass at standard conditions',.0192,'kg/scf'],
    ['flareSlip','Flare slip',.02,'fraction'],
    ['dieselFactor','Diesel factor',12308,'g CO₂e/US gal'],
    ['pipeFactor','Pipeline delivery factor',.0038875,'g CO₂e/MJ-mile']
-  ]) input(F,key,label,value,unit,'CIVanta dairy screening model constant');
-  linked(F,'grid','Grid factor',i('grid'),inputs.grid,'g CO₂e/kWh','Farm input');
+  ]) input(F,key,label,value,unit,key==='gasfactor'?(inputs.gasReference||'CIVanta dairy screening default / manual entry'):'CIVanta dairy screening model constant');
+  linked(F,'grid','Grid factor',i('grid'),inputs.grid,'g CO₂e/kWh',inputs.powerReference||'Farm input');
  } else {
   if (run.measuredLhv) linked(F,'energy','Fuel energy per unit',i('lhv'),b.path.energy,'MJ/'+b.unit,run.energySource);
   else input(F,'energy','Fuel energy per unit',b.path.energy,'MJ/'+b.unit,run.energySource);
