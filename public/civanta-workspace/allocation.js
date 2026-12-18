@@ -179,16 +179,19 @@ function upstreamTransport(v,strict=false){
 // Power-to-liquid e-SAF uses the same lifecycle ledger, but physical H₂/CO₂
 // inventory, site electricity and documented carbon reuse are explicit.
 const isEsaf = path => path?.id === 'saf-ptl';
-const esafUpstreamKeys = ['esafH2Source','esafH2Kg','esafH2Ef','esafCo2Source','esafCo2Kg','esafCo2Ef','upstream'];
+const esafCarbonSources = ['', 'Direct air capture (DAC)', 'Biogenic point source', 'Industrial / fossil point source', 'Other / unverified'];
+const esafCarbonModes = ['', 'No carbon uptake adjustment', 'Documented DAC atmospheric carbon balance', 'Documented method-specific retained carbon adjustment'];
+const esafUpstreamKeys = ['esafH2Source','esafH2Kg','esafH2Ef','esafCarbonSource','esafCo2Source','esafCo2Kg','esafCo2Ef','upstream'];
 const esafPowerKeys = ['esafH2Power','esafCo2Power'];
-const esafEndKeys = ['esafCombustion','esafNonCo2','esafCredit','esafCreditEvidence'];
+const esafEndKeys = ['esafCombustion','esafProcessCo2','esafCoproductCo2','esafNonCo2','esafCarbonMode','esafCredit','esafCreditEvidence'];
 const esafTextKeys = ['esafH2Source','esafCo2Source'];
 const esafTextFields = [...esafTextKeys,'esafCreditEvidence'];
-const esafNumericKeys = [...esafUpstreamKeys,...esafPowerKeys,...esafEndKeys].filter(key=>!esafTextFields.includes(key));
+const esafNumericKeys = [...esafUpstreamKeys,...esafPowerKeys,...esafEndKeys].filter(key=>!esafTextFields.includes(key)&&key!=='esafCredit');
 inventoryDetails.push(
  ['esafH2Source','Hydrogen supply / technology','On-site electrolysis or purchased H₂; document electricity and supplier boundary'],
  ['esafH2Kg','Hydrogen consumed','kg H₂/MJ finished e-SAF'],
  ['esafH2Ef','Hydrogen supply emissions factor','g CO₂e/kg H₂ · exclude site energy counted below'],
+ ['esafCarbonSource','Carbon source type','1 = DAC; 2 = biogenic; 3 = industrial/fossil; 4 = other/unverified'],
  ['esafCo2Source','Captured CO₂ source','DAC, biogenic point source or industrial point source; document origin and capture boundary'],
  ['esafCo2Kg','Captured CO₂ consumed','kg CO₂/MJ finished e-SAF'],
  ['esafCo2Ef','CO₂ supply emissions factor','g CO₂e/kg CO₂ · exclude site energy and any reuse credit'],
@@ -196,15 +199,19 @@ inventoryDetails.push(
  ['esafCo2Power','Capture and CO₂ conditioning electricity','kWh/kg CO₂ · site electricity only'],
  ['esafCombustion','Gross combustion CO₂','g CO₂/MJ finished fuel · include all carbon released at aircraft combustion'],
  ['esafNonCo2','Other aircraft combustion GHGs','g CO₂e/MJ · CH₄ and N₂O on documented GWP basis'],
- ['esafCredit','Documented carbon reuse credit','g CO₂/MJ · zero unless supported; limited to captured input and gross combustion'],
+ ['esafProcessCo2','Feedstock-derived process carbon released as CO₂','g CO₂/MJ · net feedstock carbon vented or burned; exclude this from other process/fugitive CO₂'],
+ ['esafCoproductCo2','Carbon exported in non-SAF outputs','g CO₂-equivalent mass/MJ · carbon mass × 44/12; excludes releases; no uptake credit allocated to these outputs'],
+ ['esafCarbonMode','Carbon accounting method','1 = no adjustment; 2 = documented DAC atmospheric balance; 3 = documented retained-carbon adjustment'],
+ ['esafCredit','Manual retained-carbon adjustment','g CO₂/MJ · used only in method 3; limited to carbon retained in SAF and documented under selected methodology'],
  ['esafCreditEvidence','Carbon accounting method / evidence','Required for any nonzero credit; identify method, carbon source and basis; not a CCS credit']
 );
 const esafExample = {
  _mode:'detailed',_example:true,volume:1e6,ng:0,kwh:.035,grid:20,km:0,kg:0,gasfactor:63,truckfactor:100,
  esafH2Source:'Illustrative on-site PEM electrolysis',esafH2Kg:.010,esafH2Ef:0,
- esafCo2Source:'Illustrative direct air capture',esafCo2Kg:.080,esafCo2Ef:0,
+ esafCarbonSource:1,esafCo2Source:'Illustrative direct air capture',esafCo2Kg:.080,esafCo2Ef:0,
  esafH2Power:55,esafCo2Power:1,upstream:2,esafCombustion:73,
- esafNonCo2:.5,esafCredit:0,esafCreditEvidence:''
+ esafProcessCo2:7,esafCoproductCo2:0,esafNonCo2:.5,esafCarbonMode:2,esafCredit:0,
+ esafCreditEvidence:'Illustrative DAC screening: 80 g atmospheric CO₂ supplied, 73 g combusted and 7 g process CO₂ returned to air per MJ. No credit for storage or co-products. Not facility certification.'
 };
 const esafComplete = (v,keys) => keys.every(k=>Number.isFinite(v[k])&&v[k]>=0);
 function esafPower(v){
@@ -219,9 +226,27 @@ function esafElectricity(v){
  const power=esafPower(v);
  return power!==null&&esafComplete(v,['grid'])?power*v.grid:null;
 }
+// Carbon quantities are g CO₂ mass-equivalent/MJ, not GWP-weighted CO₂e.
+const esafCarbonBalanceTolerance = .01;
+function esafCarbonBalance(v){
+ return esafComplete(v,['esafCo2Kg','esafCombustion','esafProcessCo2','esafCoproductCo2'])
+  ? v.esafCo2Kg*1000-v.esafCombustion-v.esafProcessCo2-v.esafCoproductCo2:null;
+}
 function esafEndUse(v){
- return esafComplete(v,['esafCombustion','esafNonCo2','esafCredit'])
-  ? v.esafCombustion+v.esafNonCo2-v.esafCredit:null;
+ return esafComplete(v,['esafCombustion','esafNonCo2']) ? v.esafCombustion+v.esafNonCo2:null;
+}
+function esafCarbonAdjustment(v){
+ const balance=esafCarbonBalance(v);
+ if(!Number.isFinite(balance)||Math.abs(balance)>esafCarbonBalanceTolerance)return null;
+ if(v.esafCarbonMode===1)return 0;
+ if(typeof v.esafCreditEvidence!=='string'||!v.esafCreditEvidence.trim())return null;
+ // DAC screening: offset returned atmospheric carbon, not carbon exported in co-products.
+ const available=Math.max(0,v.esafCo2Kg*1000-v.esafCoproductCo2);
+ if(v.esafCarbonMode===2&&v.esafCarbonSource===1)
+  return -Math.min(available,v.esafCombustion+v.esafProcessCo2);
+ if(v.esafCarbonMode===3&&[1,2,3].includes(v.esafCarbonSource)&&esafComplete(v,['esafCredit'])&&v.esafCredit<=Math.min(available,v.esafCombustion))
+  return -v.esafCredit;
+ return null;
 }
 function esafFreight(v){
  const active=upstreamLegs.filter(keys=>keys.some(key=>v[key]!=null));
@@ -234,8 +259,14 @@ function validateEsaf(v){
  }
  for(const key of esafTextKeys)if(typeof v[key]!=='string'||!v[key].trim())fail(key,'Document the hydrogen or CO₂ supply source.');
  for(const key of ['esafH2Kg','esafCo2Kg','esafCombustion','volume'])if(v[key]<=0)fail(key,'Enter a positive e-SAF value.');
- if(v.esafCredit>Math.min(v.esafCo2Kg*1000,v.esafCombustion))fail('esafCredit','Carbon reuse credit cannot exceed supplied CO₂ or gross combustion CO₂.');
- if(v.esafCredit>0&&!v.esafCreditEvidence?.trim())fail('esafCreditEvidence','Document the carbon accounting method and evidence for the reuse credit.');
+ if(![1,2,3,4].includes(v.esafCarbonSource))fail('esafCarbonSource','Select the captured carbon source type.');
+ if(![1,2,3].includes(v.esafCarbonMode))fail('esafCarbonMode','Select a carbon accounting method.');
+ if(Math.abs(esafCarbonBalance(v))>esafCarbonBalanceTolerance)fail('esafProcessCo2','Carbon balance does not reconcile: CO₂ input (kg × 1000) must equal aircraft combustion + process releases + exported carbon, within 0.01 g CO₂/MJ.');
+ if(v.esafCarbonMode===2&&v.esafCarbonSource!==1)fail('esafCarbonMode','The atmospheric balance method is for documented direct air capture only.');
+ if(v.esafCarbonMode===3&&v.esafCarbonSource===4)fail('esafCarbonMode','Unverified carbon sources cannot receive a credit.');
+ if(v.esafCarbonMode!==1&&(typeof v.esafCreditEvidence!=='string'||!v.esafCreditEvidence.trim()))fail('esafCreditEvidence','Document the carbon accounting method and evidence for the uptake adjustment.');
+ if(v.esafCarbonMode===3&&(!esafComplete(v,['esafCredit'])||v.esafCredit>Math.min(v.esafCo2Kg*1000-v.esafCoproductCo2,v.esafCombustion)))fail('esafCredit','Manual adjustment cannot exceed supplied carbon remaining after co-products or gross combustion CO₂.');
+ if(!Number.isFinite(esafCarbonAdjustment(v)))fail('esafCarbonMode','Review the carbon source, balance and accounting method.');
  if(!Number.isFinite(esafPower(v))||!Number.isFinite(esafUpstream(v)))fail('esafH2Kg','Check the size and units of e-SAF inventory values.');
 }
 
