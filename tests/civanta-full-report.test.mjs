@@ -141,34 +141,42 @@ test('upstream field activity and multimodal transport use physical units',()=>{
 });
 
 test('e-SAF physical inventory, optimizer and workbook use the same explicit energy and carbon inputs',()=>{
- const model=runInNewContext(allocationSource+'\n({esafExample,validateEsaf,esafPower,esafElectricity,esafUpstream,esafEndUse,esafFreight})',{});
- const v={...model.esafExample,esafH2Ef:100,esafCo2Ef:25,esafCredit:70,esafCreditEvidence:'Test accounting basis'};
+ const model=runInNewContext(allocationSource+'\n({esafExample,validateEsaf,esafPower,esafElectricity,esafUpstream,esafEndUse,esafFreight,esafCarbonAdjustment,esafCarbonBalance})',{});
+ const v={...model.esafExample,esafH2Ef:100,esafCo2Ef:25,esafCreditEvidence:'Test atmospheric carbon balance'};
  model.validateEsaf(v);
  assert.ok(Math.abs(model.esafPower(v)-.665)<1e-12);
  assert.ok(Math.abs(model.esafElectricity(v)-13.3)<1e-12);
  assert.equal(model.esafUpstream(v),5);
- assert.equal(model.esafEndUse(v),3.5);
+ assert.equal(model.esafEndUse(v),73.5);
+ assert.equal(model.esafCarbonBalance(v),0);
+ assert.equal(model.esafCarbonAdjustment(v),-80);
+ assert.equal(model.esafCarbonAdjustment({...v,esafCarbonMode:1}),0);
+ assert.equal(model.esafCarbonAdjustment({...v,esafCarbonSource:3,esafCarbonMode:3,esafCredit:70}),-70);
+ assert.equal(model.esafCarbonAdjustment({...v,esafProcessCo2:2,esafCoproductCo2:5}),-75);
  assert.equal(model.esafFreight(v),0);
- assert.throws(()=>model.validateEsaf({...v,esafCredit:74}),/cannot exceed/);
+ assert.throws(()=>model.validateEsaf({...v,esafCarbonMode:3,esafCredit:74}),/cannot exceed/);
+ assert.throws(()=>model.validateEsaf({...v,esafProcessCo2:0}),/does not reconcile/);
+ assert.throws(()=>model.validateEsaf({...v,esafCarbonSource:3}),/direct air capture only/);
+ assert.throws(()=>model.validateEsaf({...v,esafCarbonSource:4,esafCarbonMode:3,esafCredit:70}),/Unverified/);
  assert.throws(()=>model.validateEsaf({...v,esafCreditEvidence:''}),/evidence/);
  assert.throws(()=>model.validateEsaf({...v,esafH2Kg:undefined}),/nonnegative/);
  assert.throws(()=>model.validateEsaf({...v,esafCo2Source:''}),/source/);
  const run=fixture();
  run.inputs=v;
- const gross={Upstream:5,Transport:0,'Process heat':0,Electricity:13.3,'Chemicals and fugitives':null,'Fuel distribution':null,'End use':3.5};
+ const gross={Upstream:5,Transport:0,'Process heat':0,Electricity:13.3,'Chemicals and fugitives':null,'Fuel distribution':null,'End use':73.5,'Feedstock-derived process CO₂':7,'Captured carbon uptake':-80};
  run.baseline.path={...run.baseline.path,id:'saf-ptl',fuel:'saf',name:'e-SAF'};
- run.baseline.gross=gross;run.baseline.parts=gross;run.baseline.ci=21.8;
- run.evaluate=levels=>{const parts={...gross,Electricity:13.3*(1-levels.power/100)};return {parts,ci:5+parts.Electricity+3.5};};
+ run.baseline.gross=gross;run.baseline.parts=gross;run.baseline.ci=18.8;
+ run.evaluate=levels=>{const parts={...gross,Electricity:13.3*(1-levels.power/100)};return {parts,ci:5+parts.Electricity+.5};};
  const book=build(run);
- for(const label of ['Hydrogen consumed','Captured CO₂ consumed','Electrolysis and H₂ conditioning electricity','Capture and CO₂ conditioning electricity','Documented carbon reuse credit'])assert.ok(row(book,'Inputs',label));
- for(const label of ['Upstream','Electricity','End use']){
+ for(const label of ['Hydrogen consumed','Captured CO₂ consumed','Electrolysis and H₂ conditioning electricity','Capture and CO₂ conditioning electricity','Carbon accounting method','Feedstock-derived process carbon released as CO₂','Carbon exported in non-SAF outputs','Manual retained-carbon adjustment'])assert.ok(row(book,'Inputs',label));
+ for(const label of ['Upstream','Electricity','End use','Feedstock-derived process CO₂','Captured carbon uptake']){
   const cell=sheet(book,'Calculation').rows.find(r=>r.cells[0]===label&&r.cells[1]?.f).cells[1];
   assert.match(cell.f,/'Inputs'!/);
   assert.equal(cell.v,gross[label]);
   assert.ok(!cell.f.includes('undefined'));
  }
- assert.equal(row(book,'Calculation','Total baseline CI')[1].v,21.8);
- assert.ok(Math.abs(row(book,'Calculation','Selected scenario CI')[1].v-(5+13.3*.65+3.5))<1e-12);
+ assert.equal(row(book,'Calculation','Total baseline CI')[1].v,18.8);
+ assert.ok(Math.abs(row(book,'Calculation','Selected scenario CI')[1].v-(5+13.3*.65+.5))<1e-12);
  for(const sh of book)for(const r of sh.rows)for(const c of r.cells)if(c?.f)assert.ok(!c.f.includes('undefined'),sh.name+': '+c.f);
 });
 
@@ -188,12 +196,14 @@ test('live CIvanta catalog retains all 84 unique pathways and upgrades the exist
   '\n({computeGeneric,scenarioFor,change:(v)=>generic={...generic,...v}})';
  const engine=runInNewContext(source,{});
  const baseline=engine.computeGeneric();
- assert.ok(Math.abs(baseline.ci-88.8)<1e-12);
+ assert.ok(Math.abs(baseline.ci-15.8)<1e-12);
  assert.ok(Math.abs(baseline.kwh-.665)<1e-12);
  assert.equal(baseline.energyMj,135e6);
- assert.ok(Math.abs(engine.scenarioFor(baseline,{power:50,rail:0,heat:0,tuning:0}).ci-82.15)<1e-12);
+ assert.ok(Math.abs(engine.scenarioFor(baseline,{power:50,rail:0,heat:0,tuning:0}).ci-9.15)<1e-12);
  engine.change({grid:400});
- assert.ok(Math.abs(engine.computeGeneric().ci-341.5)<1e-12);
- engine.change({esafH2Kg:undefined});
+ assert.ok(Math.abs(engine.computeGeneric().ci-268.5)<1e-12);
+ engine.change({grid:20,esafCarbonMode:1});
+ assert.ok(Math.abs(engine.computeGeneric().ci-95.8)<1e-12);
+ engine.change({esafCarbonMode:2,esafH2Kg:undefined});
  assert.throws(()=>engine.computeGeneric(),/nonnegative/);
 });

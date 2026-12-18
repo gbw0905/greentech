@@ -238,7 +238,7 @@ function usesMeasuredLhv(path) {
 function requiredInventoryFields(path) {
  const legacy = generic._mode === 'legacy';
  if (isEsaf(path)) {
-  const keys = ['volume','ng','kwh','grid',...esafNumericKeys];
+  const keys = ['volume','ng','kwh','grid',...esafNumericKeys,...(generic.esafCarbonMode===3?['esafCredit']:[])];
   if (generic.ng > 0) keys.push('gasfactor');
   if (!upstreamLegs.some(keys=>keys.some(k=>generic[k]!=null))) keys.push('km','kg');
   if (!upstreamLegs.some(keys=>keys.some(k=>generic[k]!=null)) && generic.km>0 && generic.kg>0) keys.push('truckfactor');
@@ -275,11 +275,11 @@ function hasRequiredCiInputs() {
  if (!path) return false;
  if (path.id === 'rng-dairy') return dairy.digester && dairyNumericFields.every(key=>Number.isFinite(dairy[key]));
  return requiredInventoryFields(path).every(key=>Number.isFinite(generic[key])) &&
-  (!isEsaf(path) || esafTextKeys.every(key=>typeof generic[key]==='string'&&generic[key].trim()) && (!generic.esafCredit || !!generic.esafCreditEvidence?.trim())) &&
+  (!isEsaf(path) || esafTextKeys.every(key=>typeof generic[key]==='string'&&generic[key].trim()) && (generic.esafCarbonMode===1 || !!generic.esafCreditEvidence?.trim())) &&
   requiredAllocationEntries().every(([,value])=>value===true || Number.isFinite(value) || (typeof value==='string' && value.trim()!==''));
 }
 function syncInventoryRequired(path) {
- const required = new Set([...requiredInventoryFields(path),...requiredAllocationEntries().map(([key])=>key),...(isEsaf(path)?[...esafTextKeys,...(generic.esafCredit>0?['esafCreditEvidence']:[])]:[])]);
+ const required = new Set([...requiredInventoryFields(path),...requiredAllocationEntries().map(([key])=>key),...(isEsaf(path)?[...esafTextKeys,...(generic.esafCarbonMode>1?['esafCreditEvidence']:[])]:[])]);
  for (const input of $('genericFields').querySelectorAll('[data-key]')) {
   const needed = required.has(input.dataset.key);
   input.closest('label')?.classList.toggle('ci-required',needed);
@@ -305,8 +305,8 @@ function renderGFields() {
  const fields = new Map([...gfields, ...gadvance, ...inventoryDetails, energyField].map(field => [field[0],field]));
  const field = key => {
   const [,label,help] = fields.get(key);
-  if(key==='upMethod'||/^upMode\d$/.test(key)||key==='powerSource'||key==='gasSource'){
-   const choices=key==='upMethod'?['','Documented upstream CI','Cultivation / agricultural field inventory','Collection / harvesting / pretreatment']:key==='powerSource'?['','Regional grid mix','National grid mix','Solar','Wind','Hydro','Nuclear','Mixed supply','Custom']:key==='gasSource'?['','Regional natural gas','National natural gas','Renewable natural gas','Biogas','LNG','Biomass heat','Electric heat','Custom']:upstreamModes;
+  if(key==='upMethod'||/^upMode\d$/.test(key)||key==='powerSource'||key==='gasSource'||key==='esafCarbonSource'||key==='esafCarbonMode'){
+   const choices=key==='esafCarbonSource'?esafCarbonSources:key==='esafCarbonMode'?esafCarbonModes:key==='upMethod'?['','Documented upstream CI','Cultivation / agricultural field inventory','Collection / harvesting / pretreatment']:key==='powerSource'?['','Regional grid mix','National grid mix','Solar','Wind','Hydro','Nuclear','Mixed supply','Custom']:key==='gasSource'?['','Regional natural gas','National natural gas','Renewable natural gas','Biogas','LNG','Biomass heat','Electric heat','Custom']:upstreamModes;
    return '<label class="field"><span class="label">'+esc(label)+'</span><select data-key="'+key+'">'+choices.map((name,j)=>'<option value="'+(j||'')+'" '+((generic[key]??(key==='upMethod'?1:0))===j?'selected':'')+'>'+esc(name||'Select option')+'</option>').join('')+'</select><small>'+esc(help)+'</small></label>';
   }
   if(energyMeta.includes(key)||esafTextFields.includes(key))return '<label class="field"><span class="label">'+esc(label)+'</span><input type="text" data-key="'+key+'" value="'+esc(generic[key]??'')+'" placeholder="Enter documented location or source"><small>'+esc(help)+'</small></label>';
@@ -329,7 +329,7 @@ function renderGFields() {
   (legacy ? '' : downstream(0,'Chemicals & fugitives','Optional · enter chemical consumption and fugitive gas mass per MJ of fuel, with documented factors. Leave unused groups blank.')) +
   `<section class="inventory-section"><div class="row space"><h3>Co-product allocation</h3><button type="button" class="secondary" id="resetAllocation">Reset</button></div><p class="small muted">Allocate shared lifecycle emissions once. Fuel distribution and end use stay with the fuel.</p><div id="allocationFields"></div></section>` +
   (legacy ? '' : downstream(1,'Fuel distribution','Optional · enter each transport mode’s distance, transported mass per MJ and freight emission factor. Sum all delivery legs; leave unused modes blank.') +
-   (esaf?section('End use',esafEndKeys,'Report gross aircraft combustion CO₂ and other combustion GHGs. Enter zero capture credit unless a documented accounting method supports reuse of the captured carbon. No permanent sequestration or automatic RFNBO eligibility is assumed.'):downstream(2,'End use','Optional · select the vehicle or combustion application, then enter matching measured or documented energy use and exhaust factors. Use one consistent activity unit and GWP basis. Exclude biogenic CO₂ from fossil CO₂; confirm the applicable program boundary.')));
+   (esaf?section('End use & carbon balance',esafEndKeys.filter(key=>key!=='esafCredit'||generic.esafCarbonMode===3),'Reconcile net captured CO₂ input with gross aircraft combustion, feedstock-derived process CO₂ releases and exported co-product carbon. The documented DAC method calculates atmospheric uptake for returned carbon automatically. For other sources, use no adjustment or a supported retained-carbon method. Do not also enter these process carbon releases under fugitives. No permanent storage or automatic regulatory eligibility is assumed.'):downstream(2,'End use','Optional · select the vehicle or combustion application, then enter matching measured or documented energy use and exhaust factors. Use one consistent activity unit and GWP basis. Exclude biogenic CO₂ from fossil CO₂; confirm the applicable program boundary.')));
  $('resetAllocation').onclick = () => {
   allocation = newAllocation();
   markDirty();
@@ -384,7 +384,7 @@ $('genericFields').addEventListener('input', event => {
  if (!key) return;
  if (key.startsWith('alloc')) editAllocation(control);
  else generic[key] = control.value === '' ? undefined : control.tagName==='SELECT' ? Number(control.value) : control.type==='text' ? control.value : control.valueAsNumber;
- if(key==='upMethod'||/^upMode\d$/.test(key)){markDirty();renderGFields();return;}
+ if(key==='upMethod'||/^upMode\d$/.test(key)||key==='esafCarbonMode'){markDirty();renderGFields();return;}
  markDirty();
  updateAllocationPreview();
  syncInventoryRequired(CATALOG.find(item=>item.id===sel.id));
@@ -491,7 +491,8 @@ function genericGrossParts(v) {
    has('truckfactor') ? v.kg / 1000 * v.km * v.truckfactor : null,
   'Chemicals and fugitives': legacy ? null : downstreamStage(v,0),
   'Fuel distribution': legacy ? null : downstreamStage(v,1),
-  'End use': esaf ? esafEndUse(v) : legacy ? null : downstreamStage(v,2)
+  'End use': esaf ? esafEndUse(v) : legacy ? null : downstreamStage(v,2),
+  ...(esaf?{'Feedstock-derived process CO₂':esafComplete(v,['esafProcessCo2'])?v.esafProcessCo2:null,'Captured carbon uptake':esafCarbonAdjustment(v)}:{})
  };
 }
 function computeGeneric() {
@@ -533,7 +534,7 @@ function inputError(message, field) {
 }
 // Saved with every calculation in the member's history. Change it whenever
 // computeGeneric or computeDairy would give a different result for the same inputs.
-const CIVANTA_ENGINE_VERSION = 'civanta-frontend-2026-12-esaf-inventory';
+const CIVANTA_ENGINE_VERSION = 'civanta-frontend-2026-12-esaf-carbon-balance';
 
 if (typeof window !== 'undefined' && new URLSearchParams(window.location?.search).get('audit') === '1') {
  window.civantaEngineAudit = {
@@ -602,7 +603,7 @@ function showCiResultDialog(b){
 }
 
 function bars(container,parts){const max=Math.max(1,...Object.values(parts).map(v=>Math.abs(v)));$(container).innerHTML=Object.entries(parts).map(([name,value])=>`<div class="chartrow"><span>${esc(name)}</span><div class="track"><div class="bar ${value<0?'neg':''}" style="width:${100*Math.abs(value)/max}%"></div></div><b style="text-align:right">${fmt(value,1)}</b></div>`).join('')}
-function renderRunResult(){if(!baseline)return;const b=baseline;$('runResultContent').innerHTML=`<div style="margin-top:22px" class="grid"><div class="metric"><span class="small muted">Modeled baseline CI</span><strong>${fmt(b.ci,2)}</strong><small>g CO₂e/MJ · ${(b.kind==='dairy'?b.inputs:generic)._example?'illustrative inputs':'screening output'}</small></div><div class="metric"><span class="small muted">${b.kind==='dairy'?'Farm gas delivered':'Annual fuel production'}</span><strong>${fmt(b.volume,0)}</strong><small>${b.unit} ${b.kind==='dairy'?'during reporting period':'per year'}</small></div></div><h3 style="margin-top:23px">Where the emissions come from</h3><div id="runBars"></div><div class="callout">${b.kind==='dairy'?'Negative bars represent modeled avoided manure methane. Positive bars represent project losses, energy use and delivery. This demonstration simplifies the official CARB approach.':isEsaf(b.path)?'e-SAF is a facility-specific screening result. Electricity includes electrolysis, capture and synthesis; carbon reuse is credited only as entered and documented. This is not a certified compliance determination.':'The upstream component uses the separate net lifecycle contribution entered in the form. Check its model boundary and avoid counting utilities or transport twice.'}</div>`;$('runBars').innerHTML=ciContributionMarkup(b.parts,null,b.kind==='dairy')}
+function renderRunResult(){if(!baseline)return;const b=baseline;$('runResultContent').innerHTML=`<div style="margin-top:22px" class="grid"><div class="metric"><span class="small muted">Modeled baseline CI</span><strong>${fmt(b.ci,2)}</strong><small>g CO₂e/MJ · ${(b.kind==='dairy'?b.inputs:generic)._example?'illustrative inputs':'screening output'}</small></div><div class="metric"><span class="small muted">${b.kind==='dairy'?'Farm gas delivered':'Annual fuel production'}</span><strong>${fmt(b.volume,0)}</strong><small>${b.unit} ${b.kind==='dairy'?'during reporting period':'per year'}</small></div></div><h3 style="margin-top:23px">Where the emissions come from</h3><div id="runBars"></div><div class="callout">${b.kind==='dairy'?'Negative bars represent modeled avoided manure methane. Positive bars represent project losses, energy use and delivery. This demonstration simplifies the official CARB approach.':isEsaf(b.path)?'e-SAF is a facility-specific screening result. Electricity includes electrolysis, capture and synthesis; gross combustion, feedstock-derived process CO₂ and eligible atmospheric uptake are shown separately. This is not a certified compliance determination.':'The upstream component uses the separate net lifecycle contribution entered in the form. Check its model boundary and avoid counting utilities or transport twice.'}</div>`;$('runBars').innerHTML=ciContributionMarkup(b.parts,null,b.kind==='dairy')}
 $('goOptimize').onclick = () => show(2);
 function scenario(o){return scenarioFor(baseline,o)}
 function scenarioFor(b,o){if(!b)return null;let parts={...b.parts};if(b.kind==='generic'){parts=applyCivantaAllocation({...b.gross, Electricity:b.gross.Electricity*(1-o.power/100),Transport:b.gross.Transport*(1-o.rail/100*.78),'Process heat':b.gross['Process heat']*(1-o.heat/100)*(1-o.tuning/100)},b.allocation)}else{parts['Methane leakage / slip']=b.parts['Methane leakage / slip']*(1-o.leak/100);parts['Grid electricity']=b.parts['Grid electricity']*(1-o.power/100);parts['Process natural gas']=b.parts['Process natural gas']*(1-o.gas/100);parts['Pipeline delivery']=b.parts['Pipeline delivery']*(1-o.demand/100)}return {parts,ci:Object.values(parts).reduce((a,v)=>a+v,0)}}
