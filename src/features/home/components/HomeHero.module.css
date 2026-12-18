@@ -1,5 +1,5 @@
 .hero {
-  padding: 24px 0 36px;
+  padding: 0 0 36px;
   color: #0e2a43;
   background: #fff;
   font-family: var(--font-sans);
@@ -8,10 +8,10 @@
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
   min-height: 465px;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 18px;
   background: #17313a;
 }
 .visual {
@@ -38,8 +38,9 @@
   position: relative;
   width: min(62%, 710px);
   min-width: 0;
-  margin: 24px 0 24px 4.5%;
-  padding: 24px 24px;
+  margin: 24px 0;
+  margin-inline-start: max(var(--home-gutter, 32px), calc((100% - var(--home-content-width, 1240px)) / 2));
+  padding: 24px 0;
   color: #fff;
   text-shadow:
     0 1px 5px #071925,
@@ -159,22 +160,18 @@
   }
   .copy {
     width: 67%;
-    padding: 28px 18px;
+    padding: 28px 0;
   }
 }
 @media (max-width: 760px) {
-  .hero {
-    padding-top: 18px;
-  }
   .layout {
     min-height: 390px;
-    border-radius: 12px;
   }
   .copy {
     width: auto;
     max-width: 100%;
-    margin: 26px 18px;
-    padding: 20px 8px;
+    margin: 26px max(20px, var(--home-gutter, 20px));
+    padding: 20px 0;
   }
   .title {
     font-size: clamp(34px, 7.4vw, 53px);
@@ -208,7 +205,7 @@
     min-height: 380px;
   }
   .copy {
-    margin: 22px 13px;
+    margin: 22px max(16px, var(--home-gutter, 20px));
     padding: 16px 0;
   }
   .title {
