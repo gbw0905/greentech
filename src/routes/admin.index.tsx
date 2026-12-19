@@ -51,6 +51,13 @@ function AdminHome() {
           <ArrowRight size={16} />
         </Link>
       </section>
+      <section className="admin-card" id="civanta-ai-settings" aria-labelledby="civanta-ai-title">
+        <h2 id="civanta-ai-title">CIVanta AI Settings</h2>
+        <p className="admin-muted">Claude is not connected. CIVanta Assistant answers supported questions locally.</p>
+        <p className="admin-muted">
+          When Claude is integrated, configure the model and API key on the server.
+        </p>
+      </section>
     </main>
   );
 }

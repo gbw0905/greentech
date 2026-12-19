@@ -39,6 +39,9 @@ function renderFuelPath(list, route) {
 function openWorkspaceDialog(dialog,onClose) {
  const frame = window.frameElement;
  const host = frame?.ownerDocument.defaultView || window;
+ const scrollRoot = dialog.id === 'ciResultDialog' ? host.document.documentElement : null;
+ const previousOverflow = scrollRoot?.style.overflowY;
+ if (scrollRoot) scrollRoot.style.overflowY = 'hidden';
  const siteBackdrop = ['pathwayReview','civantaProDialog','civantaExcelConsent','ciResultDialog'].includes(dialog.id) && frame?.parentElement?.matches('.civanta-host')
   ? host.document.createElement('div')
   : null;
@@ -78,10 +81,11 @@ function openWorkspaceDialog(dialog,onClose) {
  host.addEventListener('scroll', positionDialog, {passive: true});
  host.addEventListener('resize', positionDialog);
  function restoreSite() {
+  if (scrollRoot) scrollRoot.style.overflowY = previousOverflow;
   siteBackdrop?.remove();
   siteSiblings.forEach(element => { element.inert = false; });
  }
- if (siteBackdrop) window.addEventListener('pagehide', restoreSite, {once: true});
+ if (siteBackdrop || scrollRoot) window.addEventListener('pagehide', restoreSite, {once: true});
  dialog.addEventListener('close', () => {
   window.removeEventListener('pagehide', restoreSite);
   restoreSite();
@@ -350,6 +354,7 @@ function setupInventoryNavigation(legacy){
  if(!available.includes(inventoryStep))inventoryStep=0;
  // Keep all inputs mounted so calculation and validation can read hidden stages.
  const showStep=step=>{
+  if(inventoryStep!==step)$('inventoryScroll').scrollTop=0;
   inventoryStep=step;
   sections.forEach(section=>section.hidden=groupFor(section)!==step);
   $('inventoryStages').querySelectorAll(':scope > p').forEach(p=>p.hidden=true);
@@ -580,7 +585,7 @@ function ciContributionMarkup(parts,other=null,forceSigned=false){
 function showCiResultDialog(b){
  const dialog=$('ciResultDialog');if(!dialog||dialog.open)return;
  $('ciResultDialogBody').innerHTML='<div class="metric"><span class="small muted">Modeled net carbon intensity</span><strong>'+fmt(b.ci,2)+'</strong><small>g CO₂e/MJ · screening estimate</small></div>'+ciContributionMarkup(b.parts,null,b.kind==='dairy');
- openWorkspaceDialog(dialog);
+ openWorkspaceDialog(dialog, () => $('goOptimize').focus({preventScroll:true}));
 }
 
 function bars(container,parts){const max=Math.max(1,...Object.values(parts).map(v=>Math.abs(v)));$(container).innerHTML=Object.entries(parts).map(([name,value])=>`<div class="chartrow"><span>${esc(name)}</span><div class="track"><div class="bar ${value<0?'neg':''}" style="width:${100*Math.abs(value)/max}%"></div></div><b style="text-align:right">${fmt(value,1)}</b></div>`).join('')}
@@ -710,9 +715,7 @@ function updateRinEconomics(run = false){
  $('rinNotSupported').classList.toggle('hide',supported);
  $('rinSupported').classList.toggle('hide',!supported);
  $('rinMethod').hidden = !supported;
- for (const action of $('rinActions').querySelectorAll('.credit-actions button:not([data-download-excel])')) {
-  action.hidden = !supported;
- }
+ for (const id of ['rinReset','rinExample','rinRun']) $(id).hidden = !supported;
  if(rinLastPath!==b.path.id){
   rinLastPath=b.path.id;
   rinExampleLoaded = false;
@@ -1180,12 +1183,21 @@ function drawScenarioFrontier(){
 }
 
 /* ---------- Step 4 ---------- */
-const creditTabs = [...document.querySelectorAll('.credit-tabs [role="tab"]')];
+const creditTabs = [...document.querySelectorAll('#view3 .credit-tabs [role="tab"]')];
 let creditTab = 'creditPanel';
 const creditDownloadExcel = $('creditDownloadExcel');
 const creditExcelDownloadStatus = $('creditExcelDownloadStatus');
+const creditTopActions = $('creditTopActions');
+let activeCreditActions;
+let activeCreditToolbar;
+function restoreCreditToolbar() {
+ if (activeCreditActions) activeCreditToolbar.append(activeCreditActions);
+ activeCreditActions = null;
+ activeCreditToolbar = null;
+}
 function selectCreditTab(id) {
  syncCreditRunButtons();
+ restoreCreditToolbar();
  creditTab = creditTabs.some(tab => tab.getAttribute('aria-controls') === id) ? id : 'creditPanel';
  for (const tab of creditTabs) {
   const panel = tab.getAttribute('aria-controls');
@@ -1199,6 +1211,11 @@ function selectCreditTab(id) {
  if (actions && !actions.contains(creditDownloadExcel)) {
   actions.insertBefore(creditDownloadExcel, actions.querySelector('.primary:not([hidden])'));
   toolbar.after(creditExcelDownloadStatus);
+ }
+ if (actions) {
+  activeCreditActions = actions;
+  activeCreditToolbar = toolbar;
+  creditTopActions.insertBefore(actions, creditTopActions.querySelector('[data-assistant-toggle]'));
  }
  syncExcelDownloadActions();
 }
@@ -1292,6 +1309,7 @@ function renderDocumentedLcfs(panel, fuel) {
 }
 
 function renderCredits(){const b=baseline,o=scenario(optim);if(!b)return;
+ restoreCreditToolbar();
  const fuel=b.path.fuel,supported=hasScreeningLcfs(fuel);
  const dairyRun=b.kind==='dairy';
  const annualEnergy=dairyRun?b.energyMj*12/b.inputs.months:b.energyMj;
@@ -1309,7 +1327,7 @@ function renderCredits(){const b=baseline,o=scenario(optim);if(!b)return;
    <div class="ci-snapshot-metric"><span class="ci-snapshot-label">Baseline CI</span><strong>${fmt(b.ci,2)}</strong><small>g CO₂e/MJ</small></div>
    <div class="ci-snapshot-metric ci-snapshot-scenario"><span class="ci-snapshot-label">Scenario CI</span><strong>${fmt(o.ci,2)}</strong><small>g CO₂e/MJ · modelled</small>${Math.abs(change)>1e-5?`<span class="ci-snapshot-change${change>0?' has-reduction':''}">${signed(change,2)} g/MJ</span>`:''}</div>
    <div class="ci-snapshot-metric annual-energy"><span class="ci-snapshot-label">Annual energy</span><strong>${compactEnergy}</strong><small>MJ/year</small></div>
-   <div class="ci-snapshot-metric"><span class="ci-snapshot-label">Production</span><strong>${b.volume.toLocaleString('en-US',{maximumSignificantDigits:12})}</strong><small>${esc(b.unit+reportPeriod)}</small></div>
+   <div class="ci-snapshot-metric"><span class="ci-snapshot-label">Production</span><strong>${b.volume.toLocaleString('en-US',{maximumFractionDigits:2})}</strong><small>${esc(b.unit+reportPeriod)}</small></div>
   </div>${allocationNote}`;
  const panel=$('creditPanel');
  if(documentedLcfs[fuel]) renderDocumentedLcfs(panel, fuel);

@@ -378,7 +378,7 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=inter-1"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=workspace-tabs-1"><link rel="stylesheet" href="assistant.css?v=5"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
   <div class="portfolio-wordmark">CIVanta<span aria-hidden="true">.</span></div>
@@ -445,6 +445,8 @@ details.assume[open] summary{margin-bottom:13px}
 </nav>
 
 
+<div class="civanta-stage-layout">
+<div class="civanta-stage-content">
 <section id="view0">
  <div class="pathway-studio">
   <div class="studio-head">
@@ -506,10 +508,11 @@ details.assume[open] summary{margin-bottom:13px}
  <button type="button" class="secondary ci-download" data-download-excel id="downloadExcel" disabled aria-describedby="excelDownloadHint">Download Excel</button>
  <button type="button" id="runButton" class="primary" data-quick-label="Run CI" disabled>Run CI Calculation →</button>
  <button type="button" class="primary" id="goOptimize" hidden>Optimize this CI →</button>
+ <button type="button" class="secondary assistant-toggle" id="assistantToggle" data-assistant-toggle aria-controls="civantaAssistant" aria-expanded="false" hidden><span class="assistant-spark" aria-hidden="true">✧</span> CIVanta Assistant</button>
  <span id="excelDownloadHint" class="sr-only">Run a valid CI calculation to unlock Excel.</span>
 </div>
 <p id="excelDownloadStatus" class="excel-download-status" role="status"></p>
-<div class="panel">
+<div class="panel inventory-scroll" id="inventoryScroll" tabindex="0" role="region" aria-labelledby="inputTitle">
  <h2 id="inputTitle" tabindex="-1">Facility inventory</h2>
  <div id="genericForm" class="hide">
   <p class="muted inventory-intro">Enter measured or documented values for each stage.</p>
@@ -533,6 +536,7 @@ details.assume[open] summary{margin-bottom:13px}
   <button type="button" class="secondary" id="resetOpt2">Reset scenario</button>
   <button type="button" class="secondary ci-download" data-download-excel disabled>Download Excel</button>
   <button type="button" class="primary" id="continueScenario" data-quick-label="Continue to credits →" data-go="3">Continue with this scenario →</button>
+  <button type="button" class="secondary assistant-toggle" data-assistant-toggle aria-controls="civantaAssistant" aria-expanded="false" hidden><span class="assistant-spark" aria-hidden="true">✧</span> CIVanta Assistant</button>
  </div>
 </div>
 <p class="excel-download-status" role="status"></p>
@@ -574,7 +578,7 @@ details.assume[open] summary{margin-bottom:13px}
 
 <div class="optimization-studio">
  <div class="tabwrap studio-tabs">
-  <div class="tabbar" id="optTabs" role="tablist" aria-label="Optimization Studio">
+  <div class="credit-tabs" id="optTabs" role="tablist" aria-label="Optimization Studio">
    <button type="button" role="tab" data-pane="builder" class="active">Scenario Optimization</button>
    <button type="button" role="tab" data-pane="range">Sensitivity &amp; Uncertainty</button>
    <button type="button" role="tab" data-pane="econ">Techno-Economics</button>
@@ -657,8 +661,9 @@ details.assume[open] summary{margin-bottom:13px}
 </section>
 
 <section id="view3" class="hide">
-<div class="optimizer-actions">
+<div class="optimizer-actions" id="creditTopActions">
  <button type="button" class="secondary" data-go="2">← Adjust optimization</button>
+ <button type="button" class="secondary assistant-toggle" data-assistant-toggle aria-controls="civantaAssistant" aria-expanded="false" hidden><span class="assistant-spark" aria-hidden="true">✧</span> CIVanta Assistant</button>
 </div>
 <div hidden>
  <button type="button" class="secondary ci-download" id="creditDownloadExcel" data-download-excel disabled>Download Excel</button>
@@ -700,6 +705,30 @@ details.assume[open] summary{margin-bottom:13px}
 
 <div class="stack-note" id="stackNote"></div>
 </section>
+</div>
+<aside class="civanta-assistant" id="civantaAssistant" aria-labelledby="assistantTitle" hidden>
+ <div class="assistant-baseline" id="assistantBaseline" hidden>
+  <span class="assistant-baseline-label">Baseline CI</span>
+  <strong id="assistantBaselineValue"></strong>
+  <small>g CO₂e/MJ</small>
+ </div>
+ <div class="assistant-head">
+  <div class="assistant-identity">
+   <span class="assistant-spark" aria-hidden="true">✧</span>
+   <h2 id="assistantTitle" tabindex="-1">CIVanta Assistant</h2>
+  </div>
+  <button type="button" class="assistant-close" id="assistantClose" aria-label="Close CIVanta Assistant">×</button>
+ </div>
+ <div class="assistant-messages" id="assistantMessages" role="log" aria-label="Conversation" tabindex="0"></div>
+ <div class="assistant-options" id="assistantOptions" role="group" aria-label="Assistant actions"></div>
+ <form class="assistant-footer" id="assistantForm">
+  <label class="sr-only" for="assistantQuestion">Ask CIVanta Assistant</label>
+  <textarea id="assistantQuestion" rows="2" maxlength="1000" placeholder="Ask CIVanta Assistant" autocomplete="off" required></textarea>
+  <button type="submit" class="primary assistant-send" aria-label="Send message">↑</button>
+  <p class="assistant-composer-status" id="assistantComposerStatus" role="status"></p>
+ </form>
+</aside>
+</div>
 
 </main>
 <aside id="civantaQuickActions" class="civanta-quick-actions" hidden>
@@ -718,7 +747,14 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="pathway-picker.js?v=pathway-colors-1" defer></script>
 <script src="pathway-inventory.js?v=4" defer></script>
 <script src="allocation.js?v=upstream-inventory-1" defer></script>
-<dialog id="ciResultDialog" class="civanta-pro-dialog" aria-labelledby="ciResultTitle"><h2 id="ciResultTitle">Lifecycle assessment results</h2><div id="ciResultDialogBody"></div><form method="dialog" class="cta"><button class="primary">Continue</button></form></dialog>
+<dialog id="ciResultDialog" class="civanta-pro-dialog ci-results-dialog" aria-labelledby="ciResultTitle">
+ <form method="dialog" class="ci-results-header">
+  <h2 id="ciResultTitle">Lifecycle assessment results</h2>
+  <button class="assistant-close" aria-label="Close lifecycle results">×</button>
+ </form>
+ <div id="ciResultDialogBody"></div>
+ <form method="dialog" class="ci-results-footer"><button class="primary" autofocus>Continue</button></form>
+</dialog>
 <dialog id="civantaProDialog" class="civanta-pro-dialog" aria-labelledby="civantaProTitle">
  <h2 id="civantaProTitle">CIVanta Pro</h2>
  <p id="civantaProDetail"></p>
@@ -726,7 +762,8 @@ details.assume[open] summary{margin-bottom:13px}
 </dialog>
 <script src="pro-access.js?v=analytics-1" defer></script>
 <script src="energy-factors.js?v=1" defer></script>
-<script src="calculator.js?v=ai-audit-paused-1" defer></script>
+<script src="calculator.js?v=credit-actions-1" defer></script>
 <script src="full-report.js?v=inventory-nav-1" defer></script>
 <script src="plants.js?v=dairy-baseline-1" defer></script>
-<script src="interface.js?v=signin-gold-3" defer></script></body></html>
+<script src="interface.js?v=assistant-layout-3" defer></script>
+<script src="assistant.js?v=5" defer></script></body></html>

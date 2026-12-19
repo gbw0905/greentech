@@ -1,6 +1,7 @@
 (() => {
   const svg = window.civantaIcons;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const desktopInventory = matchMedia("(min-width: 1100px) and (min-height: 640px)");
   const glyphs = {
     "🌽": "Wheat", "🛢️": "Fuel", "🌱": "Leaf", "✈️": "Plane", "♻️": "Recycle",
     "💧": "Droplet", "⚗️": "FlaskConical", "🌲": "Trees", "🌼": "Leaf",
@@ -27,7 +28,7 @@
     }
   }
 
-  const views = [...document.querySelectorAll('main > section[id^="view"]')];
+  const views = [...document.querySelectorAll('.civanta-stage-content > section[id^="view"]')];
   const navigation = [...document.querySelectorAll(".nav button")];
   let currentView = "";
   function syncView() {
@@ -90,14 +91,14 @@
     } else {
       const result = document.getElementById("runResult");
       reveal(result);
-      if (!runningFromQuickActions) {
+      if (!runningFromQuickActions && !desktopInventory.matches && !document.getElementById("ciResultDialog").open) {
         result.focus({preventScroll:true});
         result.scrollIntoView({block:"start"});
       }
     }
   });
   document.getElementById("view1").addEventListener("input", clearFieldError);
-  document.querySelector(".tabbar").addEventListener("click", event => {
+  document.getElementById("optTabs").addEventListener("click", event => {
     if (!event.target.closest("[data-pane]")) return;
     requestAnimationFrame(() => {
       if (reducedMotion.matches) return;
@@ -151,6 +152,7 @@
   const quickDelta = quickActions.querySelector("[data-quick-delta]");
   const quickStatus = quickActions.querySelector("[role=status]");
   const controls = quickActions.querySelector(".civanta-quick-buttons");
+  const stageLayout = document.querySelector(".civanta-stage-layout");
 
   const buttons = [...inputActions.querySelectorAll("button"), ...optActions.querySelectorAll("button")].map(source => {
     const button = controls.ownerDocument.createElement("button");
@@ -190,15 +192,30 @@
   };
   function syncQuickActions() {
     const isInput = !inputView.classList.contains("hide");
-    const view = isInput ? inputView : optimizerView;
-    const anchor = isInput ? inputActions : optSummary;
-    if (document.body.classList.contains("plant-list-open") || view.classList.contains("hide")) {
+    if (document.body.classList.contains("plant-list-open")) {
       setHidden(quickActions, true);
       return;
     }
     const headerBottom = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
     const frameTop = embedded ? window.frameElement.getBoundingClientRect().top : 0;
     const top = headerBottom + 8 - frameTop;
+    const viewportSpace = scrollOwner.innerHeight - headerBottom;
+    const pinAssistant = height => {
+      stageLayout.style.setProperty("--assistant-sticky-top", `${Math.max(8, top + height)}px`);
+      stageLayout.style.setProperty("--assistant-height", `${Math.max(280, viewportSpace - 28 - height)}px`);
+    };
+    pinAssistant(0);
+    const view = isInput ? inputView : optimizerView;
+    const anchor = isInput ? inputActions : optSummary;
+    if (view.classList.contains("hide")) {
+      setHidden(quickActions, true);
+      return;
+    }
+    if (isInput && desktopInventory.matches) {
+      stageLayout.style.setProperty("--inventory-height", `${Math.max(280, viewportSpace - inputActions.offsetHeight - 48)}px`);
+      setHidden(quickActions, true);
+      return;
+    }
     const visible = (!mount || mount.contains(quickActions)) &&
       !document.body.classList.contains("plant-list-open") &&
       !view.classList.contains("hide") && anchor.getBoundingClientRect().bottom <= top &&
@@ -210,7 +227,10 @@
     if (embedded && !mount) quickActions.style.position = "absolute";
     const barTop = (embedded && !mount ? top : headerBottom + 8) + "px";
     if (quickActions.style.top !== barTop) quickActions.style.top = barTop;
-    if (!actionsDirty && !wasHidden) return;
+    if (!actionsDirty && !wasHidden) {
+      pinAssistant(barHeight + 8);
+      return;
+    }
     actionsDirty = false;
     const label = isInput ? "CI quick action" : "Optimizer summary";
     if (quickActions.getAttribute("aria-label") !== label) quickActions.setAttribute("aria-label", label);
@@ -230,8 +250,10 @@
       setHidden(button, source.parentElement !== actions || source.hidden);
       if (button.disabled !== source.disabled) button.disabled = source.disabled;
       if (button.title !== source.title) button.title = source.title;
+      if (source.hasAttribute("data-assistant-toggle")) button.setAttribute("aria-expanded", source.getAttribute("aria-expanded"));
     }
     barHeight = quickActions.offsetHeight;
+    pinAssistant(barHeight + 8);
   }
 
   function scheduleQuickActions() {
@@ -250,7 +272,7 @@
     actionObserver.observe(node,{attributes:true,attributeFilter:["class"]});
   }
   for (const node of [inputActions,optActions]) {
-    actionObserver.observe(node,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","title"]});
+    actionObserver.observe(node,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","title","aria-expanded"]});
   }
   for (const node of [...exportStatuses,change,document.getElementById("rbOpt")]) {
     actionObserver.observe(node,{childList:true,subtree:true,characterData:true});

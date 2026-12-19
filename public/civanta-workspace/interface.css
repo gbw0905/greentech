@@ -700,6 +700,12 @@ body.embedded.plant-list-open { background: transparent; }
 @media (max-width: 600px) {
   .credit-panels .prog-fields { grid-template-columns: minmax(0,1fr); }
 }
+@media (max-width: 800px) {
+  #view2 #optControls, .studio-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  #view2 #optControls { grid-template-columns: minmax(0, 1fr); }
+}
 
 .credit-tabs button { background: var(--bg); border-color: var(--line); }
 .credit-tabs button:not([aria-selected="true"]):hover { background: var(--action-soft); border-color: #bcd5e6; }
@@ -874,39 +880,10 @@ body.embedded.plant-list-open { background: transparent; }
 #view2 .ci-snapshot-target label strong { font-size: 15px; }
 #view2 .ciscale summary { font-size: 13px; }
 
-#optTabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px;
-  background: #f3f7fa;
-  overflow: visible;
-}
-#optTabs button {
-  min-height: 60px;
-  padding: 12px 10px;
-  margin: 0;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: #456276;
-  font-size: 15px;
-  line-height: 1.3;
-  white-space: normal;
-  text-align: center;
-}
-#optTabs button:hover:not(.active) { background: #e4eef5; color: var(--action-blue); }
-#optTabs button.active {
-  background: var(--action-blue);
-  border-color: var(--action-blue);
-  color: #fff;
-  box-shadow: 0 2px 5px #123b5a20;
-}
 @media (max-width: 760px) {
   #view2 .ci-snapshot-target { padding: 10px 0 0; }
 }
 @media (max-width: 540px) {
-  #optTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #optTabs button { min-height: 52px; padding: 10px 8px; font-size: 14px; }
   #view2 .ci-snapshot-value { padding: 8px 0 0; border-inline-start: 0; border-top: 1px solid var(--line); }
 }
 
@@ -1000,8 +977,6 @@ body.embedded.plant-list-open { background: transparent; }
 /* Optimization Studio: focused analytical views, shared live scenario metrics. */
 #view2 .optimization-studio{margin-top:18px;min-width:0}
 #view2 .studio-tabs{min-width:0;overflow:hidden}
-#view2 #optTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;background:var(--bg)}
-#view2 #optTabs button{min-height:48px;padding:8px;font-size:14px;border-radius:8px}
 #view2 .studio-tabs .tabpane{padding:clamp(16px,2.5vw,28px)}
 #view2 #pane-builder .levers{border:0;padding:0;background:transparent;box-shadow:none;position:static}
 #view2 #pane-builder .levers>h3,#view2 #pane-builder .levers>.sub{display:none}
@@ -1026,15 +1001,12 @@ body.embedded.plant-list-open { background: transparent; }
 .studio-summary-table td,.studio-summary-table th{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
 #view2 .optimization-studio [hidden]{display:none!important}
 #view2 #ciStackedComparison table{display:table}
-@media(max-width:800px){#view2 #optTabs{display:flex;overflow-x:auto}#view2 #optTabs button{flex:0 0 auto;white-space:nowrap}#view2 #optControls,.studio-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#view2 #optControls{grid-template-columns:1fr}.studio-bar-row,.studio-ranking-row{grid-template-columns:95px minmax(0,1fr) auto;gap:6px;font-size:11px}}
 
 /* Four distinct optimization modules. */
-#view2 #optTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 #view2 #pane-builder #ciStackedComparison svg{max-height:300px}
 #view2 #pane-builder #ciStackedComparison table{display:table}
 #studioReductionInsight{margin-top:16px}
-@media(max-width:800px){#view2 #optTabs{display:flex;overflow-x:auto}}
 
 /* Live CI target status: lower is better, including negative CI. */
 #view2 .resultbar[data-target-status="met"],.studio-target-status[data-target-status="met"]{--target-ink:#166534;--target-bg:#ECFDF3;--target-border:#86C9A4}
@@ -1049,4 +1021,30 @@ body.embedded.plant-list-open { background: transparent; }
 
 #view2 :is(.ci-snapshot-metric strong,.lever-pct,.studio-summary-grid strong),table,input[type="number"]{font-variant-numeric:tabular-nums}
 #view2 :is(h2,h3,.lever-top b,.ci-snapshot-metric strong,.lever-pct){font-weight:600}
-#view2 #optTabs button{font-weight:500}
+
+#optTabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 10px; }
+#view2 .studio-tabs { background: transparent; border: 0; box-shadow: none; }
+#view2 .studio-tabs .tabpane { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+#creditTopActions .credit-actions { margin: 0 0 0 auto; justify-content: flex-end; }
+#creditTopActions .credit-actions button { min-width: 0; }
+#creditTopActions .credit-actions:not(:has(button:not([hidden]))) { display: none; }
+
+@media (max-width: 600px) {
+  #optTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #creditTopActions .credit-actions { margin-inline-start: 0; justify-content: flex-start; }
+}
+
+.ci-results-dialog:not([open]) { display: none; }
+.ci-results-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100vw - 24px));
+  padding: 0;
+  overflow: hidden;
+}
+.ci-results-header, .ci-results-footer { flex: 0 0 auto; display: flex; align-items: center; padding: 14px 20px; }
+.ci-results-header { justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+.ci-results-header h2 { margin: 0; font-size: clamp(18px, 2.2vw, 24px); }
+.ci-results-footer { justify-content: flex-end; border-top: 1px solid var(--line); }
+#ciResultDialogBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; }
+#ciResultDialogBody .metric { margin-bottom: 12px; }
