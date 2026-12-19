@@ -2,6 +2,7 @@
 function buildFullCivantaReport(run) {
  const {plant, baseline:b, settings, inputs, allocation:a, controls, labels, target, finance, credit} = run;
  const farm = b.kind === 'dairy';
+ const esaf = isEsaf(b.path);
  const screeningLcfs = hasScreeningLcfs(b.path.fuel);
  const legacy = !farm && inputs._mode === 'legacy';
  const mode = farm || legacy ? 'none' : a.method;
@@ -79,12 +80,12 @@ function buildFullCivantaReport(run) {
  add(I,null,['Input origin',inputs._example ? 'Includes illustrative data loaded in the form' : 'Facility entries or documented values']);
  const groups = farm ? run.dairySections : [
   ['Production',['volume','lhv']],
-  ['Upstream inventory',[legacy?'fixed':'upstream','upMethod','cropYield','feedRate',...upstreamMaterials.flatMap(([k])=>[k,k+'Ef'])]],
+  ['Upstream inventory',esaf?esafUpstreamKeys:[legacy?'fixed':'upstream','upMethod','cropYield','feedRate',...upstreamMaterials.flatMap(([k])=>[k,k+'Ef'])]],
   ['Feedstock transportation',['km','kg',...upstreamLegs.flat()]],
-  ['Process energy',['ng','kwh',...energyMeta]],
+  ['Process energy',['ng','kwh',...energyMeta,...(esaf?esafPowerKeys:[])]],
   ['Chemicals & fugitives',downstreamGroups[0][2].flat()],
   ['Fuel distribution',downstreamGroups[1][2].flat()],
-  ['End use',['exhaustVehicle',...downstreamGroups[2][2].flat()]]
+  ['End use',esaf?esafEndKeys:['exhaustVehicle',...downstreamGroups[2][2].flat()]]
  ];
  for (const [heading,keys] of groups) {
   section(I,heading);
@@ -92,7 +93,7 @@ function buildFullCivantaReport(run) {
    if (key === 'lhv' && !run.measuredLhv) continue;
    const value = legacy && ['chemicals','distribution','endUse'].includes(key) ? null : inputs[key];
    const [label,unit] = run.fieldLabels[key] || inventoryDetails.find(row=>row[0]===key)?.slice(1) || [key,''];
-   input(I,key,label,value,key==='volume'?b.unit+'/year':unit,key==='exhaustVehicle'?exhaustVehicles.slice(1).map((name,j)=>(j+1)+' = '+name).join('; '):undefined);
+   input(I,key,esaf&&key==='kwh'?'Synthesis, upgrading & auxiliary electricity':label,value,key==='volume'?b.unit+'/year':esaf&&key==='kwh'?'kWh/MJ e-SAF':unit,key==='exhaustVehicle'?exhaustVehicles.slice(1).map((name,j)=>(j+1)+' = '+name).join('; '):undefined);
    if(key==='exhaustVehicle') add(I,null,['Selected application',formula('IFERROR(CHOOSE('+i(key)+','+exhaustVehicles.slice(1).map(name=>'"'+name+'"').join(',')+'),"Not selected")',exhaustVehicles[value]||'Not selected')]);
   }
  }
@@ -111,21 +112,21 @@ function buildFullCivantaReport(run) {
    ['mmbtu','Energy conversion',1055.05585,'MJ/MMBtu'],
    ['delivered','Delivered gas LHV/HHV',930/1030,'ratio'],
    ['ngBasis','Process natural gas LHV/HHV',.903,'ratio'],
-   ['gasfactor','Process natural gas factor',63,'g CO₂e/MJ'],
+   ['gasfactor','Process natural gas factor',inputs.gasfactor??63,'g CO₂e/MJ LHV'],
    ['ch4Gwp','Methane warming potential',25,'g CO₂e/g CH₄'],
    ['ch4Mass','Methane density at LOP reference conditions',.68,'kg/m³'],
    ['ch4Scf','Methane mass at standard conditions',.0192,'kg/scf'],
    ['flareSlip','Flare slip',.02,'fraction'],
    ['dieselFactor','Diesel factor',12308,'g CO₂e/US gal'],
    ['pipeFactor','Pipeline delivery factor',.0038875,'g CO₂e/MJ-mile']
-  ]) input(F,key,label,value,unit,'CIVanta dairy screening model constant');
-  linked(F,'grid','Grid factor',i('grid'),inputs.grid,'g CO₂e/kWh','Farm input');
+  ]) input(F,key,label,value,unit,key==='gasfactor'?(inputs.gasReference||'CIVanta dairy screening default / manual entry'):'CIVanta dairy screening model constant');
+  linked(F,'grid','Grid factor',i('grid'),inputs.grid,'g CO₂e/kWh',inputs.powerReference||'Farm input');
  } else {
   if (run.measuredLhv) linked(F,'energy','Fuel energy per unit',i('lhv'),b.path.energy,'MJ/'+b.unit,run.energySource);
   else input(F,'energy','Fuel energy per unit',b.path.energy,'MJ/'+b.unit,run.energySource);
   for (const [key,label,unit,active] of [
    ['gasfactor','Natural gas emission factor','g CO₂e/MJ gas',inputs.ng>0],
-   ['grid','Grid emissions factor','g CO₂e/kWh',inputs.kwh>0],
+   ['grid','Grid emissions factor','g CO₂e/kWh',(esaf?esafPower(inputs):inputs.kwh)>0],
    ['truckfactor','Truck freight emissions factor','g CO₂e/t-km',inputs.km>0&&inputs.kg>0]
   ]) input(F,key,label,inputs[key],unit,active?'Applied facility factor':inputs[key]==null?'Not required for this run':'Entered; activity is zero');
   input(F,'railReduction','Screening rail reduction at 100%',.78,'fraction','CIVanta optimizer coefficient');
@@ -191,7 +192,7 @@ function buildFullCivantaReport(run) {
  section(A,'Stage-specific burdens');
  add(A,null,['Stage','Treatment','Gross CI','Fuel share','Attributed CI','Adjustment','', 'Notes'],{0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1});
  const sharedKeys = farm || legacy ? [] : sharedStages;
- for (const key of [...(farm?Object.keys(b.parts):[...sharedStages,'Fuel distribution','End use'])]) {
+ for (const key of [...(farm?Object.keys(b.parts):[...sharedStages,'Fuel distribution','End use',...(esaf?['Feedstock-derived process CO₂','Captured carbon uptake']:[])])]) {
   const shared = sharedKeys.includes(key) && a.scope.includes(key);
   add(A,key,[key,shared?'Shared':'Fuel-only',null,null,null,null,null,sharedKeys.includes(key)?'Choose Shared only with a documented gross inventory.':'Fuel-specific or separate pathway accounting.'],{1:sharedKeys.includes(key)?2:0,2:4,3:69,4:4,5:4});
  }
@@ -207,7 +208,19 @@ function buildFullCivantaReport(run) {
  const valid=key=>'AND(ISNUMBER('+i(key)+'),'+i(key)+'>=0)';
  const any=keys=>'OR('+keys.map(present).join(',')+')';
  const complete=keys=>'AND('+keys.map(valid).join(',')+')';
+ const esafPowerExpr=()=> '('+i('esafH2Kg')+'*'+i('esafH2Power')+'+'+i('esafCo2Kg')+'*'+i('esafCo2Power')+'+'+i('kwh')+')';
+ const esafSourceValid=()=> 'AND('+esafTextKeys.map(k=>'LEN(TRIM('+i(k)+'))>0').join(',')+','+i('esafH2Kg')+'>0,'+i('esafCo2Kg')+'>0)';
+ const esafAvailable=()=> 'MAX(0,'+i('esafCo2Kg')+'*1000-'+i('esafCoproductCo2')+')';
+ const esafEvidence=()=> 'AND(ISTEXT('+i('esafCreditEvidence')+'),LEN(TRIM('+i('esafCreditEvidence')+'))>0)';
+ const esafEndValid=()=> 'AND('+complete(['esafCombustion','esafProcessCo2','esafCoproductCo2','esafNonCo2','esafCarbonSource','esafCarbonMode'])+','+i('esafCombustion')+'>0,ABS('+i('esafCo2Kg')+'*1000-'+i('esafCombustion')+'-'+i('esafProcessCo2')+'-'+i('esafCoproductCo2')+')<='+esafCarbonBalanceTolerance+',OR('+[1,2,3,4].map(n=>i('esafCarbonSource')+'='+n).join(',')+'),OR('+i('esafCarbonMode')+'=1,AND('+i('esafCarbonMode')+'=2,'+i('esafCarbonSource')+'=1,'+esafEvidence()+'),AND('+i('esafCarbonMode')+'=3,'+i('esafCarbonSource')+'<=3,'+esafEvidence()+','+valid('esafCredit')+','+i('esafCredit')+'<=MIN('+esafAvailable()+','+i('esafCombustion')+'))))';
+ const esafUpstreamExpr=()=> 'IF(AND('+complete(['esafH2Kg','esafH2Ef','esafCo2Kg','esafCo2Ef','upstream'])+','+esafSourceValid()+'),'+i('esafH2Kg')+'*'+i('esafH2Ef')+'+'+i('esafCo2Kg')+'*'+i('esafCo2Ef')+'+'+i('upstream')+',"")';
+ const esafElectricityExpr=()=> 'IF(AND('+complete(['esafH2Kg','esafH2Power','esafCo2Kg','esafCo2Power','kwh'])+',ISNUMBER('+f('grid')+'),'+f('grid')+'>=0),'+esafPowerExpr()+'*'+f('grid')+',"")';
+ const esafEndExpr=()=> 'IF('+esafEndValid()+','+i('esafCombustion')+'+'+i('esafNonCo2')+',"")';
+ const esafProcessExpr=()=> 'IF('+esafEndValid()+','+i('esafProcessCo2')+',"")';
+ const esafCreditExpr=()=> 'IF('+esafEndValid()+',IF('+i('esafCarbonMode')+'=1,0,IF('+i('esafCarbonMode')+'=2,-MIN('+esafAvailable()+','+i('esafCombustion')+'+'+i('esafProcessCo2')+'),-'+i('esafCredit')+')),"")';
+ const esafFreightExpr=()=> 'IF('+any(upstreamLegs.flat())+','+upstreamLegs.map(keys=>'IF('+any(keys)+','+i(keys[1])+'*'+i(keys[2])+'/1000,0)').join('+')+','+i('kg')+'*'+i('km')+'/1000)';
  const stageValid=index=>{
+  if(esaf&&index===2)return esafEndValid();
   const groups=downstreamGroups[index][2],old=downstreamGroups[index][1];
   const oldValid='OR(ISBLANK('+i(old)+'),'+valid(old)+')';
   const active=index===2?'AND('+complete(downstreamKeys(index))+','+i('exhaustVehicle')+'>=1,'+i('exhaustVehicle')+'<='+ (exhaustVehicles.length-1)+',INT('+i('exhaustVehicle')+')='+i('exhaustVehicle')+','+i('exhaustEnergy')+'>0)'
@@ -236,13 +249,14 @@ function buildFullCivantaReport(run) {
   return 'IF('+any(upstreamLegs.flat())+',IF(AND('+checks+'),'+sum+',""),'+transport+')';
  };
  const stageCells = farm ? dairyWorkbookStages() : [
-  ['Upstream','Upstream supply',legacy?'IF('+t('fixed')+','+i('fixed')+',"")':upstreamExpr(),'Scope not assigned'],
+  ['Upstream','Upstream supply',esaf?esafUpstreamExpr():legacy?'IF('+t('fixed')+','+i('fixed')+',"")':upstreamExpr(),'Scope not assigned'],
   ['Transport','Feedstock transport',multiTransport(),'Scope 3'],
   ['Process heat','Process energy',usedFactor('ng','gasfactor'),'Scope 1'],
-  ['Electricity','Process energy',usedFactor('kwh','grid'),'Scope 2'],
+  ['Electricity','Process energy',esaf?esafElectricityExpr():usedFactor('kwh','grid'),'Scope 2'],
   ['Chemicals and fugitives','Chemicals & fugitives',legacy?'""':downstreamExpr(0),'Scope not assigned'],
   ['Fuel distribution','Fuel distribution',legacy?'""':downstreamExpr(1),'Scope 3'],
-  ['End use','Tailpipe & end use',legacy?'""':downstreamExpr(2),'Scope 3']
+  ['End use','Tailpipe & end use',esaf?esafEndExpr():legacy?'""':downstreamExpr(2),'Scope 3'],
+  ...(esaf?[['Feedstock-derived process CO₂','Carbon balance',esafProcessExpr(),'Scope 1'],['Captured carbon uptake','Carbon balance',esafCreditExpr(),'Lifecycle adjustment']]:[])
  ];
  function dairyWorkbookStages() {
   const energy = '('+i('injected')+'*'+f('mmbtu')+'*'+f('delivered')+')';
@@ -563,11 +577,11 @@ function buildFullCivantaReport(run) {
   const pct=k=>controls.includes(k)?opt(key,controls.indexOf(k)+1)+'/100':'0';
   const capital=controls.map(k=>e(k)+'*'+pct(k)).join('+');
   const fixed=controls.map(k=>ref(E,k,2)+'*'+pct(k)).join('+');
-  const power=(farm?i('electricity')+'*12/'+i('months'):i('kwh')+'*'+c('energy'))+'*'+pct('power')+'*'+e('ppa');
+  const power=(farm?i('electricity')+'*12/'+i('months'):(esaf?esafPowerExpr():i('kwh'))+'*'+c('energy'))+'*'+pct('power')+'*'+e('ppa');
   const gas=(farm?i('naturalGas')+'*'+f('mmbtu')+'*12/'+i('months')+'*'+pct('gas'):
    i('ng')+'*'+c('energy')+'*(1-(1-'+pct('heat')+')*(1-'+pct('tuning')+'))')+'*'+e('gasPrice');
   const transport=farm?i('pipe')+'*'+c('energy')+'*'+pct('demand')+'*'+e('pipeCost'):
-   i('kg')+'/1000*'+i('km')+'*'+c('energy')+'*'+pct('rail')+'*'+e('railCost');
+   (esaf?esafFreightExpr():i('kg')+'/1000*'+i('km'))+'*'+c('energy')+'*'+pct('rail')+'*'+e('railCost');
   const capRecovery='IF('+e('rate')+'=0,1/'+e('life')+',('+e('rate')+'/100)/(1-(1+'+e('rate')+'/100)^(-'+e('life')+')))';
   const noCredit=e('share')+'=0';
   add(E,key,[label,
@@ -766,6 +780,14 @@ function buildFullCivantaReport(run) {
   ['Reference factors','See Global factor library and Emission factors','Facility overrides are recorded on the applied sheet'],
   ['Chemicals & fugitives','kg input/MJ × documented g CO₂e/kg; fossil CO₂ kg/MJ × 1000','Exclude overlap with upstream and utilities'],
   ['Fuel distribution','Sum km × kg finished fuel/MJ × g CO₂e/tonne-km / 1000','Use mode-specific factors and actual transported mass per leg'],
+  ...(esaf?[
+   ['e-SAF upstream','H₂ and captured CO₂ mass × supplier factors + other upstream CI','Exclude separately modeled site electricity, heat, freight, and carbon credit'],
+   ['e-SAF power','H₂ mass × electrolysis kWh/kg + CO₂ mass × capture kWh/kg + synthesis kWh/MJ','Total kWh/MJ × consumption-weighted electricity factor'],
+   ['e-SAF carbon balance','Net captured CO₂ input × 1000 = gross fuel combustion CO₂ + feedstock-derived process CO₂ released + carbon exported in other outputs (g CO₂ mass-equivalent/MJ)','Reconciles within 0.01 g/MJ; do not count the same process carbon in fugitives.'],
+   ['e-SAF carbon accounting','Gross combustion and process CO₂ shown separately; documented DAC adjustment offsets returned atmospheric carbon up to supplied carbon net of exports. Other methods permit only documented retained carbon; no adjustment for unverified sources.','Physical screening balance, not a regulatory certification. No permanent sequestration claim.'],
+   ['PEM reference','https://www.energy.gov/cmei/fuels/technical-targets-proton-exchange-membrane-electrolysis','55 kWh/kg H₂ example; not a facility default'],
+   ['RFNBO methodology reference','https://eur-lex.europa.eu/eli/reg_del/2023/1185/oj','Separate eligibility verification required; this is not an RFNBO compliance tool']
+  ]:[]),
   ['End use','(fossil CO₂ + CH₄ × GWP + N₂O × GWP) per activity unit / MJ per same unit','User-supplied vehicle-specific factors; biogenic CO₂ excluded, subject to program boundary']
  ]) add(M,null,row);
  title(P,'Copyright, permitted use and data protection',['Topic','Guidelines']);

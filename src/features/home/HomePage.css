@@ -37,3 +37,11 @@
     min-width: 0;
   }
 }
+
+/* GBW brand blue on homepage light-surface section headings. Preserve white
+   text on photographic cards and semantic statuses within data displays. */
+[data-home="true"] main :is(h2, h3):not(.industry-copy h3),
+[data-home="true"] main :is(h2, h3):not(.industry-copy h3) > span,
+[data-home="true"] main .intelligence-item h3 button {
+  color: var(--home-logo-blue);
+}
