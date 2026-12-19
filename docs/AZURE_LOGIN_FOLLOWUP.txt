@@ -1,0 +1,63 @@
+AZURE / MICROSOFT LOGIN FOLLOW-UP — Global Bioenergy Watch
+Last updated: 2026-12-14
+
+======================================================================
+PROBLEM
+======================================================================
+Client reports "Continue with Microsoft" does not log them in, even though
+Supabase shows the Azure provider as ENABLED
+(project global-bioenergy-watch-dev, ref xfjdhwclzsvyykgglvep).
+
+======================================================================
+CODE FIX (needs deploy)
+======================================================================
+- src/features/auth/components/AuthPage.tsx -> Microsoft button now requests
+  scopes: "email" (Azure omits the email claim otherwise, and Supabase rejects
+  the login with "Error getting user email from external provider").
+- src/features/admin/AdminGate.tsx -> same for the admin Microsoft button.
+- src/routes/api/auth/callback.ts -> on failure, the real error_description is
+  passed to /auth?error=... (or /admin?error=...) and logged, instead of the
+  generic "missing_code".
+
+======================================================================
+AFTER DEPLOYING — ASK THE CLIENT
+======================================================================
+[ ] Try "Continue with Microsoft" again. Does it work now?
+[ ] If not: what error message do they see on screen?
+[ ] Copy the full URL of the page they land on after it fails
+    (it now contains the real reason after ?error=...).
+[ ] Are they using a personal account (outlook.com / hotmail / live.com)
+    or a work/school account (company email)?
+[ ] If a work account: did they see an "Need admin approval" screen?
+    (their IT admin may need to consent to the app)
+
+Also check: Vercel function logs for "OAuth callback without code:".
+
+======================================================================
+CLIENT ANSWER (2026-12-14)
+======================================================================
+Microsoft page: "unauthorized_client: The client does not exist or is not
+enabled for consumers."
+=> Azure app config problem, not our code. The app registration does not
+   allow personal Microsoft accounts, or Supabase has the wrong Client ID.
+   Fix = checklist items 2 and 3 below (account types + Application ID).
+
+======================================================================
+IF STILL FAILING — AZURE / SUPABASE CHECKLIST
+======================================================================
+1. Azure portal -> App registrations -> app -> Authentication:
+   Web redirect URI exactly:
+     https://xfjdhwclzsvyykgglvep.supabase.co/auth/v1/callback
+2. Supported account types: for personal accounts it must be
+   "any organizational directory and personal Microsoft accounts".
+   In Supabase, Azure Tenant URL empty or
+     https://login.microsoftonline.com/common
+   (a specific tenant URL = only that organization's users can sign in).
+3. Supabase "Application (client) ID" must be the app's Application
+   (client) ID from the Overview page (not Object ID / Directory ID).
+   Client secret: Supabase needs the secret VALUE (not the Secret ID),
+   and it must not be expired.
+4. Supabase -> Authentication -> URL Configuration -> Redirect URLs must
+   include the production domain, e.g. https://globalbioenergywatch.org/**
+5. Confirm production on Vercel points at this same Supabase project
+   (the "-dev" one). If it uses another project, enable Azure there too.

@@ -48,6 +48,8 @@ import { Route as AlertsConfirmRouteImport } from './routes/alerts.confirm'
 import { Route as AlertsUnsubscribeRouteImport } from './routes/alerts.unsubscribe'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiCivantaAccessRouteImport } from './routes/api/civanta-access'
+import { Route as ApiCivantaAiAuditRouteImport } from './routes/api/civanta-ai-audit'
+import { Route as ApiCivantaAssistantRouteImport } from './routes/api/civanta-assistant'
 import { Route as ApiCivantaCalculationsRouteImport } from './routes/api/civanta-calculations'
 import { Route as ApiCivantaPlantsRouteImport } from './routes/api/civanta-plants'
 import { Route as ApiDocumentAnalyzeRouteImport } from './routes/api/document-analyze'
@@ -280,6 +282,16 @@ const ApiCivantaAccessRoute = ApiCivantaAccessRouteImport.update({
   path: '/api/civanta-access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCivantaAiAuditRoute = ApiCivantaAiAuditRouteImport.update({
+  id: '/api/civanta-ai-audit',
+  path: '/api/civanta-ai-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCivantaAssistantRoute = ApiCivantaAssistantRouteImport.update({
+  id: '/api/civanta-assistant',
+  path: '/api/civanta-assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCivantaCalculationsRoute = ApiCivantaCalculationsRouteImport.update({
   id: '/api/civanta-calculations',
   path: '/api/civanta-calculations',
@@ -505,6 +517,8 @@ export interface FileRoutesByFullPath {
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
   '/api/civanta-access': typeof ApiCivantaAccessRoute
+  '/api/civanta-ai-audit': typeof ApiCivantaAiAuditRoute
+  '/api/civanta-assistant': typeof ApiCivantaAssistantRoute
   '/api/civanta-calculations': typeof ApiCivantaCalculationsRoute
   '/api/civanta-plants': typeof ApiCivantaPlantsRoute
   '/api/document-analyze': typeof ApiDocumentAnalyzeRoute
@@ -580,6 +594,8 @@ export interface FileRoutesByTo {
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
   '/api/civanta-access': typeof ApiCivantaAccessRoute
+  '/api/civanta-ai-audit': typeof ApiCivantaAiAuditRoute
+  '/api/civanta-assistant': typeof ApiCivantaAssistantRoute
   '/api/civanta-calculations': typeof ApiCivantaCalculationsRoute
   '/api/civanta-plants': typeof ApiCivantaPlantsRoute
   '/api/document-analyze': typeof ApiDocumentAnalyzeRoute
@@ -657,6 +673,8 @@ export interface FileRoutesById {
   '/alerts/unsubscribe': typeof AlertsUnsubscribeRoute
   '/api/chat': typeof ApiChatRoute
   '/api/civanta-access': typeof ApiCivantaAccessRoute
+  '/api/civanta-ai-audit': typeof ApiCivantaAiAuditRoute
+  '/api/civanta-assistant': typeof ApiCivantaAssistantRoute
   '/api/civanta-calculations': typeof ApiCivantaCalculationsRoute
   '/api/civanta-plants': typeof ApiCivantaPlantsRoute
   '/api/document-analyze': typeof ApiDocumentAnalyzeRoute
@@ -736,6 +754,8 @@ export interface FileRouteTypes {
     | '/alerts/unsubscribe'
     | '/api/chat'
     | '/api/civanta-access'
+    | '/api/civanta-ai-audit'
+    | '/api/civanta-assistant'
     | '/api/civanta-calculations'
     | '/api/civanta-plants'
     | '/api/document-analyze'
@@ -811,6 +831,8 @@ export interface FileRouteTypes {
     | '/alerts/unsubscribe'
     | '/api/chat'
     | '/api/civanta-access'
+    | '/api/civanta-ai-audit'
+    | '/api/civanta-assistant'
     | '/api/civanta-calculations'
     | '/api/civanta-plants'
     | '/api/document-analyze'
@@ -887,6 +909,8 @@ export interface FileRouteTypes {
     | '/alerts/unsubscribe'
     | '/api/chat'
     | '/api/civanta-access'
+    | '/api/civanta-ai-audit'
+    | '/api/civanta-assistant'
     | '/api/civanta-calculations'
     | '/api/civanta-plants'
     | '/api/document-analyze'
@@ -959,6 +983,8 @@ export interface RootRouteChildren {
   AlertsUnsubscribeRoute: typeof AlertsUnsubscribeRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiCivantaAccessRoute: typeof ApiCivantaAccessRoute
+  ApiCivantaAiAuditRoute: typeof ApiCivantaAiAuditRoute
+  ApiCivantaAssistantRoute: typeof ApiCivantaAssistantRoute
   ApiCivantaCalculationsRoute: typeof ApiCivantaCalculationsRoute
   ApiCivantaPlantsRoute: typeof ApiCivantaPlantsRoute
   ApiDocumentAnalyzeRoute: typeof ApiDocumentAnalyzeRoute
@@ -1263,6 +1289,20 @@ declare module '@tanstack/react-router' {
       path: '/api/civanta-access'
       fullPath: '/api/civanta-access'
       preLoaderRoute: typeof ApiCivantaAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/civanta-ai-audit': {
+      id: '/api/civanta-ai-audit'
+      path: '/api/civanta-ai-audit'
+      fullPath: '/api/civanta-ai-audit'
+      preLoaderRoute: typeof ApiCivantaAiAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/civanta-assistant': {
+      id: '/api/civanta-assistant'
+      path: '/api/civanta-assistant'
+      fullPath: '/api/civanta-assistant'
+      preLoaderRoute: typeof ApiCivantaAssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/civanta-calculations': {
@@ -1618,6 +1658,8 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsUnsubscribeRoute: AlertsUnsubscribeRoute,
   ApiChatRoute: ApiChatRoute,
   ApiCivantaAccessRoute: ApiCivantaAccessRoute,
+  ApiCivantaAiAuditRoute: ApiCivantaAiAuditRoute,
+  ApiCivantaAssistantRoute: ApiCivantaAssistantRoute,
   ApiCivantaCalculationsRoute: ApiCivantaCalculationsRoute,
   ApiCivantaPlantsRoute: ApiCivantaPlantsRoute,
   ApiDocumentAnalyzeRoute: ApiDocumentAnalyzeRoute,
