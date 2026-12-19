@@ -24,6 +24,34 @@
   const answer = (text, from) => ({ text, from });
   const currentProgram = () => document.querySelector("#view3 .credit-tabs [aria-selected='true']").textContent.trim();
 
+  function missingFields() {
+    const form = document.querySelector("#view1 :is(#genericForm, #dairyForm):not(.hide)");
+    return [...(form?.querySelectorAll("[data-key][aria-required='true']") || [])]
+      .filter(field => !field.disabled && field.getClientRects().length)
+      .filter(field => !field.value.trim() || !field.validity.valid)
+      .map(field => field.labels?.[0]?.querySelector(".label")?.textContent.trim().replace(/\s*\*$/, "") || "Required field");
+  }
+
+  // Snapshot of what the user sees, sent with AI questions so answers use their actual numbers.
+  function calculationContext() {
+    const finite = Number.isFinite;
+    const result = stage === 2 && baseline ? scenario(optim) : null;
+    return {
+      stage: ["", "inventory", "optimization", "credits"][stage],
+      pathway: (baseline?.path?.name || CATALOG.find(item => item.id === sel.id)?.name || "").slice(0, 200),
+      baseline: baseline && finite(baseline.ci) ? {
+        ci: baseline.ci,
+        parts: Object.fromEntries(Object.entries(baseline.parts)
+          .filter(([, value]) => finite(value)).slice(0, 40)
+          .map(([key, value]) => [key.slice(0, 120), value])),
+      } : null,
+      scenario: result && finite(result.ci)
+        ? { ci: result.ci, target: finite(optimizationTarget) ? optimizationTarget : null } : null,
+      program: stage === 3 ? currentProgram().slice(0, 200) : null,
+      missingFields: stage === 1 ? missingFields().slice(0, 20).map(name => name.slice(0, 200)) : [],
+    };
+  }
+
   function inventoryAnswer(action) {
     if (action === 2) {
       const lines = baseline && Object.entries(baseline.parts)
@@ -43,14 +71,9 @@
       const driver = largest && `\nLargest contribution by magnitude: ${largest[0]} (${ci(largest[1])}).`;
       return answer(`Baseline CI is ${ci(baseline.ci)}.${driver || ""}`, "Lifecycle assessment results");
     }
-    const form = document.querySelector("#view1 :is(#genericForm, #dairyForm):not(.hide)");
-    const fields = [...(form?.querySelectorAll("[data-key][aria-required='true']") || [])]
-      .filter(field => !field.disabled && field.getClientRects().length);
-    const missing = fields.filter(field => !field.value.trim() || !field.validity.valid);
+    const missing = missingFields();
     if (missing.length) {
-      const names = missing.slice(0, 3).map(field =>
-        field.labels?.[0]?.querySelector(".label")?.textContent.trim().replace(/\s*\*$/, "") || "Required field",
-      );
+      const names = missing.slice(0, 3);
       const more = missing.length > 3 ? ` and ${missing.length - 3} more` : "";
       return answer(`Review ${names.join(", ")}${more}. Check the units shown beside each field.`, "Current inventory section");
     }
@@ -147,6 +170,7 @@
     }
     messages.append(bubble);
     messages.scrollTop = messages.scrollHeight;
+    return bubble;
   }
 
   function distanceProposal(text) {
@@ -171,11 +195,17 @@
     };
   }
 
-  function respond(text) {
+  // Suggestion buttons and distance commands are answered locally: exact numbers and reviewable edits.
+  function instantAnswer(text) {
     const suggestion = stages[stage].findIndex(label => label.toLowerCase() === text.toLowerCase());
     if (suggestion >= 0) return getAnswer[stage](suggestion);
-    const proposal = distanceProposal(text);
-    if (proposal) return proposal;
+    return distanceProposal(text);
+  }
+
+  // Built-in answers, also the fallback when the AI assistant is unavailable.
+  function respond(text) {
+    const instant = instantAnswer(text);
+    if (instant) return instant;
     if (/calculation trace|breakdown|অবদান/i.test(text)) return inventoryAnswer(2);
     if (/explain my ci|my baseline|আমার সিআই/i.test(text)) return inventoryAnswer(1);
     const meaning = glossary.find(([term]) => term.test(text));
@@ -189,9 +219,61 @@
     return answer("I can explain CIVanta terms such as feedstock, emission factor, and fugitive emissions, or help check the current calculation. Which term or field should we look at?");
   }
 
-  function submit(text) {
+  const history = [];
+  const send = form.querySelector(".assistant-send");
+  let busy = false;
+  let conversation = 0;
+
+  async function askAssistant(text) {
+    const response = await fetch("/api/civanta-assistant", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: text, history, context: calculationContext() }),
+      signal: AbortSignal.timeout(35000),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || typeof body.answer !== "string") {
+      throw Object.assign(new Error(body.error || ""), { status: response.status });
+    }
+    return body.answer;
+  }
+
+  async function submit(text) {
     addMessage("You", { text });
-    addMessage("CIVanta", respond(text));
+    const instant = instantAnswer(text);
+    if (instant) {
+      addMessage("CIVanta", instant);
+      return;
+    }
+    const turn = conversation;
+    busy = true;
+    send.disabled = true;
+    const pending = addMessage("CIVanta", answer("Thinking…"));
+    pending.setAttribute("aria-busy", "true");
+    let result;
+    try {
+      const reply = await askAssistant(text);
+      history.push({ question: text, answer: reply.slice(0, 2000) });
+      if (history.length > 4) history.shift();
+      result = answer(reply, "CIVanta Assistant · AI-generated, check against your inputs");
+    } catch (error) {
+      result = respond(text);
+      if (turn === conversation) {
+        composerStatus.textContent = error.status === 401
+          ? "Sign in with CIVanta Pro to get AI answers. Showing a built-in answer."
+          : error.status === 403 ? "AI answers are a CIVanta Pro feature. Showing a built-in answer."
+          : error.status === 429 ? error.message
+          : "The AI assistant is unavailable. Showing a built-in answer.";
+      }
+    } finally {
+      busy = false;
+      send.disabled = false;
+    }
+    if (turn !== conversation) return;
+    pending.remove();
+    addMessage("CIVanta", result);
   }
 
   function sync() {
@@ -274,12 +356,14 @@
   form.addEventListener("submit", event => {
     event.preventDefault();
     const text = question.value.trim();
-    if (!text || panel.hidden) return;
-    submit(text);
+    if (!text || panel.hidden || busy) return;
+    void submit(text);
     question.value = "";
     composerStatus.textContent = "";
   });
   document.getElementById("backToPlants").addEventListener("click", () => {
+    conversation++;
+    history.length = 0;
     messages.replaceChildren();
     question.value = "";
     composerStatus.textContent = "";
