@@ -28,7 +28,6 @@ function CivantaPage() {
   const quickActionsHost = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(720);
   const [demoOpen, setDemoOpen] = useState(false);
-  const [introDismissed, setIntroDismissed] = useState(false);
   const demoDialog = useRef<HTMLDialogElement>(null);
   const [workspaceState, setWorkspaceState] = useState<WorkspaceState>("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -87,6 +86,18 @@ function CivantaPage() {
         if (!document || document.readyState === "complete") setWorkspaceState("error");
         return;
       }
+      const addPlant = document.getElementById("openPlantForm");
+      if (addPlant && !document.getElementById("civantaWatchDemo")) {
+        const button = document.createElement("button");
+        button.id = "civantaWatchDemo";
+        button.type = "button";
+        button.className = "secondary";
+        button.textContent = "▶ Watch demo";
+        button.setAttribute("aria-haspopup", "dialog");
+        button.style.cssText = "white-space:nowrap;border:1px solid #176B4A;color:#176B4A;background:#fff;";
+        button.addEventListener("click", () => setDemoOpen(true));
+        addPlant.before(button);
+      }
       measure();
       syncPortfolio();
       observer.observe(body);
@@ -131,6 +142,7 @@ function CivantaPage() {
     return () => {
       observer.disconnect();
       portfolioObserver.disconnect();
+      workspace.contentDocument?.getElementById("civantaWatchDemo")?.remove();
       workspace.removeEventListener("load", observeWorkspace);
       window.removeEventListener("message", receiveWorkspaceMessage);
     };
@@ -160,54 +172,14 @@ function CivantaPage() {
     >
       <div ref={quickActionsHost} data-civanta-actions-host />
       {workspaceState === "portfolio" && (
-        <section
-          aria-label="CIvanta product introduction"
-          className="mx-auto my-4 w-[min(var(--site-content-width),calc(100%_-_2_*_var(--site-gutter)))] rounded-xl border bg-background p-4 sm:p-6"
-        >
-          {introDismissed ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button type="button" className="text-sm underline" onClick={() => setIntroDismissed(false)}>
-                Show product introduction
-              </button>
-              <button type="button" className="rounded-lg border px-4 py-2 text-sm font-semibold text-[#176B4A]" onClick={() => setDemoOpen(true)}>
-                Watch demo
-              </button>
-            </div>
-          ) : (
-            <div className="grid items-center gap-6 md:grid-cols-2">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#176B4A]">Global Bioenergy Watch</p>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#173e59] sm:text-4xl">CIvanta</h2>
-                <p className="mt-2 text-lg font-medium text-[#173e59]">Carbon intelligence, simplified.</p>
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-                  Calculate carbon intensity, analyze lifecycle emissions and optimize fuel pathways.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <button type="button" className="rounded-lg bg-[#176B4A] px-4 py-2.5 text-sm font-semibold text-white" onClick={() => { setIntroDismissed(true); frame.current?.scrollIntoView({ block: "start" }); }}>
-                    Launch workspace
-                  </button>
-                  <button type="button" className="rounded-lg border border-[#176B4A] px-4 py-2.5 text-sm font-semibold text-[#176B4A]" onClick={() => setDemoOpen(true)}>
-                    Watch demo
-                  </button>
-                </div>
-              </div>
-              <button type="button" aria-label="Play CIvanta product demonstration" onClick={() => setDemoOpen(true)} className="group relative aspect-video w-full overflow-hidden rounded-lg bg-[#173e59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                <img src="https://i.ytimg.com/vi/3kcQ6U87vSQ/hqdefault.jpg" alt="" loading="lazy" className="h-full w-full object-cover" />
-                <span className="absolute inset-0 bg-black/20 group-hover:bg-black/30" />
-                <span className="absolute left-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-[#176B4A]" aria-hidden="true">▶</span>
-                <span className="absolute bottom-3 left-3 rounded bg-black/70 px-2 py-1 text-xs text-white">CIvanta product demonstration</span>
-              </button>
-            </div>
-          )}
-          <dialog ref={demoDialog} aria-labelledby="civanta-video-title" onClose={() => setDemoOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setDemoOpen(false); }} className="m-auto w-[calc(100%-2rem)] max-w-5xl rounded-xl border bg-background p-4 text-foreground shadow-xl backdrop:bg-black/70 sm:p-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 id="civanta-video-title" className="text-lg font-semibold">CIvanta product demonstration</h2>
-              <button type="button" autoFocus aria-label="Close video" className="rounded-md border px-3 py-1 text-xl" onClick={() => setDemoOpen(false)}>×</button>
-            </div>
-            {demoOpen && <iframe className="aspect-video w-full rounded-lg border-0" src="https://www.youtube-nocookie.com/embed/3kcQ6U87vSQ" title="CIvanta product demonstration" referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}
-            <a href="https://www.youtube.com/watch?v=3kcQ6U87vSQ" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm underline">Watch on YouTube</a>
-          </dialog>
-        </section>
+      <dialog ref={demoDialog} aria-labelledby="civanta-video-title" onClose={() => setDemoOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setDemoOpen(false); }} className="m-auto w-[calc(100%-2rem)] max-w-5xl rounded-xl border bg-background p-4 text-foreground shadow-xl backdrop:bg-black/70 sm:p-6">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 id="civanta-video-title" className="text-lg font-semibold">CIvanta product demonstration</h2>
+          <button type="button" autoFocus aria-label="Close video" className="rounded-md border px-3 py-1 text-xl" onClick={() => setDemoOpen(false)}>×</button>
+        </div>
+        {demoOpen && <iframe className="aspect-video w-full rounded-lg border-0" src="https://www.youtube-nocookie.com/embed/3kcQ6U87vSQ" title="CIvanta product demonstration" referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}
+        <a href="https://www.youtube.com/watch?v=3kcQ6U87vSQ" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm underline">Watch on YouTube</a>
+      </dialog>
       )}
       {!ready && (
         <div className="civanta-workspace-status">
