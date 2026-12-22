@@ -60,11 +60,11 @@ export interface InputCheck {
 const ALLOWED_GAP_DAYS = 3;
 const DAY_MS = 86_400_000;
 /** Longer records are summaries, whose days are too uneven to split at the period's edge. */
-const MAX_BILL_DAYS = 62;
+export const MAX_BILL_DAYS = 62;
 /** A month this many times above or below the middle month is worth a second look. */
 const UNUSUAL_FACTOR = 3;
 
-const toDay = (date: string) => Math.round(Date.parse(`${date}T00:00:00Z`) / DAY_MS);
+export const toDay = (date: string) => Math.round(Date.parse(`${date}T00:00:00Z`) / DAY_MS);
 
 export function periodMonths(start: string, end: string): string[] {
   const months: string[] = [];
@@ -83,10 +83,11 @@ export function periodMonths(start: string, end: string): string[] {
   }
 }
 
-const days = (record: InspectorRecord) => toDay(record.periodEnd) - toDay(record.periodStart) + 1;
+export const days = (record: InspectorRecord) =>
+  toDay(record.periodEnd) - toDay(record.periodStart) + 1;
 
 /** Days a record shares with a span given in day numbers. */
-const daysWithin = (record: InspectorRecord, from: number, to: number) =>
+export const daysWithin = (record: InspectorRecord, from: number, to: number) =>
   Math.max(
     0,
     Math.min(to, toDay(record.periodEnd)) - Math.max(from, toDay(record.periodStart)) + 1,

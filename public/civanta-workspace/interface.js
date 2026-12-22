@@ -160,7 +160,7 @@
     const label = source.cloneNode(true);
     label.querySelectorAll('.civanta-pro-badge').forEach(badge => badge.remove());
     button.textContent = source.dataset.quickLabel || label.textContent.trim();
-    if (source.matches('[data-go="2"], [data-go="3"], #goOptimize, [data-download-excel]')) civantaPro.decorate(button);
+    if (source.matches('[data-go="2"], [data-go="3"], #goOptimize, #fillFromDocuments, [data-download-excel]')) civantaPro.decorate(button);
     button.toggleAttribute("data-primary", source.classList.contains("primary"));
     button.onclick = () => {
       const isRun = source.id === "runButton";

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type FileUIPart, type UIMessage } from "ai";
 import { ArrowUp, ImagePlus, Leaf, Newspaper, Plane, Scale, Square, X } from "lucide-react";
@@ -29,7 +30,10 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { fitImages, MAX_IMAGES, prepareImage } from "../images";
 import { plainMath } from "../plain-math";
+import { FREE_QUESTIONS } from "../questions";
+import { useQuestionLimit } from "../hooks/useQuestionLimit";
 import assistantMark from "@/assets/logo-mark.webp";
+import "./AssistantGate.css";
 
 const SUGGESTIONS = [
   "What does Indonesia's biodiesel mandate require in 2026?",
@@ -81,11 +85,13 @@ export function AssistantChat({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scroll = useRef<StickToBottomContext>(null);
 
+  const limit = useQuestionLimit();
   const { messages, sendMessage, status, error, stop } = useChat({
     id: chatId,
     messages: initialMessages,
     transport: compact ? dockTransport : transport,
     onFinish: () => onActivity?.(),
+    onError: () => limit.giveBack(),
   });
 
   const busy = status === "submitted" || status === "streaming";
@@ -97,14 +103,14 @@ export function AssistantChat({
   const send = useCallback(
     (text: string, files: FileUIPart[] = []) => {
       const value = text.trim();
-      if ((!value && !files.length) || busy) return;
+      if ((!value && !files.length) || busy || !limit.take()) return;
       void sendMessage(value ? { text: value, files } : { files });
       requestAnimationFrame(() => {
         inputRef.current?.focus();
         void scroll.current?.scrollToBottom();
       });
     },
-    [busy, sendMessage],
+    [busy, sendMessage, limit],
   );
 
   const [images, setImages] = useState<(FileUIPart & { id: string })[]>([]);
@@ -138,7 +144,7 @@ export function AssistantChat({
     if (!error) return null;
     const raw = error.message || "";
     if (raw.includes("429") || raw.toLowerCase().includes("too many"))
-      return "Too many questions in a short time — please wait a minute and try again.";
+      return "Too many questions in a short time. Please wait a minute and try again.";
     return "The assistant could not answer right now. Please try again.";
   }, [error]);
 
@@ -167,15 +173,17 @@ export function AssistantChat({
                   too.
                 </p>
               </div>
-              <ul>
-                {DOCK_SUGGESTIONS.map(({ icon: Icon, text }) => (
-                  <li key={text}>
-                    <button type="button" onClick={() => send(text)}>
-                      <Icon size={19} aria-hidden="true" /> {text}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {limit.signedOut || limit.left === 0 ? null : (
+                <ul>
+                  {DOCK_SUGGESTIONS.map(({ icon: Icon, text }) => (
+                    <li key={text}>
+                      <button type="button" onClick={() => send(text)}>
+                        <Icon size={19} aria-hidden="true" /> {text}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           ) : messages.length === 0 ? (
             <ConversationEmptyState
@@ -270,119 +278,152 @@ export function AssistantChat({
         <ConversationScrollButton />
       </Conversation>
 
-      <div className={compact ? "chat-dock-composer" : "border-t border-border p-3"}>
-        <PromptInput
-          onSubmit={(message, event) => {
-            event.preventDefault();
-            const text = message.text ?? "";
-            if (!text.trim() && !images.length) return;
-            send(
-              text,
-              images.map(({ id: _id, ...image }) => image),
-            );
-            setImages([]);
-            setImageProblem("");
-            event.currentTarget.reset();
-          }}
-        >
-          {images.length > 0 && (
-            <PromptInputHeader className="gap-2">
-              {images.map((image) => (
-                <span key={image.id} className="relative">
-                  <img
-                    src={image.url}
-                    alt={image.filename ?? "Image"}
-                    className="size-16 rounded-md border border-border object-cover"
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Remove ${image.filename ?? "image"}`}
-                    onClick={() => setImages((all) => all.filter(({ id }) => id !== image.id))}
-                    className="absolute -top-1.5 -right-1.5 grid size-6 cursor-pointer place-items-center rounded-full bg-foreground text-background"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                </span>
-              ))}
-            </PromptInputHeader>
-          )}
-          <PromptInputTextarea
-            ref={inputRef}
-            placeholder={
-              compact
-                ? "Ask CIVanta Assistant"
-                : "Ask about a mandate, country, producer or market…"
-            }
-            {...(compact && {
-              "aria-label": "Ask CIVanta Assistant",
-              maxLength: 8000,
-              onKeyDown: (event: React.KeyboardEvent) => {
-                // Keeps what was typed while an answer is still coming.
-                if (busy && event.key === "Enter" && !event.shiftKey) event.preventDefault();
-              },
-              onPaste: (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
-                const files = [...event.clipboardData.files];
-                if (!files.length) return;
-                event.preventDefault();
-                void addImages(files);
-              },
-            })}
-          />
-          <PromptInputFooter className={compact ? undefined : "justify-end"}>
-            {compact && (
-              <>
-                <input
-                  ref={imageInput}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  hidden
-                  aria-label="Choose images"
-                  onChange={(event) => {
-                    void addImages([...(event.target.files ?? [])]);
-                    event.target.value = "";
-                  }}
-                />
-                <PromptInputButton
-                  size="sm"
-                  data-add-image
-                  disabled={preparing || images.length >= MAX_IMAGES}
-                  onClick={() => imageInput.current?.click()}
-                >
-                  <ImagePlus className="size-5" aria-hidden="true" /> Add image
-                </PromptInputButton>
-              </>
-            )}
-            {compact ? (
-              <PromptInputSubmit
-                data-send
-                status={status}
-                onStop={() => void stop()}
-                disabled={preparing}
-                aria-label={busy ? "Stop" : "Send"}
-              >
-                {busy ? (
-                  <Square className="size-3.5 fill-current" aria-hidden="true" />
-                ) : (
-                  <ArrowUp className="size-5" aria-hidden="true" />
-                )}
-              </PromptInputSubmit>
-            ) : (
-              <PromptInputSubmit status={status} disabled={busy} />
-            )}
-          </PromptInputFooter>
-        </PromptInput>
-        {imageProblem && (
-          <p role="alert" className="mt-2 text-[0.875rem] font-semibold text-destructive">
-            {imageProblem}
+      {limit.signedOut || (limit.left === 0 && !busy) ? (
+        <div className="assistant-gate" role="status">
+          <strong>
+            {limit.signedOut
+              ? "Sign in to ask a question"
+              : `You have used today's ${FREE_QUESTIONS} questions`}
+          </strong>
+          <p>
+            {limit.signedOut
+              ? `A free account gives you ${FREE_QUESTIONS} questions a day.`
+              : "Come back tomorrow, or get Pro to keep asking."}
           </p>
-        )}
-        <p className="mt-2 text-[0.875rem] text-muted-foreground">
-          {compact
-            ? "Your messages and images go to an outside AI service. Answers can be wrong, so check important ones."
-            : "AI-generated answers can be wrong. Verify against primary legislation and official sources before compliance decisions."}
-        </p>
-      </div>
+          <div>
+            {limit.signedOut ? (
+              <>
+                <Link to="/auth">Sign in</Link>
+                <Link to="/auth" search={{ mode: "signup" }} className="secondary">
+                  Create account
+                </Link>
+              </>
+            ) : (
+              <Link to="/pricing">Get Pro</Link>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className={compact ? "chat-dock-composer" : "border-t border-border p-3"}>
+          <PromptInput
+            onSubmit={(message, event) => {
+              event.preventDefault();
+              const text = message.text ?? "";
+              if (!text.trim() && !images.length) return;
+              send(
+                text,
+                images.map(({ id: _id, ...image }) => image),
+              );
+              setImages([]);
+              setImageProblem("");
+              event.currentTarget.reset();
+            }}
+          >
+            {images.length > 0 && (
+              <PromptInputHeader className="gap-2">
+                {images.map((image) => (
+                  <span key={image.id} className="relative">
+                    <img
+                      src={image.url}
+                      alt={image.filename ?? "Image"}
+                      className="size-16 rounded-md border border-border object-cover"
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Remove ${image.filename ?? "image"}`}
+                      onClick={() => setImages((all) => all.filter(({ id }) => id !== image.id))}
+                      className="absolute -top-1.5 -right-1.5 grid size-6 cursor-pointer place-items-center rounded-full bg-foreground text-background"
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </PromptInputHeader>
+            )}
+            <PromptInputTextarea
+              ref={inputRef}
+              placeholder={
+                compact
+                  ? "Ask CIVanta Assistant"
+                  : "Ask about a mandate, country, producer or market…"
+              }
+              {...(compact && {
+                "aria-label": "Ask CIVanta Assistant",
+                maxLength: 8000,
+                onKeyDown: (event: React.KeyboardEvent) => {
+                  // Keeps what was typed while an answer is still coming.
+                  if (busy && event.key === "Enter" && !event.shiftKey) event.preventDefault();
+                },
+                onPaste: (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+                  const files = [...event.clipboardData.files];
+                  if (!files.length) return;
+                  event.preventDefault();
+                  void addImages(files);
+                },
+              })}
+            />
+            <PromptInputFooter className={compact ? undefined : "justify-end"}>
+              {compact && (
+                <>
+                  <input
+                    ref={imageInput}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    aria-label="Choose images"
+                    onChange={(event) => {
+                      void addImages([...(event.target.files ?? [])]);
+                      event.target.value = "";
+                    }}
+                  />
+                  <PromptInputButton
+                    size="sm"
+                    data-add-image
+                    disabled={preparing || images.length >= MAX_IMAGES}
+                    onClick={() => imageInput.current?.click()}
+                  >
+                    <ImagePlus className="size-5" aria-hidden="true" /> Add image
+                  </PromptInputButton>
+                </>
+              )}
+              {compact ? (
+                <PromptInputSubmit
+                  data-send
+                  status={status}
+                  onStop={() => void stop()}
+                  disabled={preparing || limit.loading}
+                  aria-label={busy ? "Stop" : "Send"}
+                >
+                  {busy ? (
+                    <Square className="size-3.5 fill-current" aria-hidden="true" />
+                  ) : (
+                    <ArrowUp className="size-5" aria-hidden="true" />
+                  )}
+                </PromptInputSubmit>
+              ) : (
+                <PromptInputSubmit status={status} disabled={busy} />
+              )}
+            </PromptInputFooter>
+          </PromptInput>
+          {imageProblem && (
+            <p role="alert" className="mt-2 text-[0.875rem] font-semibold text-destructive">
+              {imageProblem}
+            </p>
+          )}
+          {limit.left !== null && (
+            <p className="assistant-left" role="status">
+              {limit.left} of {FREE_QUESTIONS} questions left today.{" "}
+              <Link to="/pricing">Get Pro</Link>
+            </p>
+          )}
+          <p className="mt-2 text-[0.875rem] text-muted-foreground">
+            {compact
+              ? "Your messages and images go to an outside AI service. Answers can be wrong, so check important ones."
+              : "AI-generated answers can be wrong. Verify against primary legislation and official sources before compliance decisions."}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

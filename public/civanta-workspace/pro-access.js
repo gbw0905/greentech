@@ -21,7 +21,7 @@ const civantaPro = (() => {
   button.append(badge);
  }
  function sync() {
-  for (const button of document.querySelectorAll('[data-go="2"], [data-go="3"], #goOptimize, [data-download-excel]')) {
+  for (const button of document.querySelectorAll('[data-go="2"], [data-go="3"], #goOptimize, #fillFromDocuments, [data-download-excel]')) {
    decorate(button);
    button.title = accessKnown && !premium ? 'Available with CIVanta Pro' : '';
   }

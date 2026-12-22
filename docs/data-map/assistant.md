@@ -62,6 +62,8 @@ Signed-in users who open `/assistant` are sent straight to `/assistant/<id>` of 
 | Answers | Same as the chat window above | `/api/chat` | AI | Each question | 🟡 |
 | Images | Shrunk in the browser, then sent with the question | The visitor's device | User input, not saved | — | 🟢 |
 
+Only signed-in visitors can send a message, on this sidebar and on `/assistant`. Members without Pro get 10 questions a day (`FREE_QUESTIONS` in `questions.ts`), counted in their browser. `/api/chat` does not check either rule yet.
+
 The sidebar's chat is not saved, even when signed in. It lasts until the page is reloaded.
 
 **Code:** `src/features/assistant/components/ChatDock.tsx`, `src/features/assistant/images.ts`, `src/features/assistant/split-view.ts`

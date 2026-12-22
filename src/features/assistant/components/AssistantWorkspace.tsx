@@ -36,12 +36,7 @@ export function AssistantWorkspace({ threadIdFromRoute }: { threadIdFromRoute: s
       />
 
       {loading ? null : !signedIn ? (
-        <div className="space-y-4">
-          <SignInPrompt action="save your conversations across devices" />
-          <div className="h-[60vh] overflow-hidden rounded-md border border-border bg-card">
-            <AssistantChat threadId={null} initialMessages={[]} />
-          </div>
-        </div>
+        <SignInPrompt action="ask questions and save your conversations" />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
           <aside className="rounded-md border border-border bg-card p-3 lg:max-h-[70vh] lg:overflow-y-auto">

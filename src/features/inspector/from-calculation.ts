@@ -1,11 +1,11 @@
 import type { ReportedInput } from "./contracts.ts";
-import { checklistFor, convert, unitsFor, type ChecklistItem } from "./checklist.ts";
+import { checklistFor, convert, unitsFor, type ChecklistItem, type UnitKind } from "./checklist.ts";
 import { pathwayById } from "./pathways.ts";
 import { programOf, type ProgramId } from "./programs.ts";
 
-const MJ_PER_MMBTU = 1055.05585262;
+export const MJ_PER_MMBTU = 1055.05585262;
 const MJ_PER_BTU = MJ_PER_MMBTU / 1e6;
-const LB_PER_KG = 2.20462262;
+export const LB_PER_KG = 2.20462262;
 
 /** CIVanta's energy basis (LHV) per unit of fuel, in the unit it asks for production in. */
 const MJ_PER_UNIT: Record<string, number> = {
@@ -23,6 +23,17 @@ const MJ_PER_UNIT_BY_ID: Record<string, number> = {
   "marine-b100": 119550 * MJ_PER_BTU,
   "marine-rd": 123710 * MJ_PER_BTU,
 };
+
+/** Megajoules in one unit of fuel, or null when CIVanta needs a measured heating value first. */
+export function energyPerUnit(pathwayId: string, measuredLhv: number | null): number | null {
+  return (
+    MJ_PER_UNIT_BY_ID[pathwayId] ?? MJ_PER_UNIT[pathwayById(pathwayId)?.group ?? ""] ?? measuredLhv
+  );
+}
+
+/** CIVanta counts fuels without a fixed heating value, and hydrogen, in kilograms. */
+export const fuelUnit = (kind: UnitKind): string =>
+  ({ volume: "gal", gas: "MMBtu (LHV)" })[kind as string] ?? "kg";
 
 export interface CivantaCalculation {
   id: string;
@@ -55,8 +66,7 @@ function fromGeneric(
 ): Known {
   const generic = (inputs["generic"] ?? {}) as Values;
   const volume = finite(generic["volume"]);
-  const perUnit =
-    MJ_PER_UNIT_BY_ID[id] ?? MJ_PER_UNIT[pathwayById(id)!.group] ?? finite(generic["lhv"]);
+  const perUnit = energyPerUnit(id, finite(generic["lhv"]));
   const megajoules = volume === null || perUnit === null ? null : volume * perUnit;
   const total = (perMj: unknown, scale: number) => {
     const value = finite(perMj);
@@ -67,11 +77,9 @@ function fromGeneric(
   const share = (part: string) => (allocated ? null : finite(parts[part]));
 
   const fuel = checklist[0]!;
-  // CIVanta counts fuels without a fixed heating value, and hydrogen, in kilograms.
-  const fuelUnit = { volume: "gal", gas: "MMBtu (LHV)" }[fuel.kind as string] ?? "kg";
   const known: Known = {
     [fuel.key]: {
-      reported: volume && convert(volume, fuelUnit, unitsFor(fuel.kind)[0]!, fuel.kind),
+      reported: volume && convert(volume, fuelUnit(fuel.kind), unitsFor(fuel.kind)[0]!, fuel.kind),
     },
     natural_gas: {
       reported: total(generic["ng"], MJ_PER_MMBTU),

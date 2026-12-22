@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import { capture } from "@/features/analytics/client";
 import { CivantaBack } from "@/features/inspector/components/CivantaBack";
+import { FillDialog, type FillRequest } from "@/features/civanta/fill/FillDialog";
+import type { FilledValues } from "@/features/civanta/fill/FillReview";
 
 export const Route = createFileRoute("/civanta_/calculator")({
   head: () => ({
@@ -29,6 +31,7 @@ function CivantaPage() {
   const quickActionsHost = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(720);
   const [demoOpen, setDemoOpen] = useState(false);
+  const [fill, setFill] = useState<FillRequest | null>(null);
   const demoDialog = useRef<HTMLDialogElement>(null);
   const [workspaceState, setWorkspaceState] = useState<WorkspaceState>("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -129,6 +132,8 @@ function CivantaPage() {
         event.data.event.startsWith("civanta_")
       ) {
         capture(event.data.event, { ...event.data.properties, feature: "civanta" });
+      } else if (event.data?.type === "civanta-fill-open") {
+        setFill(event.data as FillRequest);
       } else if (event.data?.type === "civanta-scroll") {
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         workspace?.scrollIntoView({
@@ -160,6 +165,32 @@ function CivantaPage() {
     if (!demoOpen && dialog?.open) dialog.close();
   }, [demoOpen, workspaceState]);
 
+  /** Hands the checked values to the workspace, which answers whether its form took them. */
+  function applyValues(request: FillRequest, filled: FilledValues) {
+    return new Promise<boolean>((resolve) => {
+      const finish = (ok: boolean) => {
+        clearTimeout(timer);
+        window.removeEventListener("message", answer);
+        resolve(ok);
+      };
+      const answer = (event: MessageEvent) => {
+        if (
+          event.origin === window.location.origin &&
+          event.source === frame.current?.contentWindow &&
+          event.data?.type === "civanta-fill-done" &&
+          event.data.id === request.id
+        )
+          finish(event.data.ok === true);
+      };
+      const timer = setTimeout(() => finish(false), 3000);
+      window.addEventListener("message", answer);
+      frame.current?.contentWindow?.postMessage(
+        { type: "civanta-fill-use", id: request.id, ...filled },
+        window.location.origin,
+      );
+    });
+  }
+
   function retry() {
     loadStartedAt.current = performance.now();
     setWorkspaceState("loading");
@@ -184,6 +215,10 @@ function CivantaPage() {
         {demoOpen && <iframe className="aspect-video w-full rounded-lg border-0" src="https://www.youtube-nocookie.com/embed/3kcQ6U87vSQ" title="CIvanta product demonstration" referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}
         <a href="https://www.youtube.com/watch?v=3kcQ6U87vSQ" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm underline">Watch on YouTube</a>
       </dialog>
+      )}
+      {/* The files stay while the same plant is open, and are gone after that. */}
+      {fill && (
+        <FillDialog key={`${fill.plantId} ${fill.pathwayId}`} request={fill} onUse={applyValues} />
       )}
       {!ready && (
         <div className="civanta-workspace-status">

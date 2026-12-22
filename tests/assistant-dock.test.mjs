@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fitImages } from "../src/features/assistant/images.ts";
 import { plainMath } from "../src/features/assistant/plain-math.ts";
+import {
+  countQuestion,
+  FREE_QUESTIONS,
+  questionsAsked,
+} from "../src/features/assistant/questions.ts";
 import { shiftWidths } from "../src/features/assistant/split-view.ts";
 
 const picture = (id, size) => ({
@@ -51,4 +56,24 @@ test("split screen moves the widths in media queries and nothing else", () => {
     shiftWidths("(prefers-reduced-motion: reduce)", 400),
     "(prefers-reduced-motion: reduce)",
   );
+});
+
+test("free questions are counted per member and per day", () => {
+  const saved = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => saved.get(key) ?? null,
+    setItem: (key, value) => saved.set(key, value),
+  };
+  try {
+    assert.equal(questionsAsked("a"), 0);
+    for (let i = 0; i < FREE_QUESTIONS; i += 1) countQuestion("a", 1);
+    assert.equal(questionsAsked("a"), 10);
+    assert.equal(questionsAsked("b"), 0);
+    assert.equal(countQuestion("a", -1), 9);
+    const [key] = saved.keys();
+    saved.set(key, JSON.stringify({ day: "Mon Jan 01 2024", count: 10 }));
+    assert.equal(questionsAsked("a"), 0);
+  } finally {
+    delete globalThis.localStorage;
+  }
 });

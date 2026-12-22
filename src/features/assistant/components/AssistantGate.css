@@ -1,0 +1,54 @@
+.assistant-gate {
+  display: grid;
+  gap: 6px;
+  margin: 14px;
+  padding: 20px;
+  border: 1px solid #cfe3e2;
+  border-radius: 18px;
+  background: #f1f9f8;
+  color: #10283a;
+}
+.assistant-gate strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.assistant-gate p {
+  color: #4c6278;
+  font-size: 16px;
+}
+.assistant-gate > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.assistant-gate a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #0b6f86;
+  border-radius: 99px;
+  background: #0b6f86;
+  color: #fff;
+  font-weight: 650;
+}
+.assistant-gate a.secondary {
+  background: #fff;
+  color: #0b6f86;
+}
+.assistant-gate a:hover {
+  filter: brightness(0.95);
+}
+.assistant-left {
+  padding-inline: 4px;
+  margin-top: 8px;
+  color: #10283a;
+  font-size: 15px;
+  font-weight: 550;
+}
+.assistant-left a {
+  color: #0a6c94;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

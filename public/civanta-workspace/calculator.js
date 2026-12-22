@@ -205,7 +205,9 @@ function show(i, accessVerified = false) {
  requestWorkspaceScroll();
 }
 document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.go))));
-function fieldHtml(k,label,help,obj){const v=obj[k];return `<label class="field"><span class="label">${esc(label)}</span><input data-key="${k}" type="number" step="any" ${v===undefined?'':`value="${esc(v)}"`} placeholder="Enter value"><small>${esc(help)}</small></label>`}
+function fieldHtml(k,label,help,obj){const v=obj[k];return `<label class="field"><span class="label">${esc(label)}</span><input data-key="${k}" type="number" step="any" ${v===undefined?'':`value="${esc(v)}"`} placeholder="Enter value"><small>${esc(help)}</small>${fieldSource(obj._sources?.[k],v)}</label>`}
+// Set by "Fill from documents", and shown until the value changes.
+function fieldSource(source,value){return source&&source.value===value?`<small class="field-source">From ${esc(source.files.length===1?source.files[0]:source.files.length?source.files.length+' documents':'your entry')}, ${esc(source.period)}</small>`:''}
 function markDirty() {
  if (baseline) {
   baseline = null;
