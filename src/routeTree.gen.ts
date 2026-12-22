@@ -57,7 +57,9 @@ import { Route as ApiDocumentExplainRouteImport } from './routes/api/document-ex
 import { Route as ApiDocumentHistoryRouteImport } from './routes/api/document-history'
 import { Route as ApiDocumentHistoryItemRouteImport } from './routes/api/document-history-item'
 import { Route as ApiDocumentQuestionRouteImport } from './routes/api/document-question'
+import { Route as ApiInspectorReadRouteImport } from './routes/api/inspector-read'
 import { Route as AssistantThreadIdRouteImport } from './routes/assistant.$threadId'
+import { Route as CivantaCalculatorRouteImport } from './routes/civanta_.calculator'
 import { Route as CivantaOptimizerRouteImport } from './routes/civanta_.optimizer'
 import { Route as CountriesSlugRouteImport } from './routes/countries.$slug'
 import { Route as SupplyIndexRouteImport } from './routes/supply.index'
@@ -83,6 +85,9 @@ import { Route as ApiPublicRefreshStaleSupplyRouteImport } from './routes/api/pu
 import { Route as ApiPublicScheduledJobsRouteImport } from './routes/api/public/scheduled-jobs'
 import { Route as ApiPublicSeedCountryDataRouteImport } from './routes/api/public/seed-country-data'
 import { Route as ApiPublicationsSlugRouteImport } from './routes/api/publications.$slug'
+import { Route as CivantaInspectorIndexRouteImport } from './routes/civanta_.inspector.index'
+import { Route as CivantaInspectorFileIdRouteImport } from './routes/civanta_.inspector.$fileId'
+import { Route as CivantaInspectorNewRouteImport } from './routes/civanta_.inspector.new'
 import { Route as CountriesSlugIndexRouteImport } from './routes/countries.$slug.index'
 import { Route as CountriesSlugMandatesRouteImport } from './routes/countries.$slug.mandates'
 import { Route as CountriesSlugUpdatesRouteImport } from './routes/countries.$slug.updates'
@@ -327,10 +332,20 @@ const ApiDocumentQuestionRoute = ApiDocumentQuestionRouteImport.update({
   path: '/api/document-question',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInspectorReadRoute = ApiInspectorReadRouteImport.update({
+  id: '/api/inspector-read',
+  path: '/api/inspector-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssistantThreadIdRoute = AssistantThreadIdRouteImport.update({
   id: '/$threadId',
   path: '/$threadId',
   getParentRoute: () => AssistantRoute,
+} as any)
+const CivantaCalculatorRoute = CivantaCalculatorRouteImport.update({
+  id: '/civanta_/calculator',
+  path: '/civanta/calculator',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CivantaOptimizerRoute = CivantaOptimizerRouteImport.update({
   id: '/civanta_/optimizer',
@@ -463,6 +478,21 @@ const ApiPublicationsSlugRoute = ApiPublicationsSlugRouteImport.update({
   path: '/api/publications/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CivantaInspectorIndexRoute = CivantaInspectorIndexRouteImport.update({
+  id: '/civanta_/inspector/',
+  path: '/civanta/inspector/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CivantaInspectorFileIdRoute = CivantaInspectorFileIdRouteImport.update({
+  id: '/civanta_/inspector/$fileId',
+  path: '/civanta/inspector/$fileId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CivantaInspectorNewRoute = CivantaInspectorNewRouteImport.update({
+  id: '/civanta_/inspector/new',
+  path: '/civanta/inspector/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CountriesSlugIndexRoute = CountriesSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -526,7 +556,9 @@ export interface FileRoutesByFullPath {
   '/api/document-history': typeof ApiDocumentHistoryRoute
   '/api/document-history-item': typeof ApiDocumentHistoryItemRoute
   '/api/document-question': typeof ApiDocumentQuestionRoute
+  '/api/inspector-read': typeof ApiInspectorReadRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/civanta/calculator': typeof CivantaCalculatorRoute
   '/civanta/optimizer': typeof CivantaOptimizerRoute
   '/countries/$slug': typeof CountriesSlugRouteWithChildren
   '/supply/$panel': typeof SupplyPanelRoute
@@ -553,9 +585,12 @@ export interface FileRoutesByFullPath {
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
   '/api/publications/$slug': typeof ApiPublicationsSlugRoute
+  '/civanta/inspector/$fileId': typeof CivantaInspectorFileIdRoute
+  '/civanta/inspector/new': typeof CivantaInspectorNewRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users/': typeof AdminUsersIndexRoute
+  '/civanta/inspector/': typeof CivantaInspectorIndexRoute
   '/countries/$slug/': typeof CountriesSlugIndexRoute
 }
 export interface FileRoutesByTo {
@@ -603,7 +638,9 @@ export interface FileRoutesByTo {
   '/api/document-history': typeof ApiDocumentHistoryRoute
   '/api/document-history-item': typeof ApiDocumentHistoryItemRoute
   '/api/document-question': typeof ApiDocumentQuestionRoute
+  '/api/inspector-read': typeof ApiInspectorReadRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/civanta/calculator': typeof CivantaCalculatorRoute
   '/civanta/optimizer': typeof CivantaOptimizerRoute
   '/supply/$panel': typeof SupplyPanelRoute
   '/about': typeof AboutIndexRoute
@@ -629,9 +666,12 @@ export interface FileRoutesByTo {
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
   '/api/publications/$slug': typeof ApiPublicationsSlugRoute
+  '/civanta/inspector/$fileId': typeof CivantaInspectorFileIdRoute
+  '/civanta/inspector/new': typeof CivantaInspectorNewRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users': typeof AdminUsersIndexRoute
+  '/civanta/inspector': typeof CivantaInspectorIndexRoute
   '/countries/$slug': typeof CountriesSlugIndexRoute
 }
 export interface FileRoutesById {
@@ -682,7 +722,9 @@ export interface FileRoutesById {
   '/api/document-history': typeof ApiDocumentHistoryRoute
   '/api/document-history-item': typeof ApiDocumentHistoryItemRoute
   '/api/document-question': typeof ApiDocumentQuestionRoute
+  '/api/inspector-read': typeof ApiInspectorReadRoute
   '/assistant/$threadId': typeof AssistantThreadIdRoute
+  '/civanta_/calculator': typeof CivantaCalculatorRoute
   '/civanta_/optimizer': typeof CivantaOptimizerRoute
   '/countries/$slug': typeof CountriesSlugRouteWithChildren
   '/supply/$panel': typeof SupplyPanelRoute
@@ -709,9 +751,12 @@ export interface FileRoutesById {
   '/api/public/scheduled-jobs': typeof ApiPublicScheduledJobsRoute
   '/api/public/seed-country-data': typeof ApiPublicSeedCountryDataRoute
   '/api/publications/$slug': typeof ApiPublicationsSlugRoute
+  '/civanta_/inspector/$fileId': typeof CivantaInspectorFileIdRoute
+  '/civanta_/inspector/new': typeof CivantaInspectorNewRoute
   '/countries/$slug/mandates': typeof CountriesSlugMandatesRoute
   '/countries/$slug/updates': typeof CountriesSlugUpdatesRoute
   '/admin/users/': typeof AdminUsersIndexRoute
+  '/civanta_/inspector/': typeof CivantaInspectorIndexRoute
   '/countries/$slug/': typeof CountriesSlugIndexRoute
 }
 export interface FileRouteTypes {
@@ -763,7 +808,9 @@ export interface FileRouteTypes {
     | '/api/document-history'
     | '/api/document-history-item'
     | '/api/document-question'
+    | '/api/inspector-read'
     | '/assistant/$threadId'
+    | '/civanta/calculator'
     | '/civanta/optimizer'
     | '/countries/$slug'
     | '/supply/$panel'
@@ -790,9 +837,12 @@ export interface FileRouteTypes {
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
     | '/api/publications/$slug'
+    | '/civanta/inspector/$fileId'
+    | '/civanta/inspector/new'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users/'
+    | '/civanta/inspector/'
     | '/countries/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -840,7 +890,9 @@ export interface FileRouteTypes {
     | '/api/document-history'
     | '/api/document-history-item'
     | '/api/document-question'
+    | '/api/inspector-read'
     | '/assistant/$threadId'
+    | '/civanta/calculator'
     | '/civanta/optimizer'
     | '/supply/$panel'
     | '/about'
@@ -866,9 +918,12 @@ export interface FileRouteTypes {
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
     | '/api/publications/$slug'
+    | '/civanta/inspector/$fileId'
+    | '/civanta/inspector/new'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users'
+    | '/civanta/inspector'
     | '/countries/$slug'
   id:
     | '__root__'
@@ -918,7 +973,9 @@ export interface FileRouteTypes {
     | '/api/document-history'
     | '/api/document-history-item'
     | '/api/document-question'
+    | '/api/inspector-read'
     | '/assistant/$threadId'
+    | '/civanta_/calculator'
     | '/civanta_/optimizer'
     | '/countries/$slug'
     | '/supply/$panel'
@@ -945,9 +1002,12 @@ export interface FileRouteTypes {
     | '/api/public/scheduled-jobs'
     | '/api/public/seed-country-data'
     | '/api/publications/$slug'
+    | '/civanta_/inspector/$fileId'
+    | '/civanta_/inspector/new'
     | '/countries/$slug/mandates'
     | '/countries/$slug/updates'
     | '/admin/users/'
+    | '/civanta_/inspector/'
     | '/countries/$slug/'
   fileRoutesById: FileRoutesById
 }
@@ -992,6 +1052,8 @@ export interface RootRouteChildren {
   ApiDocumentHistoryRoute: typeof ApiDocumentHistoryRoute
   ApiDocumentHistoryItemRoute: typeof ApiDocumentHistoryItemRoute
   ApiDocumentQuestionRoute: typeof ApiDocumentQuestionRoute
+  ApiInspectorReadRoute: typeof ApiInspectorReadRoute
+  CivantaCalculatorRoute: typeof CivantaCalculatorRoute
   CivantaOptimizerRoute: typeof CivantaOptimizerRoute
   CountriesSlugRoute: typeof CountriesSlugRouteWithChildren
   SupplyPanelRoute: typeof SupplyPanelRoute
@@ -1014,6 +1076,9 @@ export interface RootRouteChildren {
   ApiPublicScheduledJobsRoute: typeof ApiPublicScheduledJobsRoute
   ApiPublicSeedCountryDataRoute: typeof ApiPublicSeedCountryDataRoute
   ApiPublicationsSlugRoute: typeof ApiPublicationsSlugRoute
+  CivantaInspectorFileIdRoute: typeof CivantaInspectorFileIdRoute
+  CivantaInspectorNewRoute: typeof CivantaInspectorNewRoute
+  CivantaInspectorIndexRoute: typeof CivantaInspectorIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1354,12 +1419,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDocumentQuestionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/inspector-read': {
+      id: '/api/inspector-read'
+      path: '/api/inspector-read'
+      fullPath: '/api/inspector-read'
+      preLoaderRoute: typeof ApiInspectorReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assistant/$threadId': {
       id: '/assistant/$threadId'
       path: '/$threadId'
       fullPath: '/assistant/$threadId'
       preLoaderRoute: typeof AssistantThreadIdRouteImport
       parentRoute: typeof AssistantRoute
+    }
+    '/civanta_/calculator': {
+      id: '/civanta_/calculator'
+      path: '/civanta/calculator'
+      fullPath: '/civanta/calculator'
+      preLoaderRoute: typeof CivantaCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/civanta_/optimizer': {
       id: '/civanta_/optimizer'
@@ -1536,6 +1615,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicationsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/civanta_/inspector/': {
+      id: '/civanta_/inspector/'
+      path: '/civanta/inspector'
+      fullPath: '/civanta/inspector/'
+      preLoaderRoute: typeof CivantaInspectorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/civanta_/inspector/$fileId': {
+      id: '/civanta_/inspector/$fileId'
+      path: '/civanta/inspector/$fileId'
+      fullPath: '/civanta/inspector/$fileId'
+      preLoaderRoute: typeof CivantaInspectorFileIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/civanta_/inspector/new': {
+      id: '/civanta_/inspector/new'
+      path: '/civanta/inspector/new'
+      fullPath: '/civanta/inspector/new'
+      preLoaderRoute: typeof CivantaInspectorNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/countries/$slug/': {
       id: '/countries/$slug/'
       path: '/'
@@ -1667,6 +1767,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDocumentHistoryRoute: ApiDocumentHistoryRoute,
   ApiDocumentHistoryItemRoute: ApiDocumentHistoryItemRoute,
   ApiDocumentQuestionRoute: ApiDocumentQuestionRoute,
+  ApiInspectorReadRoute: ApiInspectorReadRoute,
+  CivantaCalculatorRoute: CivantaCalculatorRoute,
   CivantaOptimizerRoute: CivantaOptimizerRoute,
   CountriesSlugRoute: CountriesSlugRouteWithChildren,
   SupplyPanelRoute: SupplyPanelRoute,
@@ -1689,6 +1791,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicScheduledJobsRoute: ApiPublicScheduledJobsRoute,
   ApiPublicSeedCountryDataRoute: ApiPublicSeedCountryDataRoute,
   ApiPublicationsSlugRoute: ApiPublicationsSlugRoute,
+  CivantaInspectorFileIdRoute: CivantaInspectorFileIdRoute,
+  CivantaInspectorNewRoute: CivantaInspectorNewRoute,
+  CivantaInspectorIndexRoute: CivantaInspectorIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

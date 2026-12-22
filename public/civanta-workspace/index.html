@@ -378,12 +378,11 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=workspace-tabs-1"><link rel="stylesheet" href="assistant.css?v=5"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=inspector-2"><link rel="stylesheet" href="assistant.css?v=5"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
-  <div class="portfolio-wordmark">CIVanta<span aria-hidden="true">.</span></div>
-  <h1>My plants</h1>
-  <p>Manage your facilities, calculate carbon intensity and compare improvements.</p>
+  <h1 class="portfolio-wordmark">CIVanta <span>Calculator</span><i aria-hidden="true">.</i></h1>
+  <p>Work out each plant's carbon intensity and compare ways to lower it.</p>
  </div>
  <div class="panel portfolio-workspace">
  <section class="portfolio-list" aria-labelledby="savedPlantsTitle">
@@ -753,7 +752,7 @@ details.assume[open] summary{margin-bottom:13px}
   <button class="assistant-close" aria-label="Close lifecycle results">×</button>
  </form>
  <div id="ciResultDialogBody"></div>
- <form method="dialog" class="ci-results-footer"><button class="primary" autofocus>Continue</button></form>
+ <form method="dialog" class="ci-results-footer"><a id="collectEvidence" class="collect-evidence" target="_top" hidden>Collect evidence in Inspector</a><button class="primary" autofocus>Continue</button></form>
 </dialog>
 <dialog id="civantaProDialog" class="civanta-pro-dialog" aria-labelledby="civantaProTitle">
  <h2 id="civantaProTitle">CIVanta Pro</h2>
@@ -765,6 +764,6 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="energy-factors.js?v=2" defer></script>
 <script src="calculator.js?v=esaf-carbon-balance-2-credit-actions" defer></script>
 <script src="full-report.js?v=esaf-carbon-balance-2" defer></script>
-<script src="plants.js?v=esaf-carbon-balance-2" defer></script>
+<script src="plants.js?v=inspector-2" defer></script>
 <script src="interface.js?v=assistant-layout-3" defer></script>
 <script src="assistant.js?v=6" defer></script></body></html>

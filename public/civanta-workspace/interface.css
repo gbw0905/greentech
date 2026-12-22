@@ -242,22 +242,17 @@ body.embedded.plant-list-open { background: transparent; }
   min-width: 0;
   color: #fff;
 }
-.portfolio-wordmark {
-  margin-bottom: 18px;
+.portfolio-copy .portfolio-wordmark {
+  margin: 0 0 18px;
+  color: inherit;
   font-family: var(--body);
-  font-size: clamp(48px, 5.5vw, 74px);
+  font-size: clamp(36px, 4.6vw, 58px);
   font-weight: 650;
   line-height: 1;
-  letter-spacing: -.055em;
-}
-.portfolio-wordmark span { color: #74d7b1; }
-.portfolio-copy h1 {
-  margin: 0 0 10px;
-  color: inherit;
-  font-size: clamp(30px, 3.6vw, 50px);
-  line-height: 1.03;
   letter-spacing: -.05em;
 }
+.portfolio-wordmark span { color: #c6efdd; }
+.portfolio-wordmark i { color: #74d7b1; font-style: normal; }
 .portfolio-copy p { margin: 0; max-width: 36ch; color: #e2f1eb; font-size: clamp(17px, 1.8vw, 22px); line-height: 1.5; }
 .portfolio-workspace.panel {
   min-width: 0;
@@ -300,8 +295,7 @@ body.embedded.plant-list-open { background: transparent; }
 #plantList small { color: #496674; font-weight: 500; font-size: 13px; line-height: 1.4; }
 @media (max-width: 680px) {
  #plantPortfolio { grid-template-columns: minmax(0, 1fr); gap: 24px; }
- .portfolio-wordmark { margin-bottom: 12px; }
- .portfolio-copy h1 { margin-bottom: 8px; }
+ .portfolio-copy .portfolio-wordmark { margin-bottom: 12px; }
 }
 
 #view2 .resultbar {
@@ -1048,3 +1042,5 @@ body.embedded.plant-list-open { background: transparent; }
 .ci-results-footer { justify-content: flex-end; border-top: 1px solid var(--line); }
 #ciResultDialogBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; }
 #ciResultDialogBody .metric { margin-bottom: 12px; }
+.collect-evidence { margin-inline-end: auto; color: var(--green); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.collect-evidence[hidden] { display: none; }

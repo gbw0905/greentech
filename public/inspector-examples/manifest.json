@@ -1,0 +1,938 @@
+{
+ "period": {
+  "start": "2025-01-01",
+  "end": "2025-12-31"
+ },
+ "documents": [
+  {
+   "name": "corn-scale-house-export-2025.csv",
+   "figures": [
+    {
+     "inputKey": "corn",
+     "amount": 1787598,
+     "unit": "bu",
+     "periodStart": "2025-01-01",
+     "periodEnd": "2025-01-31",
+     "location": "Row 2",
+     "sourceText": "Net bushels (56 lb) 1787598"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 31,
+     "unit": "mi",
+     "periodStart": "2025-01-01",
+     "periodEnd": "2025-01-31",
+     "location": "Row 2",
+     "sourceText": "Avg one-way miles 31"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1627893,
+     "unit": "bu",
+     "periodStart": "2025-02-01",
+     "periodEnd": "2025-02-28",
+     "location": "Row 3",
+     "sourceText": "Net bushels (56 lb) 1627893"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 30.8,
+     "unit": "mi",
+     "periodStart": "2025-02-01",
+     "periodEnd": "2025-02-28",
+     "location": "Row 3",
+     "sourceText": "Avg one-way miles 30.8"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1793568,
+     "unit": "bu",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Row 4",
+     "sourceText": "Net bushels (56 lb) 1793568"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 32.9,
+     "unit": "mi",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Row 4",
+     "sourceText": "Avg one-way miles 32.9"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1472297,
+     "unit": "bu",
+     "periodStart": "2025-04-01",
+     "periodEnd": "2025-04-30",
+     "location": "Row 5",
+     "sourceText": "Net bushels (56 lb) 1472297"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 33.7,
+     "unit": "mi",
+     "periodStart": "2025-04-01",
+     "periodEnd": "2025-04-30",
+     "location": "Row 5",
+     "sourceText": "Avg one-way miles 33.7"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1812620,
+     "unit": "bu",
+     "periodStart": "2025-05-01",
+     "periodEnd": "2025-05-31",
+     "location": "Row 6",
+     "sourceText": "Net bushels (56 lb) 1812620"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 31.9,
+     "unit": "mi",
+     "periodStart": "2025-05-01",
+     "periodEnd": "2025-05-31",
+     "location": "Row 6",
+     "sourceText": "Avg one-way miles 31.9"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1762986,
+     "unit": "bu",
+     "periodStart": "2025-06-01",
+     "periodEnd": "2025-06-30",
+     "location": "Row 7",
+     "sourceText": "Net bushels (56 lb) 1762986"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 33.2,
+     "unit": "mi",
+     "periodStart": "2025-06-01",
+     "periodEnd": "2025-06-30",
+     "location": "Row 7",
+     "sourceText": "Avg one-way miles 33.2"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1782995,
+     "unit": "bu",
+     "periodStart": "2025-07-01",
+     "periodEnd": "2025-07-31",
+     "location": "Row 8",
+     "sourceText": "Net bushels (56 lb) 1782995"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 30.4,
+     "unit": "mi",
+     "periodStart": "2025-07-01",
+     "periodEnd": "2025-07-31",
+     "location": "Row 8",
+     "sourceText": "Avg one-way miles 30.4"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1785735,
+     "unit": "bu",
+     "periodStart": "2025-08-01",
+     "periodEnd": "2025-08-31",
+     "location": "Row 9",
+     "sourceText": "Net bushels (56 lb) 1785735"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 32.6,
+     "unit": "mi",
+     "periodStart": "2025-08-01",
+     "periodEnd": "2025-08-31",
+     "location": "Row 9",
+     "sourceText": "Avg one-way miles 32.6"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1759471,
+     "unit": "bu",
+     "periodStart": "2025-09-01",
+     "periodEnd": "2025-09-30",
+     "location": "Row 10",
+     "sourceText": "Net bushels (56 lb) 1759471"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 30.3,
+     "unit": "mi",
+     "periodStart": "2025-09-01",
+     "periodEnd": "2025-09-30",
+     "location": "Row 10",
+     "sourceText": "Avg one-way miles 30.3"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1804288,
+     "unit": "bu",
+     "periodStart": "2025-10-01",
+     "periodEnd": "2025-10-31",
+     "location": "Row 11",
+     "sourceText": "Net bushels (56 lb) 1804288"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 29.3,
+     "unit": "mi",
+     "periodStart": "2025-10-01",
+     "periodEnd": "2025-10-31",
+     "location": "Row 11",
+     "sourceText": "Avg one-way miles 29.3"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1725383,
+     "unit": "bu",
+     "periodStart": "2025-11-01",
+     "periodEnd": "2025-11-30",
+     "location": "Row 12",
+     "sourceText": "Net bushels (56 lb) 1725383"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 33.3,
+     "unit": "mi",
+     "periodStart": "2025-11-01",
+     "periodEnd": "2025-11-30",
+     "location": "Row 12",
+     "sourceText": "Avg one-way miles 33.3"
+    },
+    {
+     "inputKey": "corn",
+     "amount": 1796575,
+     "unit": "bu",
+     "periodStart": "2025-12-01",
+     "periodEnd": "2025-12-31",
+     "location": "Row 13",
+     "sourceText": "Net bushels (56 lb) 1796575"
+    },
+    {
+     "inputKey": "corn_distance",
+     "amount": 30.5,
+     "unit": "mi",
+     "periodStart": "2025-12-01",
+     "periodEnd": "2025-12-31",
+     "location": "Row 13",
+     "sourceText": "Avg one-way miles 30.5"
+    }
+   ]
+  },
+  {
+   "name": "ddgs-settlement-2025-q1.pdf",
+   "figures": [
+    {
+     "inputKey": "distillers_grains",
+     "amount": 13699,
+     "unit": "short ton",
+     "periodStart": "2025-01-01",
+     "periodEnd": "2025-01-31",
+     "location": "Page 1",
+     "sourceText": "January 2025, net weight 13,699"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 12824,
+     "unit": "short ton",
+     "periodStart": "2025-02-01",
+     "periodEnd": "2025-02-28",
+     "location": "Page 1",
+     "sourceText": "February 2025, net weight 12,824"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 14063,
+     "unit": "short ton",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Page 1",
+     "sourceText": "March 2025, net weight 14,063"
+    }
+   ]
+  },
+  {
+   "name": "ddgs-settlement-2025-q2.pdf",
+   "figures": [
+    {
+     "inputKey": "distillers_grains",
+     "amount": 11439,
+     "unit": "short ton",
+     "periodStart": "2025-04-01",
+     "periodEnd": "2025-04-30",
+     "location": "Page 1",
+     "sourceText": "April 2025, net weight 11,439"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 14112,
+     "unit": "short ton",
+     "periodStart": "2025-05-01",
+     "periodEnd": "2025-05-31",
+     "location": "Page 1",
+     "sourceText": "May 2025, net weight 14,112"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 13918,
+     "unit": "short ton",
+     "periodStart": "2025-06-01",
+     "periodEnd": "2025-06-30",
+     "location": "Page 1",
+     "sourceText": "June 2025, net weight 13,918"
+    }
+   ]
+  },
+  {
+   "name": "ddgs-settlement-2025-q3.pdf",
+   "figures": [
+    {
+     "inputKey": "distillers_grains",
+     "amount": 14107,
+     "unit": "short ton",
+     "periodStart": "2025-07-01",
+     "periodEnd": "2025-07-31",
+     "location": "Page 1",
+     "sourceText": "July 2025, net weight 14,107"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 14227,
+     "unit": "short ton",
+     "periodStart": "2025-08-01",
+     "periodEnd": "2025-08-31",
+     "location": "Page 1",
+     "sourceText": "August 2025, net weight 14,227"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 13744,
+     "unit": "short ton",
+     "periodStart": "2025-09-01",
+     "periodEnd": "2025-09-30",
+     "location": "Page 1",
+     "sourceText": "September 2025, net weight 13,744"
+    }
+   ]
+  },
+  {
+   "name": "ddgs-settlement-2025-q4.pdf",
+   "figures": [
+    {
+     "inputKey": "distillers_grains",
+     "amount": 13846,
+     "unit": "short ton",
+     "periodStart": "2025-10-01",
+     "periodEnd": "2025-10-31",
+     "location": "Page 1",
+     "sourceText": "October 2025, net weight 13,846"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 13748,
+     "unit": "short ton",
+     "periodStart": "2025-11-01",
+     "periodEnd": "2025-11-30",
+     "location": "Page 1",
+     "sourceText": "November 2025, net weight 13,748"
+    },
+    {
+     "inputKey": "distillers_grains",
+     "amount": 13831,
+     "unit": "short ton",
+     "periodStart": "2025-12-01",
+     "periodEnd": "2025-12-31",
+     "location": "Page 1",
+     "sourceText": "December 2025, net weight 13,831"
+    }
+   ]
+  },
+  {
+   "name": "denaturant-invoice-2025-q1.pdf",
+   "figures": [
+    {
+     "inputKey": "denaturant",
+     "amount": 105404,
+     "unit": "gal",
+     "periodStart": "2025-01-01",
+     "periodEnd": "2025-01-31",
+     "location": "Page 1",
+     "sourceText": "January 2025, net gallons at 60 F 105,404"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 96436,
+     "unit": "gal",
+     "periodStart": "2025-02-01",
+     "periodEnd": "2025-02-28",
+     "location": "Page 1",
+     "sourceText": "February 2025, net gallons at 60 F 96,436"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 107157,
+     "unit": "gal",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Page 1",
+     "sourceText": "March 2025, net gallons at 60 F 107,157"
+    }
+   ]
+  },
+  {
+   "name": "denaturant-invoice-2025-q2.pdf",
+   "figures": [
+    {
+     "inputKey": "denaturant",
+     "amount": 88087,
+     "unit": "gal",
+     "periodStart": "2025-04-01",
+     "periodEnd": "2025-04-30",
+     "location": "Page 1",
+     "sourceText": "April 2025, net gallons at 60 F 88,087"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 107766,
+     "unit": "gal",
+     "periodStart": "2025-05-01",
+     "periodEnd": "2025-05-31",
+     "location": "Page 1",
+     "sourceText": "May 2025, net gallons at 60 F 107,766"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 103710,
+     "unit": "gal",
+     "periodStart": "2025-06-01",
+     "periodEnd": "2025-06-30",
+     "location": "Page 1",
+     "sourceText": "June 2025, net gallons at 60 F 103,710"
+    }
+   ]
+  },
+  {
+   "name": "denaturant-invoice-2025-q3.pdf",
+   "figures": [
+    {
+     "inputKey": "denaturant",
+     "amount": 106357,
+     "unit": "gal",
+     "periodStart": "2025-07-01",
+     "periodEnd": "2025-07-31",
+     "location": "Page 1",
+     "sourceText": "July 2025, net gallons at 60 F 106,357"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 106166,
+     "unit": "gal",
+     "periodStart": "2025-08-01",
+     "periodEnd": "2025-08-31",
+     "location": "Page 1",
+     "sourceText": "August 2025, net gallons at 60 F 106,166"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 103811,
+     "unit": "gal",
+     "periodStart": "2025-09-01",
+     "periodEnd": "2025-09-30",
+     "location": "Page 1",
+     "sourceText": "September 2025, net gallons at 60 F 103,811"
+    }
+   ]
+  },
+  {
+   "name": "denaturant-invoice-2025-q4.pdf",
+   "figures": [
+    {
+     "inputKey": "denaturant",
+     "amount": 106707,
+     "unit": "gal",
+     "periodStart": "2025-10-01",
+     "periodEnd": "2025-10-31",
+     "location": "Page 1",
+     "sourceText": "October 2025, net gallons at 60 F 106,707"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 102909,
+     "unit": "gal",
+     "periodStart": "2025-11-01",
+     "periodEnd": "2025-11-30",
+     "location": "Page 1",
+     "sourceText": "November 2025, net gallons at 60 F 102,909"
+    },
+    {
+     "inputKey": "denaturant",
+     "amount": 105828,
+     "unit": "gal",
+     "periodStart": "2025-12-01",
+     "periodEnd": "2025-12-31",
+     "location": "Page 1",
+     "sourceText": "December 2025, net gallons at 60 F 105,828"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-01.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 135808,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-01-01",
+     "periodEnd": "2025-01-31",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 135,808"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-02.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 125639,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-02-01",
+     "periodEnd": "2025-02-28",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 125,639"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-03.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 139823,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 139,823"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-04.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 112851,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-04-01",
+     "periodEnd": "2025-04-30",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 112,851"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-05.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 138293,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-05-01",
+     "periodEnd": "2025-05-31",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 138,293"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-06.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 134554,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-06-01",
+     "periodEnd": "2025-06-30",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 134,554"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-07.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 138847,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-07-01",
+     "periodEnd": "2025-07-31",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 138,847"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-08.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 136808,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-08-01",
+     "periodEnd": "2025-08-31",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 136,808"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-10.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 137168,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-10-01",
+     "periodEnd": "2025-10-31",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 137,168"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-11.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 133794,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-11-01",
+     "periodEnd": "2025-11-30",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 133,794"
+    }
+   ]
+  },
+  {
+   "name": "gas-invoice-2025-12.pdf",
+   "figures": [
+    {
+     "inputKey": "natural_gas",
+     "amount": 136335,
+     "unit": "MMBtu (HHV)",
+     "periodStart": "2025-12-01",
+     "periodEnd": "2025-12-31",
+     "location": "Page 1",
+     "sourceText": "Delivered (MMBtu HHV) 136,335"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-01.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3652800,
+     "unit": "kWh",
+     "periodStart": "2025-01-01",
+     "periodEnd": "2025-01-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,652,800 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-02.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3384000,
+     "unit": "kWh",
+     "periodStart": "2025-02-01",
+     "periodEnd": "2025-02-28",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,384,000 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-03-reprint.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3715200,
+     "unit": "kWh",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,715,200 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-03.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3715200,
+     "unit": "kWh",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,715,200 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-04.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3086400,
+     "unit": "kWh",
+     "periodStart": "2025-04-01",
+     "periodEnd": "2025-04-30",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,086,400 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-05.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3763200,
+     "unit": "kWh",
+     "periodStart": "2025-05-01",
+     "periodEnd": "2025-05-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,763,200 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-06-scan.jpg",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3657600,
+     "unit": "kWh",
+     "periodStart": "2025-06-01",
+     "periodEnd": "2025-06-30",
+     "location": "Scanned page",
+     "sourceText": "Total energy used 3,657,600 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-07.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3696000,
+     "unit": "kWh",
+     "periodStart": "2025-07-01",
+     "periodEnd": "2025-07-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,696,000 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-08.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3744000,
+     "unit": "kWh",
+     "periodStart": "2025-08-01",
+     "periodEnd": "2025-08-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,744,000 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-09.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3604800,
+     "unit": "kWh",
+     "periodStart": "2025-09-01",
+     "periodEnd": "2025-09-30",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,604,800 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-10.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3758400,
+     "unit": "kWh",
+     "periodStart": "2025-10-01",
+     "periodEnd": "2025-10-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,758,400 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-11.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3628800,
+     "unit": "kWh",
+     "periodStart": "2025-11-01",
+     "periodEnd": "2025-11-30",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,628,800 kWh"
+    }
+   ]
+  },
+  {
+   "name": "power-bill-2025-12.pdf",
+   "figures": [
+    {
+     "inputKey": "electricity",
+     "amount": 3681600,
+     "unit": "kWh",
+     "periodStart": "2025-12-01",
+     "periodEnd": "2025-12-31",
+     "location": "Page 1",
+     "sourceText": "Total energy used 3,681,600 kWh"
+    }
+   ]
+  },
+  {
+   "name": "production-report-2025.xlsx",
+   "figures": [
+    {
+     "inputKey": "ethanol",
+     "amount": 5270205,
+     "unit": "gal",
+     "periodStart": "2025-01-01",
+     "periodEnd": "2025-01-31",
+     "location": "Monthly production, row 5",
+     "sourceText": "Denatured ethanol (gal) 5,270,205"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 4821777,
+     "unit": "gal",
+     "periodStart": "2025-02-01",
+     "periodEnd": "2025-02-28",
+     "location": "Monthly production, row 6",
+     "sourceText": "Denatured ethanol (gal) 4,821,777"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5357830,
+     "unit": "gal",
+     "periodStart": "2025-03-01",
+     "periodEnd": "2025-03-31",
+     "location": "Monthly production, row 7",
+     "sourceText": "Denatured ethanol (gal) 5,357,830"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 4404333,
+     "unit": "gal",
+     "periodStart": "2025-04-01",
+     "periodEnd": "2025-04-30",
+     "location": "Monthly production, row 8",
+     "sourceText": "Denatured ethanol (gal) 4,404,333"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5388285,
+     "unit": "gal",
+     "periodStart": "2025-05-01",
+     "periodEnd": "2025-05-31",
+     "location": "Monthly production, row 9",
+     "sourceText": "Denatured ethanol (gal) 5,388,285"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5185491,
+     "unit": "gal",
+     "periodStart": "2025-06-01",
+     "periodEnd": "2025-06-30",
+     "location": "Monthly production, row 10",
+     "sourceText": "Denatured ethanol (gal) 5,185,491"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5317853,
+     "unit": "gal",
+     "periodStart": "2025-07-01",
+     "periodEnd": "2025-07-31",
+     "location": "Monthly production, row 11",
+     "sourceText": "Denatured ethanol (gal) 5,317,853"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5308302,
+     "unit": "gal",
+     "periodStart": "2025-08-01",
+     "periodEnd": "2025-08-31",
+     "location": "Monthly production, row 12",
+     "sourceText": "Denatured ethanol (gal) 5,308,302"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5190542,
+     "unit": "gal",
+     "periodStart": "2025-09-01",
+     "periodEnd": "2025-09-30",
+     "location": "Monthly production, row 13",
+     "sourceText": "Denatured ethanol (gal) 5,190,542"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5335335,
+     "unit": "gal",
+     "periodStart": "2025-10-01",
+     "periodEnd": "2025-10-31",
+     "location": "Monthly production, row 14",
+     "sourceText": "Denatured ethanol (gal) 5,335,335"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5145469,
+     "unit": "gal",
+     "periodStart": "2025-11-01",
+     "periodEnd": "2025-11-30",
+     "location": "Monthly production, row 15",
+     "sourceText": "Denatured ethanol (gal) 5,145,469"
+    },
+    {
+     "inputKey": "ethanol",
+     "amount": 5291392,
+     "unit": "gal",
+     "periodStart": "2025-12-01",
+     "periodEnd": "2025-12-31",
+     "location": "Monthly production, row 16",
+     "sourceText": "Denatured ethanol (gal) 5,291,392"
+    }
+   ]
+  },
+  {
+   "name": "rail-freight-statement-2025.pdf",
+   "figures": []
+  }
+ ]
+}

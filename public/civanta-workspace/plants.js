@@ -160,6 +160,8 @@
   await pushChanges();
  }
  async function recordCalculation() {
+  const evidence = $('collectEvidence');
+  evidence.hidden = true;
   if (!remoteUser || !active || !baseline || exporting) return;
   const plant = active;
   const body = JSON.stringify({
@@ -174,7 +176,15 @@
   await pushChanges();
   if (plant.dirty) return; // The plant must reach the server before its history can.
   const response = await api('/api/civanta-calculations', {method:'POST', body});
-  if (!response?.ok) console.warn('CIVanta calculation history could not be saved.');
+  if (!response?.ok) {
+   console.warn('CIVanta calculation history could not be saved.');
+   return;
+  }
+  // Inspector starts from the saved calculation.
+  if (active !== plant) return;
+  const {id} = await response.json();
+  evidence.href = '/civanta/inspector/new?calculation=' + encodeURIComponent(id);
+  evidence.hidden = false;
  }
  function filterPlants() {
   const query = search.value.trim().toLowerCase();

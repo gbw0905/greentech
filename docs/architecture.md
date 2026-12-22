@@ -63,6 +63,7 @@ client/server contracts.
 | `chart-summary` | AI chart summaries and summary email requests                     |
 | `countries`     | Country profiles, mandates, flags and country market indices      |
 | `documents`     | Document analysis UI and server-side AI processing                |
+| `inspector`     | CIVanta Inspector: evidence files, checks and verifier packs      |
 | `jobs`          | Curated jobs, job search and jobs UI                              |
 | `linkedin`      | LinkedIn settings, OAuth, drafts, publishing and flyer generation |
 | `markets`       | Oil prices, entity quotes, market metadata and market panels      |

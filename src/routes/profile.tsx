@@ -82,7 +82,10 @@ function ProfilePage() {
                 ? "Your Pro analysis and report downloads are active."
                 : "Manage your plants in CIVanta. Upgrade for advanced comparisons and downloadable reports."}
             </p>
-            <Link to={access.premium ? "/civanta" : "/pricing"} className="account-action">
+            <Link
+              to={access.premium ? "/civanta/calculator" : "/pricing"}
+              className="account-action"
+            >
               {access.premium ? "Open my plants" : "Go for Pro plan"}
               <ArrowRight size={16} />
             </Link>

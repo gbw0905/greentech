@@ -175,7 +175,7 @@ export function MyPlantsPanel() {
         <h2 id="profile-plants-title">
           My plants <span className="account-badge">{plants.length}</span>
         </h2>
-        <Link to="/civanta" className="account-action">
+        <Link to="/civanta/calculator" className="account-action">
           Open CIVanta →
         </Link>
       </div>
@@ -222,7 +222,7 @@ export function MyPlantsPanel() {
                 </div>
                 <div className="profile-plant-actions">
                   <Link
-                    to="/civanta"
+                    to="/civanta/calculator"
                     className="account-action"
                     onClick={() => {
                       try {
