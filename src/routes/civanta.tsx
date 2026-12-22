@@ -86,17 +86,18 @@ function CivantaPage() {
         if (!document || document.readyState === "complete") setWorkspaceState("error");
         return;
       }
-      const addPlant = document.getElementById("openPlantForm");
-      if (addPlant && !document.getElementById("civantaWatchDemo")) {
+      const portfolioCopy = document.querySelector(".portfolio-copy");
+      if (portfolioCopy && !document.getElementById("civantaWatchDemo")) {
         const button = document.createElement("button");
         button.id = "civantaWatchDemo";
         button.type = "button";
-        button.className = "secondary";
-        button.textContent = "▶ Watch demo";
+        button.textContent = "▶  Watch demo";
         button.setAttribute("aria-haspopup", "dialog");
-        button.style.cssText = "white-space:nowrap;border:1px solid #176B4A;color:#176B4A;background:#fff;";
+        button.style.cssText = "display:inline-flex;align-items:center;justify-content:center;margin-top:20px;padding:11px 22px;min-height:44px;border:1px solid #a5d8c8;border-radius:8px;color:#fff;background:rgba(255,255,255,.10);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap;";
+        button.addEventListener("mouseenter", () => { button.style.background = "rgba(255,255,255,.22)"; });
+        button.addEventListener("mouseleave", () => { button.style.background = "rgba(255,255,255,.10)"; });
         button.addEventListener("click", () => setDemoOpen(true));
-        addPlant.before(button);
+        portfolioCopy.append(button);
       }
       measure();
       syncPortfolio();
