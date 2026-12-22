@@ -27,6 +27,7 @@ function CivantaPage() {
   const frame = useRef<HTMLIFrameElement>(null);
   const quickActionsHost = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(720);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [workspaceState, setWorkspaceState] = useState<WorkspaceState>("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const ready = workspaceState === "portfolio" || workspaceState === "plant";
@@ -146,6 +147,58 @@ function CivantaPage() {
       data-workspace-ready={ready ? "" : undefined}
     >
       <div ref={quickActionsHost} data-civanta-actions-host />
+      {workspaceState === "portfolio" && (
+        <section
+          aria-labelledby="civanta-demo-title"
+          className="mx-auto my-4 w-[min(var(--site-content-width),calc(100%_-_2_*_var(--site-gutter)))] rounded-xl border bg-background p-4 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#176B4A]">
+                Product demonstration
+              </p>
+              <h2 id="civanta-demo-title" className="mt-1 text-xl font-semibold">
+                See CIvanta in Action
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Explore lifecycle carbon intensity modeling and fuel pathway analysis.
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-expanded={demoOpen}
+              aria-controls="civanta-demo-player"
+              onClick={() => setDemoOpen((open) => !open)}
+              className="rounded-lg bg-[#176B4A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12583d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {demoOpen ? "Hide demo" : "Watch demo"}
+            </button>
+          </div>
+          <div id="civanta-demo-player" hidden={!demoOpen}>
+            {demoOpen && (
+              <div className="mx-auto mt-5 max-w-4xl">
+                <iframe
+                  className="aspect-video w-full rounded-lg border-0"
+                  src="https://www.youtube-nocookie.com/embed/3kcQ6U87vSQ"
+                  title="CIvanta product demonstration"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                />
+                <a
+                  href="https://www.youtube.com/watch?v=3kcQ6U87vSQ"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-sm underline"
+                >
+                  Watch on YouTube
+                </a>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
       {!ready && (
         <div className="civanta-workspace-status">
           {workspaceState === "error" ? (
