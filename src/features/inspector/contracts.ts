@@ -113,7 +113,7 @@ export interface InspectorRecord {
   periodEnd: string;
   location: string;
   sourceText: string;
-  /** "example" figures come with the example files. */
+  /** "example" figures came with the example files saved before AI read those too. */
   origin: "ai" | "manual" | "example";
   /** A person changed what AI read. */
   edited?: boolean;

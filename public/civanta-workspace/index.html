@@ -378,7 +378,7 @@ details.assume[open] summary{margin-bottom:13px}
 .qa-modal-note{margin-top:13px;padding:12px;border:1px solid #d6e8e0;border-radius:12px;background:#f6faf8;font-size:12px;color:#48645e}
 .qa-modal-note button{margin-top:9px}
 @media(max-width:850px){.excel-qa-bar{flex-direction:column;align-items:stretch}.excel-qa-bar .qa-action{align-items:stretch}.excel-qa-bar .qa-action button{width:100%}.excel-qa-bar .qa-action .qa-caption{text-align:center}}
-</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=inspector-2"><link rel="stylesheet" href="assistant.css?v=5"></head><body class="plant-list-open"><main class="shell">
+</style><meta name="description" content="Model fuel carbon intensity, compare improvements and estimate credit potential with CIVanta."><link rel="stylesheet" href="assets/tw-animate.css"><link rel="stylesheet" href="interface.css?v=no-assistant-1"></head><body class="plant-list-open"><main class="shell">
 <section id="plantPortfolio">
  <div class="portfolio-copy">
   <h1 class="portfolio-wordmark">CIVanta <span>Calculator</span><i aria-hidden="true">.</i></h1>
@@ -507,7 +507,6 @@ details.assume[open] summary{margin-bottom:13px}
  <button type="button" class="secondary ci-download" data-download-excel id="downloadExcel" disabled aria-describedby="excelDownloadHint">Download Excel</button>
  <button type="button" id="runButton" class="primary" data-quick-label="Run CI" disabled>Run CI Calculation →</button>
  <button type="button" class="primary" id="goOptimize" hidden>Optimize this CI →</button>
- <button type="button" class="secondary assistant-toggle" id="assistantToggle" data-assistant-toggle aria-controls="civantaAssistant" aria-expanded="false" hidden><span class="assistant-spark" aria-hidden="true">✧</span> CIVanta Assistant</button>
  <span id="excelDownloadHint" class="sr-only">Run a valid CI calculation to unlock Excel.</span>
 </div>
 <p id="excelDownloadStatus" class="excel-download-status" role="status"></p>
@@ -535,7 +534,6 @@ details.assume[open] summary{margin-bottom:13px}
   <button type="button" class="secondary" id="resetOpt2">Reset scenario</button>
   <button type="button" class="secondary ci-download" data-download-excel disabled>Download Excel</button>
   <button type="button" class="primary" id="continueScenario" data-quick-label="Continue to credits →" data-go="3">Continue with this scenario →</button>
-  <button type="button" class="secondary assistant-toggle" data-assistant-toggle aria-controls="civantaAssistant" aria-expanded="false" hidden><span class="assistant-spark" aria-hidden="true">✧</span> CIVanta Assistant</button>
  </div>
 </div>
 <p class="excel-download-status" role="status"></p>
@@ -662,7 +660,6 @@ details.assume[open] summary{margin-bottom:13px}
 <section id="view3" class="hide">
 <div class="optimizer-actions" id="creditTopActions">
  <button type="button" class="secondary" data-go="2">← Adjust optimization</button>
- <button type="button" class="secondary assistant-toggle" data-assistant-toggle aria-controls="civantaAssistant" aria-expanded="false" hidden><span class="assistant-spark" aria-hidden="true">✧</span> CIVanta Assistant</button>
 </div>
 <div hidden>
  <button type="button" class="secondary ci-download" id="creditDownloadExcel" data-download-excel disabled>Download Excel</button>
@@ -705,28 +702,6 @@ details.assume[open] summary{margin-bottom:13px}
 <div class="stack-note" id="stackNote"></div>
 </section>
 </div>
-<aside class="civanta-assistant" id="civantaAssistant" aria-labelledby="assistantTitle" hidden>
- <div class="assistant-baseline" id="assistantBaseline" hidden>
-  <span class="assistant-baseline-label">Baseline CI</span>
-  <strong id="assistantBaselineValue"></strong>
-  <small>g CO₂e/MJ</small>
- </div>
- <div class="assistant-head">
-  <div class="assistant-identity">
-   <span class="assistant-spark" aria-hidden="true">✧</span>
-   <h2 id="assistantTitle" tabindex="-1">CIVanta Assistant</h2>
-  </div>
-  <button type="button" class="assistant-close" id="assistantClose" aria-label="Close CIVanta Assistant">×</button>
- </div>
- <div class="assistant-messages" id="assistantMessages" role="log" aria-label="Conversation" tabindex="0"></div>
- <div class="assistant-options" id="assistantOptions" role="group" aria-label="Assistant actions"></div>
- <form class="assistant-footer" id="assistantForm">
-  <label class="sr-only" for="assistantQuestion">Ask CIVanta Assistant</label>
-  <textarea id="assistantQuestion" rows="2" maxlength="1000" placeholder="Ask CIVanta Assistant" autocomplete="off" required></textarea>
-  <button type="submit" class="primary assistant-send" aria-label="Send message">↑</button>
-  <p class="assistant-composer-status" id="assistantComposerStatus" role="status"></p>
- </form>
-</aside>
 </div>
 
 </main>
@@ -749,7 +724,7 @@ details.assume[open] summary{margin-bottom:13px}
 <dialog id="ciResultDialog" class="civanta-pro-dialog ci-results-dialog" aria-labelledby="ciResultTitle">
  <form method="dialog" class="ci-results-header">
   <h2 id="ciResultTitle">Lifecycle assessment results</h2>
-  <button class="assistant-close" aria-label="Close lifecycle results">×</button>
+  <button class="dialog-close" aria-label="Close lifecycle results">×</button>
  </form>
  <div id="ciResultDialogBody"></div>
  <form method="dialog" class="ci-results-footer"><a id="collectEvidence" class="collect-evidence" target="_top" hidden>Collect evidence in Inspector</a><button class="primary" autofocus>Continue</button></form>
@@ -762,8 +737,7 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="pro-access.js?v=analytics-1" defer></script>
 <script src="global-electricity-data.js?v=1" defer></script>
 <script src="energy-factors.js?v=2" defer></script>
-<script src="calculator.js?v=esaf-carbon-balance-2-credit-actions" defer></script>
+<script src="calculator.js?v=esaf-carbon-balance-2-no-assistant" defer></script>
 <script src="full-report.js?v=esaf-carbon-balance-2" defer></script>
 <script src="plants.js?v=inspector-2" defer></script>
-<script src="interface.js?v=assistant-layout-3" defer></script>
-<script src="assistant.js?v=6" defer></script></body></html>
+<script src="interface.js?v=no-assistant-1" defer></script></body></html>

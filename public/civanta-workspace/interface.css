@@ -1044,3 +1044,36 @@ body.embedded.plant-list-open { background: transparent; }
 #ciResultDialogBody .metric { margin-bottom: 12px; }
 .collect-evidence { margin-inline-end: auto; color: var(--green); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .collect-evidence[hidden] { display: none; }
+
+.dialog-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 23px;
+}
+.dialog-close:hover { background: var(--bg); }
+
+@media (min-width: 1100px) and (min-height: 640px) {
+  #ciActions {
+    position: sticky;
+    top: var(--actions-sticky-top, 8px);
+    z-index: 3;
+    padding-block: 8px;
+    background: var(--bg);
+  }
+
+  #view1 > .inventory-scroll {
+    max-height: var(--inventory-height, 65vh);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    margin-top: 12px;
+  }
+
+  .inventory-scroll .inventory-sidebar { position: static; }
+}

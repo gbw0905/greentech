@@ -200,11 +200,7 @@
     const frameTop = embedded ? window.frameElement.getBoundingClientRect().top : 0;
     const top = headerBottom + 8 - frameTop;
     const viewportSpace = scrollOwner.innerHeight - headerBottom;
-    const pinAssistant = height => {
-      stageLayout.style.setProperty("--assistant-sticky-top", `${Math.max(8, top + height)}px`);
-      stageLayout.style.setProperty("--assistant-height", `${Math.max(280, viewportSpace - 28 - height)}px`);
-    };
-    pinAssistant(0);
+    stageLayout.style.setProperty("--actions-sticky-top", `${Math.max(8, top)}px`);
     const view = isInput ? inputView : optimizerView;
     const anchor = isInput ? inputActions : optSummary;
     if (view.classList.contains("hide")) {
@@ -227,10 +223,7 @@
     if (embedded && !mount) quickActions.style.position = "absolute";
     const barTop = (embedded && !mount ? top : headerBottom + 8) + "px";
     if (quickActions.style.top !== barTop) quickActions.style.top = barTop;
-    if (!actionsDirty && !wasHidden) {
-      pinAssistant(barHeight + 8);
-      return;
-    }
+    if (!actionsDirty && !wasHidden) return;
     actionsDirty = false;
     const label = isInput ? "CI quick action" : "Optimizer summary";
     if (quickActions.getAttribute("aria-label") !== label) quickActions.setAttribute("aria-label", label);
@@ -250,10 +243,8 @@
       setHidden(button, source.parentElement !== actions || source.hidden);
       if (button.disabled !== source.disabled) button.disabled = source.disabled;
       if (button.title !== source.title) button.title = source.title;
-      if (source.hasAttribute("data-assistant-toggle")) button.setAttribute("aria-expanded", source.getAttribute("aria-expanded"));
     }
     barHeight = quickActions.offsetHeight;
-    pinAssistant(barHeight + 8);
   }
 
   function scheduleQuickActions() {
@@ -272,7 +263,7 @@
     actionObserver.observe(node,{attributes:true,attributeFilter:["class"]});
   }
   for (const node of [inputActions,optActions]) {
-    actionObserver.observe(node,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","title","aria-expanded"]});
+    actionObserver.observe(node,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","title"]});
   }
   for (const node of [...exportStatuses,change,document.getElementById("rbOpt")]) {
     actionObserver.observe(node,{childList:true,subtree:true,characterData:true});

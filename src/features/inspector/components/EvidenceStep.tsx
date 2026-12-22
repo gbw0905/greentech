@@ -542,9 +542,7 @@ function DocumentReview({
   const canScan = !records.length && !document.nothingFound && limit === null;
   const nothingFound = document.nothingFound === true && !records.length;
   const canScanAgain =
-    limit === null &&
-    !document.example &&
-    (nothingFound || records.some((record) => record.origin !== "example"));
+    limit === null && (nothingFound || records.some((record) => record.origin !== "example"));
   return (
     <>
       <section

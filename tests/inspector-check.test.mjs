@@ -321,15 +321,15 @@ test("file setup rejects impossible periods and unreadable documents", () => {
 });
 
 test("without a reported value, complete evidence is enough", () => {
-  const manifest = JSON.parse(
-    readFileSync(new URL("../public/inspector-examples/manifest.json", import.meta.url), "utf8"),
+  const examples = JSON.parse(
+    readFileSync(new URL("./fixtures/inspector-examples.json", import.meta.url), "utf8"),
   );
-  const records = manifest.documents.flatMap(({ name, figures }) =>
+  const records = examples.documents.flatMap(({ name, figures }) =>
     figures.map((figure, index) => ({
       ...figure,
       id: `${name}-${index}`,
       documentId: name,
-      origin: "example",
+      origin: "ai",
     })),
   );
   const file = { inputs: [], explanations: {}, periodStart: "2025-01-01", periodEnd: "2025-12-31" };
@@ -346,7 +346,7 @@ test("without a reported value, complete evidence is enough", () => {
     distillers_grains: "matches",
     denaturant: "matches",
     corn_distance: "matches",
-    ethanol_distance: "no_evidence",
+    ethanol_distance: "matches",
   });
 });
 

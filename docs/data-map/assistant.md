@@ -53,6 +53,19 @@ Signed-in users who open `/assistant` are sent straight to `/assistant/<id>` of 
 
 **Code:** `src/features/assistant/components/AssistantChat.tsx`, `src/features/assistant/server/handle-chat.server.ts`, `src/features/assistant/server/assistant.server.ts`, `src/infrastructure/ai/quota.server.ts`
 
+### 5. "CIVanta Assistant" button and sidebar (every page)
+**What the user sees:** A button in the bottom right corner. It opens a panel with the same chat, where visitors can also add up to 3 images. The panel floats over the page or, with the split screen button, sits beside it; the bar on its edge changes its width. It is hidden on `/assistant` and in the admin portal. It replaced the assistant inside CIVanta Calculator and does not see the numbers of an open plant. `/api/civanta-assistant`, which served the old one, is no longer called.
+
+| Piece | Shows | Comes from | How it gets here | Refreshes | Status |
+|---|---|---|---|---|---|
+| Suggested questions | 4 fixed questions | `DOCK_SUGGESTIONS` in `AssistantChat.tsx` | Hand-written | When code changes | ⚪ |
+| Answers | Same as the chat window above | `/api/chat` | AI | Each question | 🟡 |
+| Images | Shrunk in the browser, then sent with the question | The visitor's device | User input, not saved | — | 🟢 |
+
+The sidebar's chat is not saved, even when signed in. It lasts until the page is reloaded.
+
+**Code:** `src/features/assistant/components/ChatDock.tsx`, `src/features/assistant/images.ts`, `src/features/assistant/split-view.ts`
+
 ## Problems spotted
 - **All guests share one rate-limit bucket.** Every signed-out visitor counts against the same key (`chat:anon`, 6 per minute), so a few guests can lock out all other guests.
 - **The rate limit lives in server memory.** On Vercel each server instance has its own counter and it resets on cold start, so it is a soft limit, not a real cap on Gemini spending.

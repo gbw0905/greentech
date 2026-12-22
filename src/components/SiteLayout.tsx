@@ -3,6 +3,7 @@ import { useMatches, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageMotion } from "@/components/PageMotion";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ChatDock } from "@/features/assistant/components/ChatDock";
 import { IntelligenceFooter } from "@/components/IntelligenceFooter";
 import { feedQueryWithInitial, headlinesQueryWithInitial } from "@/features/policy/feed-query";
 import type { PolicyFeed, PolicyHeadlines } from "@/features/policy/contracts";
@@ -42,6 +43,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       </div>
       <PageMotion pathname={pathname}>{children}</PageMotion>
       <IntelligenceFooter />
+      {!/^\/assistant(\/|$)/.test(pathname) && <ChatDock />}
     </div>
   );
 }

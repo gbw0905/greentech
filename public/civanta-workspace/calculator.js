@@ -1240,7 +1240,7 @@ function selectCreditTab(id) {
  if (actions) {
   activeCreditActions = actions;
   activeCreditToolbar = toolbar;
-  creditTopActions.insertBefore(actions, creditTopActions.querySelector('[data-assistant-toggle]'));
+  creditTopActions.append(actions);
  }
  syncExcelDownloadActions();
 }

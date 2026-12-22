@@ -26,15 +26,22 @@ interface StoredFile extends InspectorFileDetail {
   events: InspectorEvent[];
 }
 
-interface ExampleManifest {
-  period: { start: string; end: string };
-  documents: {
-    name: string;
-    figures: (RecordInput & { sourceText: string })[];
-  }[];
-}
-
-const EXAMPLES = "/inspector-examples";
+/** One year of records from a fictional corn ethanol plant, in `public/inspector-examples`. */
+const EXAMPLES = {
+  period: { start: "2025-01-01", end: "2025-12-31" },
+  names: [
+    "production-report-2025.xlsx",
+    "corn-scale-house-export-2025.csv",
+    "gas-statement-2025-h1.pdf",
+    "gas-statement-2025-h2.pdf",
+    "power-statement-2025-h1.pdf",
+    "power-statement-2025-h2.pdf",
+    "power-bill-2025-06-scan.jpg",
+    "denaturant-statement-2025.pdf",
+    "ddgs-settlement-2025.pdf",
+    "rail-freight-statement-2025.pdf",
+  ],
+};
 
 let opening: Promise<IDBDatabase> | undefined;
 function database() {
@@ -242,43 +249,31 @@ export async function addDocument(fileId: string, source: File) {
 }
 
 /**
- * Adds the fictional documents in `public/inspector-examples` with the figures printed on them.
+ * Adds the fictional documents, not scanned yet, so the member sees AI read them.
  * Only to an empty file, so they never mix with a real plant's evidence, and the file takes the
  * examples' dates so that they fit.
  */
 export async function addExamples(fileId: string) {
-  const fetchExample = async (name: string) => {
-    const response = await fetch(`${EXAMPLES}/${encodeURIComponent(name)}`);
-    if (!response.ok) throw new Error("The example files could not be loaded. Please try again.");
-    return response;
-  };
-  const manifest = (await (await fetchExample("manifest.json")).json()) as ExampleManifest;
   const loaded = await Promise.all(
-    manifest.documents.map(async (example) => ({
-      ...example,
-      ...(await readDocument(example.name, await (await fetchExample(example.name)).blob())),
-    })),
+    EXAMPLES.names.map(async (name) => {
+      const response = await fetch(`/inspector-examples/${name}`);
+      if (!response.ok) throw new Error("The example files could not be loaded. Please try again.");
+      return readDocument(name, await response.blob());
+    }),
   );
   await change(fileId, "examples_added", (entry, contents) => {
     if (entry.documents.length)
       throw new Error("Example files can only be added to an empty verification file.");
     const { periodStart: start, periodEnd: end } = entry.file;
-    const { period } = manifest;
+    const { period } = EXAMPLES;
     if (start !== period.start || end !== period.end) {
       entry.file.periodBeforeExamples = { start, end };
       entry.file.periodStart = period.start;
       entry.file.periodEnd = period.end;
     }
-    for (const { document, content, figures } of loaded) {
+    for (const { document, content } of loaded) {
       entry.documents.push({ ...document, example: true });
       contents.put(content, document.id);
-      for (const figure of figures)
-        entry.records.push({
-          ...figure,
-          id: crypto.randomUUID(),
-          documentId: document.id,
-          origin: "example",
-        });
     }
     return loaded.map(({ document }) => document);
   });
