@@ -77,15 +77,15 @@
 
 .marketHalo {
   fill: none;
-  stroke: #07538c;
+  stroke: #d52b35;
   stroke-width: 1.3;
   opacity: 0.55;
 }
 .frame .marketKey {
   border-radius: 50%;
-  background: #07538c;
+  background: #d52b35;
   border: 1.5px solid white;
-  box-shadow: 0 0 0 1px #07538c;
+  box-shadow: 0 0 0 1px #d52b35;
 }
 @media (prefers-reduced-motion: no-preference) {
   .marketHalo {
