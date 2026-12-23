@@ -8,6 +8,8 @@ import {
   type CountryProfile,
   type PolicyStatus,
 } from "@/features/policy/taxonomy";
+import { centroids } from "@/features/home/data/globe-points.json";
+import styles from "./PolicyMap.module.css";
 import { MAP_STATUS_COLORS } from "./map-presentation";
 import type { LiveCountryProfile } from "@/features/countries/live-profiles";
 
@@ -36,6 +38,7 @@ interface MapShape {
   color: string;
   opacity: number;
 }
+const markerCoordinates: Record<string, number[]> = centroids;
 const WIDTH = 900;
 const HEIGHT = 450;
 const INITIAL_VIEW: View = { z: 1.2, x: -WIDTH * 0.1, y: -8 };
@@ -125,11 +128,13 @@ const CountryLayer = memo(function CountryLayer({
 
 export function WorldPolicyMap({
   counts,
+  marketCounts,
   countries,
   activeCountry,
   onSelect,
 }: {
   counts: Record<string, number>;
+  marketCounts: Record<string, number> | undefined;
   /** Live profiles; until they load the built-in list is used. */
   countries?: CountryProfile[] | undefined;
   activeCountry: string | null;
@@ -187,7 +192,7 @@ export function WorldPolicyMap({
     return () => controller.abort();
   }, []);
 
-  const { path, graticule, sphere } = useMemo(() => {
+  const { path, projection, graticule, sphere } = useMemo(() => {
     const projection = geoNaturalEarth1().fitExtent(
       [
         [18, 6],
@@ -198,6 +203,7 @@ export function WorldPolicyMap({
     const path = geoPath(projection);
     return {
       path,
+      projection,
       graticule: path(geoGraticule10()) ?? "",
       sphere: path({ type: "Sphere" }) ?? "",
     };
@@ -230,6 +236,17 @@ export function WorldPolicyMap({
       }),
     [features, byMapName, path, counts],
   );
+
+  const hotspots = useMemo(() => {
+    const markers = shapes.flatMap(({ name, country }) => {
+      const count = country && marketCounts?.[country.slug];
+      const coords = markerCoordinates[name];
+      if (!country || !count || count < 2 || !coords) return [];
+      const point = projection([coords[0]!, coords[1]!]);
+      return point ? [{ slug: country.slug, name: country.name, count, point }] : [];
+    });
+    return markers.sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug)).slice(0, 5);
+  }, [shapes, marketCounts, projection]);
 
   const localPoint = useCallback((clientX: number, clientY: number): Point => {
     const svg = svgRef.current;
@@ -439,6 +456,18 @@ export function WorldPolicyMap({
                 onHover={handleHover}
                 onSelect={handleSelect}
               />
+              <g aria-hidden="true" pointerEvents="none">
+                {hotspots.map(({ slug, point: [x, y] }) => (
+                  <g
+                    key={slug}
+                    transform={`translate(${x},${y}) scale(${INITIAL_VIEW.z / view.z})`}
+                    data-market-hotspot={slug}
+                  >
+                    <circle r="5" className={styles["marketHalo"]} />
+                    <circle r="3.1" fill="#07538c" stroke="white" strokeWidth="1.4" />
+                  </g>
+                ))}
+              </g>
             </g>
           </svg>
           {hovered && tip && (
@@ -491,7 +520,9 @@ export function WorldPolicyMap({
               style={{ left: tipLeft, top: tipTop }}
             >
               <h3>{hovered.name}</h3>
-              <p className="jurisdiction-tip-count">{counts[hovered.slug] ?? 0} updates</p>
+              <p className="jurisdiction-tip-count">
+                {counts[hovered.slug] ?? 0} updates · {marketCounts?.[hovered.slug] ?? 0} market
+              </p>
               <span className="jurisdiction-tip-status">
                 <i style={{ background: MAP_STATUS_COLORS[statusOf(hovered)] }} />
                 {statusOf(hovered)}
@@ -567,6 +598,15 @@ export function WorldPolicyMap({
               {status}
             </span>
           ))}
+          {hotspots.length > 0 && (
+            <span title="Up to five jurisdictions with the most market stories in GBW’s latest 1,000 updates (at least two stories).">
+              <i aria-hidden="true" className={styles["marketKey"]} />
+              Most market updates
+              <span className="sr-only">
+                {hotspots.map(({ name, count }) => name + " (" + count + ")").join(", ")}
+              </span>
+            </span>
+          )}
         </div>
         <p>Pinch or use buttons to zoom · drag to pan · click for a country summary</p>
       </footer>
