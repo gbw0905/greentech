@@ -464,7 +464,7 @@ export function WorldPolicyMap({
                     data-market-hotspot={slug}
                   >
                     <circle r="5" className={styles["marketHalo"]} />
-                    <circle r="3.1" fill="#07538c" stroke="white" strokeWidth="1.4" />
+                    <circle r="3.1" fill="#d52b35" stroke="white" strokeWidth="1.4" />
                   </g>
                 ))}
               </g>
