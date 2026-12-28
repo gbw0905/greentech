@@ -61,7 +61,7 @@ function buildFullCivantaReport(run) {
   Object.assign(sheets[name].rows[row-1],{span:widths[name].length,height:25});
   return row;
  };
- const input = (name,key,label,value,unit,note) => add(name,key,[label,value??null,unit,note??status(value)],{1:2});
+ const input = (name,key,label,value,unit,note) => add(name,key,[label,value??null,unit,note??(name===I&&value!=null&&inputs._filled?.[key]===value?'Illustrative example value':status(value))],{1:2});
  const linked = (name,key,label,expr,value,unit,note) =>
   add(name,key,[label,formula(expr,value),unit,note],{1:4});
 
@@ -77,7 +77,7 @@ function buildFullCivantaReport(run) {
  input(I,'plant','Plant name',plant);
  add(I,null,['Pathway',b.path.id,'',b.kind === 'dairy' ? 'Dairy RNG farm model' : legacy ? 'Legacy combined' : 'Detailed stage inventory']);
  add(I,null,['Fuel / feedstock / technology',[b.path.group,b.path.feedstock,b.path.technology].join(' / ')]);
- add(I,null,['Input origin',inputs._example ? 'Includes illustrative data loaded in the form' : 'Facility entries or documented values']);
+ add(I,null,['Input origin',inputs._example ? inputs._filled ? 'Includes illustrative example values, marked below' : 'Includes illustrative data loaded in the form' : 'Facility entries or documented values']);
  const groups = farm ? run.dairySections : [
   ['Production',['volume','lhv']],
   ['Upstream inventory',esaf?esafUpstreamKeys:[legacy?'fixed':'upstream','upMethod','cropYield','feedRate',...upstreamMaterials.flatMap(([k])=>[k,k+'Ef'])]],
@@ -218,7 +218,7 @@ function buildFullCivantaReport(run) {
  const esafEndExpr=()=> 'IF('+esafEndValid()+','+i('esafCombustion')+'+'+i('esafNonCo2')+',"")';
  const esafProcessExpr=()=> 'IF('+esafEndValid()+','+i('esafProcessCo2')+',"")';
  const esafCreditExpr=()=> 'IF('+esafEndValid()+',IF('+i('esafCarbonMode')+'=1,0,IF('+i('esafCarbonMode')+'=2,-MIN('+esafAvailable()+','+i('esafCombustion')+'+'+i('esafProcessCo2')+'),-'+i('esafCredit')+')),"")';
- const esafFreightExpr=()=> 'IF('+any(upstreamLegs.flat())+','+upstreamLegs.map(keys=>'IF('+any(keys)+','+i(keys[1])+'*'+i(keys[2])+'/1000,0)').join('+')+','+i('kg')+'*'+i('km')+'/1000)';
+ const freightExpr=()=> 'IF('+any(upstreamLegs.flat())+','+upstreamLegs.map(keys=>'IF('+any(keys)+','+i(keys[1])+'*'+i(keys[2])+'/1000,0)').join('+')+','+i('kg')+'*'+i('km')+'/1000)';
  const stageValid=index=>{
   if(esaf&&index===2)return esafEndValid();
   const groups=downstreamGroups[index][2],old=downstreamGroups[index][1];
@@ -581,7 +581,7 @@ function buildFullCivantaReport(run) {
   const gas=(farm?i('naturalGas')+'*'+f('mmbtu')+'*12/'+i('months')+'*'+pct('gas'):
    i('ng')+'*'+c('energy')+'*(1-(1-'+pct('heat')+')*(1-'+pct('tuning')+'))')+'*'+e('gasPrice');
   const transport=farm?i('pipe')+'*'+c('energy')+'*'+pct('demand')+'*'+e('pipeCost'):
-   (esaf?esafFreightExpr():i('kg')+'/1000*'+i('km'))+'*'+c('energy')+'*'+pct('rail')+'*'+e('railCost');
+   freightExpr()+'*'+c('energy')+'*'+pct('rail')+'*'+e('railCost');
   const capRecovery='IF('+e('rate')+'=0,1/'+e('life')+',('+e('rate')+'/100)/(1-(1+'+e('rate')+'/100)^(-'+e('life')+')))';
   const noCredit=e('share')+'=0';
   add(E,key,[label,

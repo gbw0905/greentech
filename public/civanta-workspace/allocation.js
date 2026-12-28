@@ -248,7 +248,8 @@ function esafCarbonAdjustment(v){
   return -v.esafCredit;
  return null;
 }
-function esafFreight(v){
+// Tonne-km of feedstock haul per MJ of fuel, over every transport leg.
+function haulTonneKm(v){
  const active=upstreamLegs.filter(keys=>keys.some(key=>v[key]!=null));
  return active.length?active.reduce((sum,[,d,q])=>sum+v[d]*v[q]/1000,0):v.km*v.kg/1000;
 }

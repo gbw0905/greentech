@@ -503,7 +503,7 @@ details.assume[open] summary{margin-bottom:13px}
 <section id="view1" class="hide">
 <div id="ciActions" class="ci-actions" role="group" aria-label="CI actions">
  <button type="button" class="secondary" id="resetInventory">Reset</button>
- <button type="button" class="secondary" id="genericExample">Load example</button>
+ <button type="button" class="secondary" id="genericExample" title="Fills the blank fields. Your entries stay.">Load example</button>
  <button type="button" class="secondary" id="fillFromDocuments" aria-haspopup="dialog" hidden>Fill from documents</button>
  <button type="button" class="secondary ci-download" data-download-excel id="downloadExcel" disabled aria-describedby="excelDownloadHint">Download Excel</button>
  <button type="button" id="runButton" class="primary" data-quick-label="Run CI" disabled>Run CI Calculation →</button>
@@ -511,6 +511,7 @@ details.assume[open] summary{margin-bottom:13px}
  <span id="excelDownloadHint" class="sr-only">Run a valid CI calculation to unlock Excel.</span>
 </div>
 <p id="excelDownloadStatus" class="excel-download-status" role="status"></p>
+<p id="exampleStatus" class="excel-download-status" role="status"></p>
 <div class="panel inventory-scroll" id="inventoryScroll" tabindex="0" role="region" aria-labelledby="inputTitle">
  <h2 id="inputTitle" tabindex="-1">Facility inventory</h2>
  <div id="genericForm" class="hide">
@@ -721,7 +722,7 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="analytics.js?v=1" defer></script>
 <script src="pathway-picker.js?v=pathway-colors-1" defer></script>
 <script src="pathway-inventory.js?v=esaf-carbon-balance-2" defer></script>
-<script src="allocation.js?v=esaf-carbon-balance-2" defer></script>
+<script src="allocation.js?v=haul-legs-1" defer></script>
 <dialog id="ciResultDialog" class="civanta-pro-dialog ci-results-dialog" aria-labelledby="ciResultTitle">
  <form method="dialog" class="ci-results-header">
   <h2 id="ciResultTitle">Lifecycle assessment results</h2>
@@ -738,8 +739,9 @@ details.assume[open] summary{margin-bottom:13px}
 <script src="pro-access.js?v=document-fill-1" defer></script>
 <script src="global-electricity-data.js?v=1" defer></script>
 <script src="energy-factors.js?v=2" defer></script>
-<script src="calculator.js?v=document-fill-1" defer></script>
-<script src="full-report.js?v=esaf-carbon-balance-2" defer></script>
+<script src="example-inputs.js?v=1" defer></script>
+<script src="calculator.js?v=haul-legs-1" defer></script>
+<script src="full-report.js?v=haul-legs-1" defer></script>
 <script src="plants.js?v=inspector-2" defer></script>
 <script src="document-fill.js?v=1" defer></script>
 <script src="interface.js?v=document-fill-1" defer></script></body></html>

@@ -205,7 +205,13 @@ function show(i, accessVerified = false) {
  requestWorkspaceScroll();
 }
 document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.go))));
-function fieldHtml(k,label,help,obj){const v=obj[k];return `<label class="field"><span class="label">${esc(label)}</span><input data-key="${k}" type="number" step="any" ${v===undefined?'':`value="${esc(v)}"`} placeholder="Enter value"><small>${esc(help)}</small>${fieldSource(obj._sources?.[k],v)}</label>`}
+function fieldHtml(k,label,help,obj){const v=obj[k];return `<label class="field"><span class="label">${esc(label)}</span><input data-key="${k}" type="number" step="any" ${v===undefined?'':`value="${esc(v)}"`} placeholder="Enter value"><small>${esc(help)}</small>${fieldSource(obj._sources?.[k],v)}${v!==undefined&&obj._filled?.[k]===v?'<small class="field-source">Example value</small>':''}</label>`}
+// A typed value is the member's own, even when it matches the example.
+function forgetExample(form,control) {
+ if (form._filled?.[control.dataset.key] === undefined) return;
+ delete form._filled[control.dataset.key];
+ control.closest('label')?.querySelector('.field-source')?.remove();
+}
 // Set by "Fill from documents", and shown until the value changes.
 function fieldSource(source,value){return source&&source.value===value?`<small class="field-source">From ${esc(source.files.length===1?source.files[0]:source.files.length?source.files.length+' documents':'your entry')}, ${esc(source.period)}</small>`:''}
 function markDirty() {
@@ -215,8 +221,10 @@ function markDirty() {
  }
  syncResultActions();
  $('validation').textContent = '';
+ $('exampleStatus').textContent = '';
 }
 function renderInputs() {
+ $('exampleStatus').textContent = '';
  const farm = sel.id === 'rng-dairy';
  $('inputTitle').textContent = farm ? 'Dairy RNG inventory' : 'Facility inventory';
  $('genericForm').classList.toggle('hide', farm);
@@ -389,6 +397,7 @@ $('genericFields').addEventListener('input', event => {
  const control = event.target;
  const key = control.dataset.key;
  if (!key) return;
+ forgetExample(generic,control);
  if (key.startsWith('alloc')) editAllocation(control);
  else generic[key] = control.value === '' ? undefined : control.tagName==='SELECT' ? Number(control.value) : control.type==='text' ? control.value : control.valueAsNumber;
  if(key==='upMethod'||/^upMode\d$/.test(key)||key==='esafCarbonMode'){markDirty();renderGFields();return;}
@@ -397,38 +406,6 @@ $('genericFields').addEventListener('input', event => {
  syncInventoryRequired(CATALOG.find(item=>item.id===sel.id));
 });
 
-const exampleByFuel = {
- // Illustrative operating assumptions for testing each fuel family.
- ethanol: {volume: 30e6, ng: .30, kwh: .018, kg: .045, fixed: 25},
- bd: {volume: 15e6, ng: .045, kwh: .003, kg: .028, fixed: 18},
- rd: {volume: 30e6, ng: .025, kwh: .004, kg: .030, fixed: 20},
- saf: {volume: 20e6, ng: .13, kwh: .015, kg: .033, fixed: 24},
- rng: {volume: 150000, ng: .015, kwh: .008, kg: .20, fixed: 12},
- h2: {volume: 2e6, ng: 0, kwh: 55/120, km: 0, kg: 0, grid: 20, fixed: 2},
- other: {volume: 5e6, ng: .08, kwh: .012, kg: .08, fixed: 20},
- solid: {volume: 20e6, ng: .025, kwh: .006, kg: .078, fixed: 11}
-};
-const exampleOverrides = {
- 'rd-brown-grease': {ng: .06, kwh: .009, kg: .039, fixed: 13},
- 'biodiesel-brown-grease': {ng: .08, kwh: .006, kg: .037, fixed: 12},
- 'ethanol-cassava': {ng: .27, kwh: .016},
- 'ethanol-molasses': {ng: .25, kwh: .014, kg: .195},
- 'rng-swine': {km: 0, kg: 0, fixed: -35},
- 'rng-codigestion': {km: 35, kg: .27, fixed: -10},
- 'h2-wind': {grid: 12},
- 'h2-solar': {grid: 40},
- 'h2-smr-ccs': {ng: .42, kwh: .017, grid: 400, fixed: 5},
- 'saf-ft-cornstover': {ng: .02, kwh: .010, kg: .11},
- 'saf-ft-agresidue': {ng: .02, kwh: .010, kg: .10},
- 'msw-methanol': {kg: .15, ng: .04, fixed: 12},
- 'marine-rd': {kg: .033, ng: .04, kwh: .006},
- 'wood-pellets': {lhv: 17},
- 'torrefied-pellets': {lhv: 21},
- 'ag-briquettes': {lhv: 15},
- 'pyrolysis-oil': {lhv: 16},
- 'rlpg': {lhv: 46},
- 'biobutanol': {lhv: 33}
-};
 $('resetInventory').onclick = () => {
  generic = {};
  allocation = newAllocation();
@@ -439,25 +416,32 @@ $('resetInventory').onclick = () => {
  renderInputs();
 };
 $('genericExample').onclick = () => {
- if (sel.id === 'rng-dairy') { loadDairyExample(); return; }
+ const farm = sel.id === 'rng-dairy';
  const path = CATALOG.find(item => item.id === sel.id);
- if(isEsaf(path)){
-  generic={...esafExample};
-  allocation=newAllocation();
-  markDirty();renderGFields();return;
- }
- const study = pathwayInventory[path.id]?.find(item => Object.keys(item.inputs).length);
- const input = { km: 120, grid: 400, gasfactor: 63, truckfactor: 100, ...exampleByFuel[path.fuel], ...exampleOverrides[path.id] };
- if (path.status === 'existing-screening') {
-  Object.assign(input, {volume: path.fuel === 'rng' ? 100000 : 1000000, ng: path.gas ?? 0, kwh: path.kwh ?? 0, km: 500, kg: path.kg ?? .05});
-  input.fixed = path.ci - input.ng * input.gasfactor - input.kwh * input.grid - input.kg / 1000 * input.km * input.truckfactor;
- } else {
-  Object.assign(input, study?.inputs);
- }
- generic = {...input, upstream:input.fixed, _mode:generic._mode || 'detailed', _example:true};
+ if (farm) dairy = fillDairyWithExample(dairy);
+ else generic = fillWithExample(path, generic);
  markDirty();
- renderGFields();
+ if (farm) renderDairy();
+ else renderGFields();
+ $('exampleStatus').textContent = exampleMessage(farm ? dairy : generic);
 };
+/** What the example did, and anything it had to leave to the member. */
+function exampleMessage(form) {
+ const kept = Object.keys(enteredValues(form)).filter(key => !['km','kg','truckfactor'].includes(key)).length;
+ const added = Object.keys(form._filled).length;
+ const count = (total,one,many) => total + ' ' + (total === 1 ? one : many);
+ let message = !added ? 'Every field already has a value. Select Reset to start from a new example.' :
+  !kept ? 'Example loaded for this pathway. The values are illustrative.' :
+  'Example values filled ' + count(added,'blank field','blank fields') + '. Your ' + count(kept,'entry was','entries were') + ' kept.';
+ try {
+  validateRouteInventory();
+  if (sel.id === 'rng-dairy') computeDairy();
+  else computeGeneric();
+ } catch (error) {
+  message += ' One entry still needs you: ' + error.message;
+ }
+ return message;
+}
 function validateRouteInventory() {
  if (sel.id === 'rng-dairy') return;
  const path = CATALOG.find(item => item.id === sel.id);
@@ -485,11 +469,11 @@ for (const input of $('dairyContent').querySelectorAll('[data-key]')) {
 $('dairyPrev').disabled=dairyTab===0;$('dairyNext').textContent=dairyTab===DSEC.length-1?'Review complete ✓':'Next section →';document.querySelectorAll('[data-dairy-tab]').forEach(b=>b.onclick=()=>{dairyTab=Number(b.dataset.dairyTab);renderDairy()});if(sec.title==='Energy & utilities'){
  $('dairyContent').insertAdjacentHTML('beforeend','<div class="grid">'+fieldHtml('gasfactor','Natural gas emission factor (optional)','g CO₂e/MJ LHV · legacy default 63 if blank',dairy)+'</div><p class="small muted">Electricity reference: '+esc(dairy.powerReference||'Manual / not specified')+'</p><p class="small muted">Natural gas reference: '+esc(dairy.gasReference||'Historical screening default or manual entry')+'</p>');
  }
- document.querySelectorAll('#dairyContent [data-key]').forEach(e=>e.addEventListener('input',()=>{dairy[e.dataset.key]=e.value===''?undefined:e.dataset.key==='digester'?e.value:Number(e.value);markDirty()}));
+ document.querySelectorAll('#dairyContent [data-key]').forEach(e=>e.addEventListener('input',()=>{forgetExample(dairy,e);dairy[e.dataset.key]=e.value===''?undefined:e.dataset.key==='digester'?e.value:Number(e.value);markDirty()}));
  if(sec.title==='Energy & utilities'&&typeof installEnergyFactorPicker==='function')installEnergyFactorPicker(dairy,()=>{markDirty();renderDairy();},$('dairyContent'));
 }
 function reviewDairy(){const sections=DSEC.slice(0,-1);return `<div class="grid">${sections.map(s=>`<div class="panel-soft"><strong>${s.title}</strong>${s.fields.map(([k,l,h])=>`<div class="row space small"><span class="muted">${l}</span><b>${dairy[k]===undefined?'Not supplied':esc(dairy[k])}</b></div>`).join('')}</div>`).join('')}</div>`}
-$('dairyPrev').onclick=()=>{dairyTab=Math.max(0,dairyTab-1);renderDairy()};$('dairyNext').onclick=()=>{dairyTab=Math.min(DSEC.length-1,dairyTab+1);renderDairy()};function loadDairyExample(){dairy={_example:true,cows:3351,dry:449,heifers:142,vs:7.0448,dryvs:3.80304,heifervs:3.43508,bo:.24,drybo:.24,heiferbo:.17,other:0,othervs:0,otherbo:0,otherStorage:0,otherMcf:0,months:5,storage:82.17,dryStorage:82.17,heiferStorage:82.17,mcf:.75,dryMcf:.75,heiferMcf:.75,digester:'Enclosed Vessel',raw:53421950,methane:58.53,leak:2,vent:0,flare:96167.25,biogasToUpgrading:51171132,upgrading:1.5,injected:28774.45,pipe:2376,grid:500.09,electricity:1299297.89,naturalGas:14961.75,diesel:0};markDirty();renderDairy()}
+$('dairyPrev').onclick=()=>{dairyTab=Math.max(0,dairyTab-1);renderDairy()};$('dairyNext').onclick=()=>{dairyTab=Math.min(DSEC.length-1,dairyTab+1);renderDairy()};
 function validate(obj,fields){const missing=fields.filter(k=>typeof obj[k]!=='number'||!Number.isFinite(obj[k]));return missing.length?'Missing required input(s): '+missing.join(', '):''}
 function genericGrossParts(v) {
  const esaf = sel.id==='saf-ptl';
@@ -527,7 +511,7 @@ function computeGeneric() {
  if (!Number.isFinite(ci)) throw inputError('Check the magnitude of your inventory values.', 'volume');
  return {kind:'generic', ci, parts, gross, allocation:applied, energyMj, volume:v.volume,
   unit:basis.unit, path:{...p,energy:basis.energy}, gas:v.ng,kwh:isEsaf(p)?esafPower(v):v.kwh, grid:v.grid, km:v.km,
-  kg:v.kg, gasfactor:v.gasfactor, truckfactor:v.truckfactor, ...(isEsaf(p)?{freightTonneKm:esafFreight(v)}:{})};
+  kg:v.kg, gasfactor:v.gasfactor, truckfactor:v.truckfactor, freightTonneKm:haulTonneKm(v)};
 }
 function computeDairy(){let err=validate(dairy,dairyNumericFields);if(err)throw Error(err);if(!dairy.digester)throw inputError('Select digester type.', 'digester');const d=dairy;
  if (!Number.isInteger(d.months) || d.months<1 || d.months>12) throw inputError('Enter a reporting period from 1 to 12 months.', 'months');
@@ -649,7 +633,7 @@ function economicScenarioFor(b,o,econ){const sc=scenarioFor(b,o),mj=b.kind==='da
  const electricityCost=annualPower*fractionPower*econ.ppa;
  const gasReduction=b.kind==='dairy'?b.inputs.naturalGas*1055.05585*12/b.inputs.months*(o.gas/100):b.gas*mj*(1-(1-o.heat/100)*(1-o.tuning/100));
  const gasSavings=gasReduction*econ.gasPrice;
- const transportChange=b.kind==='generic'?(b.freightTonneKm??(b.kg/1000)*b.km)*mj*(o.rail/100)*econ.railCost:0;
+ const transportChange=b.kind==='generic'?b.freightTonneKm*mj*(o.rail/100)*econ.railCost:0;
  const pipeChange=b.kind==='dairy'?b.inputs.pipe*mj*(o.demand/100)*econ.pipeCost:0;
  const annualCapex=annual.capex*cf,opex=annual.fixed+electricityCost+transportChange+pipeChange-gasSavings;
  const credit=hasScreeningLcfs(b.path.fuel) ? (b.ci-sc.ci)*(mj*econ.share/100)/1e6*econ.price : 0;
@@ -670,7 +654,16 @@ function setEconomics(values) {
 }
 $('econReset').onclick = () => setEconomics(emptyEconomics());
 $('econExample').onclick = () => {
- setEconomics(structuredClone(exampleEconomics));
+ // Only the blanks: what the member entered stays.
+ const blank = value => !Number.isFinite(value);
+ const {cost, ...assumptions} = exampleEconomics;
+ const values = {cost: {}};
+ for (const [key,value] of Object.entries(assumptions)) values[key] = blank(econ[key]) ? value : econ[key];
+ for (const [key,usual] of Object.entries(cost)) values.cost[key] = {
+  capex: blank(econ.cost[key].capex) ? usual.capex : econ.cost[key].capex,
+  opex: blank(econ.cost[key].opex) ? usual.opex : econ.cost[key].opex
+ };
+ setEconomics(values);
  $('ecLife').closest('details').open = true;
 };
 function creditActions(prefix,heading,run) {

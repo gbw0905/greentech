@@ -141,7 +141,7 @@ test('upstream field activity and multimodal transport use physical units',()=>{
 });
 
 test('e-SAF physical inventory, optimizer and workbook use the same explicit energy and carbon inputs',()=>{
- const model=runInNewContext(allocationSource+'\n({esafExample,validateEsaf,esafPower,esafElectricity,esafUpstream,esafEndUse,esafFreight,esafCarbonAdjustment,esafCarbonBalance})',{});
+ const model=runInNewContext(allocationSource+'\n({esafExample,validateEsaf,esafPower,esafElectricity,esafUpstream,esafEndUse,haulTonneKm,esafCarbonAdjustment,esafCarbonBalance})',{});
  const v={...model.esafExample,esafH2Ef:100,esafCo2Ef:25,esafCreditEvidence:'Test atmospheric carbon balance'};
  model.validateEsaf(v);
  assert.ok(Math.abs(model.esafPower(v)-.665)<1e-12);
@@ -153,7 +153,7 @@ test('e-SAF physical inventory, optimizer and workbook use the same explicit ene
  assert.equal(model.esafCarbonAdjustment({...v,esafCarbonMode:1}),0);
  assert.equal(model.esafCarbonAdjustment({...v,esafCarbonSource:3,esafCarbonMode:3,esafCredit:70}),-70);
  assert.equal(model.esafCarbonAdjustment({...v,esafProcessCo2:2,esafCoproductCo2:5}),-75);
- assert.equal(model.esafFreight(v),0);
+ assert.equal(model.haulTonneKm(v),0);
  assert.throws(()=>model.validateEsaf({...v,esafCarbonMode:3,esafCredit:74}),/cannot exceed/);
  assert.throws(()=>model.validateEsaf({...v,esafProcessCo2:0}),/does not reconcile/);
  assert.throws(()=>model.validateEsaf({...v,esafCarbonSource:3}),/direct air capture only/);
@@ -206,4 +206,14 @@ test('live CIvanta catalog retains all 84 unique pathways and upgrades the exist
  assert.ok(Math.abs(engine.computeGeneric().ci-95.8)<1e-12);
  engine.change({esafCarbonMode:2,esafH2Kg:undefined});
  assert.throws(()=>engine.computeGeneric(),/nonnegative/);
+});
+
+test('workbook rail cost reads every transport leg when no single distance was saved',()=>{
+ const run=fixture();
+ Object.assign(run.inputs,{km:null,kg:null,truckfactor:null,upMode0:1,upKm0:80,upMass0:.044,upEf0:100,upMode1:2,upKm1:300,upMass1:.05,upEf1:22});
+ const book=build(run),inputs=sheet(book,'Inputs').rows;
+ const at=label=>"'Inputs'!B"+(inputs.findIndex(r=>r.cells[0]===label)+1);
+ const scenarios=sheet(book,'Economic analysis').rows.filter(r=>r.cells.length===13&&r.cells[8]?.f);
+ assert.ok(scenarios.length>0);
+ for(const r of scenarios)for(const leg of [1,2])assert.ok(r.cells[8].f.includes(at('Leg '+leg+' distance')+'*'+at('Leg '+leg+' feedstock mass')+'/1000'));
 });
