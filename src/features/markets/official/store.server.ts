@@ -31,6 +31,7 @@ async function readDb<T>(key: string): Promise<{ value: T; fetchedAt: number } |
       .select("payload, fetched_at")
       .eq("cache_key", key)
       .maybeSingle();
+    if (error) console.error(`official-prices: cache read for ${key} failed: ${error.message}`);
     if (error || !data) return null;
     return { value: data.payload as T, fetchedAt: new Date(data.fetched_at).getTime() };
   } catch {
@@ -41,7 +42,7 @@ async function readDb<T>(key: string): Promise<{ value: T; fetchedAt: number } |
 async function writeDb(key: string, value: unknown, sourceUrl: string, fetchedAt: number) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("official_price_cache").upsert(
+    const { error } = await supabaseAdmin.from("official_price_cache").upsert(
       {
         cache_key: key,
         payload: value as Json,
@@ -50,6 +51,7 @@ async function writeDb(key: string, value: unknown, sourceUrl: string, fetchedAt
       },
       { onConflict: "cache_key" },
     );
+    if (error) console.error(`official-prices: cache write for ${key} failed: ${error.message}`);
   } catch {
     // Table not migrated yet or DB unavailable: memory copy still serves.
   }
@@ -74,15 +76,18 @@ async function cached<T>(
 
   let pending = inFlight.get(key) as Promise<T> | undefined;
   if (!pending) {
-    pending = fetcher();
+    pending = fetcher().then(async (value) => {
+      const fetchedAt = Date.now();
+      memory.set(key, { value, fetchedAt });
+      // Awaited: a serverless function can be frozen as soon as it responds.
+      await writeDb(key, value, sourceUrl, fetchedAt);
+      return value;
+    });
     inFlight.set(key, pending);
   }
   try {
     const value = await pending;
-    const fetchedAt = Date.now();
-    memory.set(key, { value, fetchedAt });
-    if (inFlight.get(key) === pending) void writeDb(key, value, sourceUrl, fetchedAt);
-    return { value, fetchedAt, stale: false };
+    return { value, fetchedAt: memory.get(key)?.fetchedAt ?? Date.now(), stale: false };
   } catch (error) {
     console.error(`official-prices: ${key} refresh failed`, error);
     if (best) return { ...best, stale: true };

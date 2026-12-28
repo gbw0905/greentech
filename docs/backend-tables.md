@@ -389,7 +389,8 @@ Last good copy of public government price data, so the home page and ribbon
 survive a server restart or a source outage. Added by
 `supabase/migrations/20261116120000_official_price_cache.sql`. **That migration
 must be applied** before the table exists; until then the server falls back to
-its in-memory copy only.
+its in-memory copy only. `20261229120000_official_price_cache_grants.sql` gives
+the service role access on projects that do not grant it to new tables.
 
 | Column       | Type          | Default / constraint |
 | ------------ | ------------- | -------------------- |
