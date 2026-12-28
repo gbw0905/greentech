@@ -33,7 +33,7 @@ html:has(.fill-dialog[open]) {
   outline: none;
 }
 .fill-dialog > header button,
-.fill-files button {
+.fill-files .fill-remove {
   display: grid;
   flex: none;
   place-items: center;
@@ -44,11 +44,11 @@ html:has(.fill-dialog[open]) {
   cursor: pointer;
 }
 .fill-dialog > header button:hover,
-.fill-files button:hover:not(:disabled) {
+.fill-files .fill-remove:hover:not(:disabled) {
   background: #edf2f4;
   color: var(--ink);
 }
-.fill-files button:disabled {
+.fill-files .fill-remove:disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -97,7 +97,11 @@ html:has(.fill-dialog[open]) {
   border-color: var(--green);
   background: #e1f3ea;
 }
-.fill-drop .inspector-button {
+.fill-drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
   margin-top: 9px;
 }
 /* Leaves room for the list once there is one. */
@@ -112,7 +116,7 @@ html:has(.fill-dialog[open]) {
 .fill-drop[data-filled] svg {
   display: none;
 }
-.fill-drop[data-filled] .inspector-button {
+.fill-drop[data-filled] .fill-drop-actions {
   grid-row: 1 / 3;
   grid-column: 2;
   margin: 0;
@@ -154,6 +158,55 @@ html:has(.fill-dialog[open]) {
   margin: 2px 0 0;
   padding: 0;
   accent-color: var(--green);
+}
+
+.fill-name {
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.fill-name:hover,
+.fill-name[aria-current] {
+  color: var(--green);
+  font-weight: 650;
+}
+
+/* The file being looked at, beside the list: Inspector's viewer and scanning animation. */
+@media (min-width: 720px) {
+  .fill-dialog[data-wide] {
+    width: min(1080px, calc(100% - 32px));
+  }
+}
+.fill-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.fill-view .inspector-viewer {
+  position: relative;
+  top: auto;
+}
+.fill-view .inspector-viewer :is(.inspector-zoom, .inspector-sheets) {
+  max-height: max(280px, 52dvh);
+}
+.fill-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.fill-side h3 {
+  font-size: 19px;
+  font-weight: 700;
+}
+@media (max-width: 719px) {
+  .fill-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The animation and the list come first on a phone. */
+  .fill-side {
+    order: -1;
+  }
 }
 
 /* Review */

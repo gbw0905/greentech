@@ -11,7 +11,9 @@ import {
 import { requestReadings, ReadingUnavailable } from "@/features/inspector/read-with-ai";
 import { aiLimit } from "@/features/inspector/readings";
 import { usePremium } from "@/features/premium/hooks/usePremium";
+import { exampleFiles } from "./example-documents";
 import { FillReview, type FilledValues } from "./FillReview";
+import { FillViewer } from "./FillViewer";
 import { PROGRAM, type FormValues } from "./values";
 import "@/features/inspector/inspector.css";
 import "./fill.css";
@@ -61,6 +63,9 @@ export function FillDialog({
   const [reviewing, setReviewing] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
+  const [making, setMaking] = useState(false);
+  /** The file the member picked to look at; otherwise the one being read is shown. */
+  const [viewId, setViewId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -71,6 +76,10 @@ export function FillDialog({
   }, [reviewing]);
 
   const scanning = uploads.some(({ status }) => status === "reading");
+  const shownFile =
+    uploads.find(({ id }) => id === viewId) ??
+    uploads.find(({ status }) => status === "reading") ??
+    uploads[0];
   const unread = uploads.filter(({ status }) => status === "waiting" || status === "failed");
   const names = useMemo(
     () => new Map(uploads.map(({ id, file }) => [id, file.name] as const)),
@@ -103,8 +112,20 @@ export function FillDialog({
     setRecords((current) => current.filter((record) => record.documentId !== id));
   }
 
+  async function loadExamples() {
+    setMaking(true);
+    try {
+      addFiles(await exampleFiles(pathwayId));
+    } catch {
+      setProblems(["The example files could not be made. Please try again."]);
+    } finally {
+      setMaking(false);
+    }
+  }
+
   async function scan() {
     if (scanning || !agreed) return;
+    setViewId(null);
     const stop = new AbortController();
     stopper.current = stop;
     const queue = [...unread];
@@ -173,6 +194,7 @@ export function FillDialog({
     <dialog
       ref={dialog}
       className="inspector fill-dialog"
+      data-wide={(!reviewing && uploads.length > 0) || undefined}
       aria-labelledby="fill-title"
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes("Files")) return;
@@ -260,14 +282,26 @@ export function FillDialog({
                   addFiles(chosen);
                 }}
               />
-              <button
-                type="button"
-                className="inspector-button secondary"
-                disabled={scanning}
-                onClick={() => picker.current?.click()}
-              >
-                Choose files
-              </button>
+              <div className="fill-drop-actions">
+                <button
+                  type="button"
+                  className="inspector-button secondary"
+                  disabled={scanning}
+                  onClick={() => picker.current?.click()}
+                >
+                  Choose files
+                </button>
+                {!uploads.length && (
+                  <button
+                    type="button"
+                    className="inspector-button secondary"
+                    disabled={making}
+                    onClick={() => void loadExamples()}
+                  >
+                    {making ? "Loading…" : "Load example files"}
+                  </button>
+                )}
+              </div>
             </div>
             {problems.length > 0 && (
               <div className="inspector-problem" role="alert">
@@ -283,40 +317,75 @@ export function FillDialog({
                 No usable figures were found in these files. Add others, or type the values.
               </p>
             )}
-            {uploads.length > 0 && (
-              <ul className="fill-files" aria-label="Files">
-                {uploads.map(({ id, file, status, problem }) => {
-                  const count = records.filter((record) => record.documentId === id).length;
-                  return (
-                    <li key={id}>
-                      <FileText size={18} aria-hidden="true" />
-                      <span>
-                        {file.name}
-                        {status === "failed" && <small className="fill-bad">{problem}</small>}
-                      </span>
-                      <small>
-                        {status === "reading"
-                          ? "Reading…"
-                          : status === "read"
-                            ? count
-                              ? `${count} ${count === 1 ? "figure" : "figures"}`
-                              : "Nothing found"
-                            : status === "failed"
-                              ? "Not read"
-                              : ""}
-                      </small>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${file.name}`}
-                        disabled={scanning}
-                        onClick={() => removeFile(id)}
-                      >
-                        <X size={16} aria-hidden="true" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+            {shownFile && (
+              <div className="fill-view">
+                <FillViewer upload={shownFile} />
+                <div className="fill-side">
+                  {scanning && (
+                    <div className="inspector-scanning">
+                      <h3>Scanning your files…</h3>
+                      <p className="inspector-muted">
+                        Looking for amounts, units and dates
+                        {uploads.length > 1 && `. ${done} of ${uploads.length} files done`}
+                      </p>
+                      <div className="inspector-skeleton" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </div>
+                    </div>
+                  )}
+                  <ul className="fill-files" aria-label="Files">
+                    {uploads.map(({ id, file, status, problem }) => {
+                      const count = records.filter((record) => record.documentId === id).length;
+                      return (
+                        <li key={id}>
+                          <FileText size={18} aria-hidden="true" />
+                          <span>
+                            <button
+                              type="button"
+                              className="fill-name"
+                              aria-current={id === shownFile.id || undefined}
+                              onClick={() => setViewId(id)}
+                            >
+                              {file.name}
+                            </button>
+                            {status === "failed" && <small className="fill-bad">{problem}</small>}
+                          </span>
+                          <small>
+                            {status === "reading" ? (
+                              <span className="inspector-status busy">Reading…</span>
+                            ) : status === "read" ? (
+                              count ? (
+                                <span className="inspector-status ok">
+                                  {count} {count === 1 ? "figure" : "figures"}
+                                </span>
+                              ) : (
+                                "Nothing found"
+                              )
+                            ) : status === "failed" ? (
+                              "Not read"
+                            ) : (
+                              ""
+                            )}
+                          </small>
+                          <button
+                            type="button"
+                            className="fill-remove"
+                            aria-label={`Remove ${file.name}`}
+                            disabled={scanning}
+                            onClick={() => removeFile(id)}
+                          >
+                            <X size={16} aria-hidden="true" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
             )}
             <span className="sr-only" role="status">
               {scanning ? `Read ${done} of ${uploads.length} files` : ""}
