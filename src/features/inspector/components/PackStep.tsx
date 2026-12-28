@@ -10,11 +10,9 @@ import { Problem } from "./InspectorShell";
 export function PackStep({
   detail,
   checks,
-  onBack,
 }: {
   detail: InspectorFileDetail;
   checks: InputCheck[];
-  onBack: () => void;
 }) {
   const { open } = summarize(checks);
   const example = hasExamples(detail);
@@ -53,90 +51,94 @@ export function PackStep({
     },
   });
   return (
-    <div className="inspector-pack">
-      <section className="inspector-card inspector-pad">
-        <h2>What is in the Excel file</h2>
-        <dl className="inspector-contents">
-          {contents.map(([title, body]) => (
-            <div key={title}>
-              <dt>{title}</dt>
-              <dd>{body}</dd>
-            </div>
-          ))}
-        </dl>
-        {program.alsoNeeds.length > 0 && (
-          <>
-            <h2>Also needed for {program.label.replace("Federal ", "")}</h2>
-            <p className="inspector-muted">
-              Inspector does not check these. Collect them yourself.
-            </p>
-            <ul className="inspector-also">
-              {program.alsoNeeds.map((need) => (
-                <li key={need}>{need}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        <p className="inspector-muted">
-          The Excel file lists your documents but does not contain them. Your verifier may ask for
-          the originals, so keep them.
-        </p>
-      </section>
-      <div className="inspector-side">
-        <section className="inspector-card inspector-pad">
-          <h2>
+    <>
+      <div className="inspector-topbar">
+        <p>
+          <strong>
             {open.length
               ? `Draft: ${open.length} open ${open.length === 1 ? "issue" : "issues"}`
               : "No open issues"}
-          </h2>
-          {open.length > 0 && (
-            <div className="inspector-note">
-              {open.map((check) => (
-                <p key={check.key}>
-                  <strong>{check.label}:</strong> {explainFinding(check)}
-                </p>
-              ))}
-              <p>
-                The Excel file says so too. Explain or fix it in Check to remove the draft mark.
-              </p>
-            </div>
-          )}
-          {example && (
-            <p className="inspector-note">
-              This file holds example documents with made-up numbers, so do not send its Excel file
-              to a verifier.
-            </p>
-          )}
-          {unused.length > 0 && (
-            <p className="inspector-note">
-              No figures come from {unused.map((document) => document.name).join(", ")}. Delete{" "}
-              {unused.length === 1 ? "it" : "them"} in Evidence if your verifier does not need{" "}
-              {unused.length === 1 ? "it" : "them"}.
-            </p>
-          )}
-          <div className="inspector-stack">
-            <button
-              type="button"
-              className="inspector-button"
-              disabled={download.isPending}
-              onClick={() => download.mutate()}
-            >
-              {download.isPending
-                ? "Preparing…"
-                : open.length
-                  ? "Download draft Excel"
-                  : "Download Excel"}
-            </button>
-            <button type="button" className="inspector-button secondary" onClick={onBack}>
-              Back to Check
-            </button>
-          </div>
-          {download.isError && <Problem error={download.error} />}
-        </section>
-        <p className="inspector-muted">
-          CIVanta Inspector prepares the evidence. An accredited verifier gives the final decision.
+          </strong>
         </p>
+        <button
+          type="button"
+          className="inspector-button next"
+          disabled={download.isPending}
+          onClick={() => download.mutate()}
+        >
+          {download.isPending
+            ? "Preparing…"
+            : open.length
+              ? "Download draft Excel"
+              : "Download Excel"}
+        </button>
       </div>
-    </div>
+      {download.isError && <Problem error={download.error} />}
+      <div className="inspector-pack">
+        <section className="inspector-card inspector-pad">
+          <h2>What is in the Excel file</h2>
+          <dl className="inspector-contents">
+            {contents.map(([title, body]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{body}</dd>
+              </div>
+            ))}
+          </dl>
+          {program.alsoNeeds.length > 0 && (
+            <>
+              <h2>Also needed for {program.label.replace("Federal ", "")}</h2>
+              <p className="inspector-muted">
+                Inspector does not check these. Collect them yourself.
+              </p>
+              <ul className="inspector-also">
+                {program.alsoNeeds.map((need) => (
+                  <li key={need}>{need}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="inspector-muted">
+            The Excel file lists your documents but does not contain them. Your verifier may ask for
+            the originals, so keep them.
+          </p>
+        </section>
+        <div className="inspector-side">
+          {(open.length > 0 || example || unused.length > 0) && (
+            <section aria-label="Before you download">
+              {open.length > 0 && (
+                <div className="inspector-note">
+                  {open.map((check) => (
+                    <p key={check.key}>
+                      <strong>{check.label}:</strong> {explainFinding(check)}
+                    </p>
+                  ))}
+                  <p>
+                    The Excel file says so too. Explain or fix it in Check to remove the draft mark.
+                  </p>
+                </div>
+              )}
+              {example && (
+                <p className="inspector-note">
+                  This file holds example documents with made-up numbers, so do not send its Excel
+                  file to a verifier.
+                </p>
+              )}
+              {unused.length > 0 && (
+                <p className="inspector-note">
+                  No figures come from {unused.map((document) => document.name).join(", ")}. Delete{" "}
+                  {unused.length === 1 ? "it" : "them"} in Evidence if your verifier does not need{" "}
+                  {unused.length === 1 ? "it" : "them"}.
+                </p>
+              )}
+            </section>
+          )}
+          <p className="inspector-muted">
+            CIVanta Inspector prepares the evidence. An accredited verifier gives the final
+            decision.
+          </p>
+        </div>
+      </div>
+    </>
   );
 }

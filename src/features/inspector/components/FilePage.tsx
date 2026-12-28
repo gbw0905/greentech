@@ -121,7 +121,7 @@ export function FilePage({
       {step === "check" && (
         <CheckStep detail={detail} checks={checks} refresh={refresh} goTo={openStep} />
       )}
-      {step === "pack" && <PackStep detail={detail} checks={checks} onBack={() => open("check")} />}
+      {step === "pack" && <PackStep detail={detail} checks={checks} />}
     </InspectorShell>
   );
 }
