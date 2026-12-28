@@ -9,6 +9,7 @@ import { deleteFile, listFiles } from "../store";
 import { CivantaBack } from "./CivantaBack";
 import { Problem } from "./InspectorShell";
 import { NewFileDialog } from "./NewFileDialog";
+import { ListSkeleton } from "./Skeleton";
 
 type FileSummary = Awaited<ReturnType<typeof listFiles>>[number];
 
@@ -74,7 +75,7 @@ export function FileList() {
               />
             )}
             {files.isPending ? (
-              <p role="status">Loading your files…</p>
+              <ListSkeleton />
             ) : files.isError ? (
               <Problem error={files.error} retry={() => void files.refetch()} />
             ) : shown?.length ? (

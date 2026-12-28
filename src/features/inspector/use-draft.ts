@@ -4,6 +4,7 @@ import { useState } from "react";
 const drafts = new Map<string, unknown>();
 
 export const hasDraft = (key: string) => drafts.has(key);
+export const readDraft = <T>(key: string) => drafts.get(key) as T | undefined;
 export const clearDraft = (key: string) => void drafts.delete(key);
 
 /** Form state that survives leaving the screen. A null key keeps no draft. */

@@ -28,6 +28,7 @@ interface StoredFile extends InspectorFileDetail {
 
 /** One year of records from a fictional corn ethanol plant, in `public/inspector-examples`. */
 const EXAMPLES = {
+  pathwayId: "ethanol-corn",
   period: { start: "2025-01-01", end: "2025-12-31" },
   names: [
     "production-report-2025.xlsx",
@@ -166,9 +167,15 @@ export async function createFile(input: FileInput) {
  */
 export const updateFile = (fileId: string, input: FileInput) =>
   change(fileId, "file_changed", (entry) => {
-    // Once the member chooses other dates, there is nothing to put back.
+    // Once the member enters a setup of their own, there is nothing to put back.
     if (input.periodStart !== entry.file.periodStart || input.periodEnd !== entry.file.periodEnd)
       delete entry.file.periodBeforeExamples;
+    if (
+      input.pathwayId !== entry.file.pathwayId ||
+      input.reportedCi !== null ||
+      input.inputs.some(({ reported }) => reported !== null)
+    )
+      delete entry.file.setupBeforeExamples;
     const before = checklistFor(entry.file);
     const after = checklistFor(input);
     Object.assign(entry.file, input);
@@ -271,6 +278,18 @@ export async function addExamples(fileId: string) {
       entry.file.periodStart = period.start;
       entry.file.periodEnd = period.end;
     }
+    if (entry.file.pathwayId !== EXAMPLES.pathwayId) {
+      const { pathwayId, inputs, reportedCi, ciSource, explanations } = entry.file;
+      entry.file.setupBeforeExamples = { pathwayId, inputs, reportedCi, ciSource, explanations };
+      // Another pathway's reported figures and CI do not belong to a corn ethanol plant.
+      Object.assign(entry.file, {
+        pathwayId: EXAMPLES.pathwayId,
+        inputs: [],
+        reportedCi: null,
+        ciSource: "program",
+        explanations: {},
+      });
+    }
     for (const { document, content } of loaded) {
       entry.documents.push({ ...document, example: true });
       contents.put(content, document.id);
@@ -291,6 +310,11 @@ export const removeAllDocuments = (fileId: string) =>
       entry.file.periodStart = before.start;
       entry.file.periodEnd = before.end;
       delete entry.file.periodBeforeExamples;
+    }
+    const setup = entry.file.setupBeforeExamples;
+    if (setup) {
+      Object.assign(entry.file, setup);
+      delete entry.file.setupBeforeExamples;
     }
     return removed;
   });

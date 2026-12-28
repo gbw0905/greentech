@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import "../inspector.css";
 
 export function InspectorShell({ children }: { children: ReactNode }) {
+  // Without the site's fade-in, which would run again on every step, file and stage.
   return (
-    <main className="inspector flex-1">
+    <main className="inspector flex-1" data-motion-owned>
       <div className="inspector-page">{children}</div>
     </main>
   );

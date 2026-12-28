@@ -60,7 +60,7 @@ export function ScanAgain({
     setAsking(false);
     scan.start([document]);
   };
-  const label = read.length || document.nothingFound ? "Scan again" : "Scan with AI";
+  const label = read.length || document.nothingFound ? "Scan again" : "Scan file";
   if (!asking)
     return (
       <button
@@ -146,24 +146,14 @@ export function ScanPanel({
           <Consent scan={scan} />
           <button
             type="button"
-            className={`inspector-button ${scan.unread.length > 1 ? "secondary" : ""}`}
+            className="inspector-button"
             disabled={scan.busy || !scan.agreed}
-            onClick={() => scan.start([document])}
+            onClick={() =>
+              scan.start([document, ...scan.unread.filter((each) => each.id !== document.id)])
+            }
           >
-            Scan with AI
+            Scan files
           </button>
-          {scan.unread.length > 1 && (
-            <button
-              type="button"
-              className="inspector-button"
-              disabled={scan.busy || !scan.agreed}
-              onClick={() =>
-                scan.start([document, ...scan.unread.filter((each) => each.id !== document.id)])
-              }
-            >
-              Scan all {scan.unread.length} files
-            </button>
-          )}
         </>
       ) : (
         <Link to={access.signedIn ? "/pricing" : "/auth"} className="inspector-button">

@@ -144,3 +144,9 @@ export const parseNumber = (text: string) => {
     .replace("−", "-");
   return cleaned === "" ? null : /^-?\d*\.?\d+$/.test(cleaned) ? Number(cleaned) : Number.NaN;
 };
+
+/** "5 · power-statement-2025-h1.pdf", numbered as in the list of documents. */
+export function documentName(documents: { id: string; name: string }[], id: string) {
+  const index = documents.findIndex((document) => document.id === id);
+  return `${index + 1} · ${documents[index]?.name}`;
+}

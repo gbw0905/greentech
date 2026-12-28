@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { FilePage, STEPS } from "@/features/inspector/components/FilePage";
+import { FilePage } from "@/features/inspector/components/FilePage";
+import { STEPS } from "@/features/inspector/steps";
 
 export const Route = createFileRoute("/civanta_/inspector/$fileId")({
   validateSearch: z.object({ step: z.enum(STEPS).catch("evidence").default("evidence") }),
@@ -21,7 +22,7 @@ function VerificationFilePage() {
     <FilePage
       fileId={fileId}
       step={step}
-      goTo={(next) => void navigate({ search: { step: next } })}
+      goTo={(next, replace = false) => void navigate({ search: { step: next }, replace })}
     />
   );
 }

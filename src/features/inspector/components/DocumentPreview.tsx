@@ -3,8 +3,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cellText } from "@/features/documents/cell-text";
 import type { InspectorDocument, InspectorRecord } from "../contracts";
 import { parseCsv } from "../csv";
+import { DocumentSkeleton } from "./Skeleton";
 
 const MAX_ROWS = 300;
+const ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3];
 
 /** Digits only, so "134,400 MMBtu" and 134400 compare equal. */
 const figures = (text: string) =>
@@ -35,8 +37,8 @@ export function DocumentPreview({
             <button
               type="button"
               aria-label="Zoom out"
-              disabled={zoom <= 1}
-              onClick={() => setZoom(zoom - 0.5)}
+              disabled={zoom === ZOOMS[0]}
+              onClick={() => setZoom(ZOOMS[ZOOMS.indexOf(zoom) - 1]!)}
             >
               <Minus size={16} aria-hidden="true" />
             </button>
@@ -44,8 +46,8 @@ export function DocumentPreview({
             <button
               type="button"
               aria-label="Zoom in"
-              disabled={zoom >= 3}
-              onClick={() => setZoom(zoom + 0.5)}
+              disabled={zoom === ZOOMS.at(-1)}
+              onClick={() => setZoom(ZOOMS[ZOOMS.indexOf(zoom) + 1]!)}
             >
               <Plus size={16} aria-hidden="true" />
             </button>
@@ -105,7 +107,7 @@ function scrollToMark(area: HTMLElement | null) {
   });
 }
 
-/** The document at full width, or larger inside its own scroll area. */
+/** The document at full width, smaller in the middle, or larger inside its own scroll area. */
 function Zoom({
   name,
   zoom,
@@ -277,6 +279,7 @@ function PdfPreview({
   }, [pdf, page, amount]);
 
   if (failed) return <p role="alert">This PDF could not be displayed.</p>;
+  if (!pdf) return <DocumentSkeleton />;
   return (
     <>
       <Zoom name={name} zoom={zoom} focus={marks}>
@@ -296,13 +299,12 @@ function PdfPreview({
           ))}
         </div>
       </Zoom>
-      {!pdf && <p role="status">Opening document…</p>}
-      {pdf && amount !== null && searched && !marks.length && (
+      {amount !== null && searched && !marks.length && (
         <p className="inspector-note">
           This amount was not found in the text of page {page}. Check it closely.
         </p>
       )}
-      {pdf && pdf.numPages > 1 && (
+      {pdf.numPages > 1 && (
         <div className="inspector-pager">
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
@@ -333,6 +335,7 @@ function TablePreview({
   useEffect(() => {
     let cancelled = false;
     setSheets(null);
+    setPicked(null);
     setFailed(false);
     void (async () => {
       try {
@@ -366,31 +369,38 @@ function TablePreview({
     };
   }, [type, bytes]);
 
+  // The sheet the member picked, until another figure is opened.
+  const [picked, setPicked] = useState<{ sheet: number; amount: number | null } | null>(null);
+  const holds = (cell: string) => amount !== null && figures(cell).includes(amount);
+  const open =
+    picked && picked.amount === amount
+      ? picked.sheet
+      : Math.max(0, sheets?.findIndex(({ rows }) => rows.some((row) => row.some(holds))) ?? 0);
+
   const area = useRef<HTMLDivElement>(null);
-  useEffect(() => scrollToMark(area.current), [sheets, amount, zoom]);
+  useEffect(() => scrollToMark(area.current), [sheets, open, amount, zoom]);
 
   if (failed) return <p role="alert">This spreadsheet could not be displayed.</p>;
-  if (!sheets) return <p role="status">Opening document…</p>;
+  if (!sheets) return <DocumentSkeleton />;
+  const rows = sheets[open]?.rows ?? [];
   return (
-    <div
-      ref={area}
-      className="inspector-sheets"
-      tabIndex={0}
-      role="region"
-      aria-label="Spreadsheet contents"
-    >
-      {sheets.map((sheet, index) => (
-        <table key={index} style={{ fontSize: `${14 * zoom}px` }}>
-          {sheet.name && <caption>{sheet.name}</caption>}
+    <>
+      <div
+        key={open}
+        ref={area}
+        className="inspector-sheets"
+        tabIndex={0}
+        role="region"
+        aria-label={sheets[open]?.name || "Spreadsheet contents"}
+      >
+        <table style={{ fontSize: `${14 * zoom}px` }}>
           <tbody>
-            {sheet.rows.map((row, rowIndex) => (
+            {rows.map((row, rowIndex) => (
               <tr key={rowIndex}>
                 {row.map((cell, column) => (
                   <td
                     key={column}
-                    {...(amount !== null && figures(cell).includes(amount)
-                      ? { className: "marked", "data-mark": true }
-                      : {})}
+                    {...(holds(cell) ? { className: "marked", "data-mark": true } : {})}
                   >
                     {cell}
                   </td>
@@ -399,10 +409,22 @@ function TablePreview({
             ))}
           </tbody>
         </table>
-      ))}
-      {sheets.some((sheet) => sheet.rows.length >= MAX_ROWS) && (
-        <p>Only the first {MAX_ROWS} rows are shown.</p>
+        {rows.length >= MAX_ROWS && <p>Only the first {MAX_ROWS} rows are shown.</p>}
+      </div>
+      {sheets.length > 1 && (
+        <div className="inspector-sheet-tabs" role="group" aria-label="Sheets">
+          {sheets.map(({ name }, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-pressed={index === open}
+              onClick={() => setPicked({ sheet: index, amount })}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       )}
-    </div>
+    </>
   );
 }

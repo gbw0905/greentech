@@ -77,6 +77,8 @@ test("a repeated bill is a duplicate, and equal amounts in different months are 
   const check = checkInput(item("electricity"), power(1200), [...records, copy], year);
   assert.equal(check.status, "duplicate");
   assert.deepEqual(check.duplicateIds, ["copy"]);
+  assert.equal(Object.keys(check.duplicateOf).length, 1);
+  assert.notEqual(check.duplicateOf.copy, "copy");
 });
 
 test("two meters billed for the same month both count", () => {

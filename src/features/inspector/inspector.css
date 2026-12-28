@@ -98,6 +98,29 @@
   border-color: #c6efdd;
   background: #c6efdd;
 }
+/* The same card in blue, so the two tools are told apart. Inside, both look alike. */
+.civanta-home li + li .civanta-choice {
+  background: linear-gradient(150deg, #1f5c9ea6, #0b2850cc);
+}
+.civanta-home li + li .civanta-choice:hover {
+  border-color: #9ccbf7;
+  background-color: #1f5c9e66;
+}
+.civanta-home li + li .civanta-choice-icon {
+  border-color: #b5d9fb4d;
+  background: #7cb8f533;
+  color: #bfe0ff;
+}
+.civanta-home li + li .civanta-choice-text {
+  color: #dde9f6;
+}
+.civanta-home li + li .inspector-button {
+  color: #123b5a;
+}
+.civanta-home li + li .civanta-choice:hover .inspector-button {
+  border-color: #cfe6fc;
+  background: #cfe6fc;
+}
 .inspector-hero .civanta-choice:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
@@ -476,8 +499,29 @@
   margin-bottom: 16px;
   font-size: 22px;
 }
+.inspector-dialog.wide {
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.inspector-dialog.wide h2 {
+  margin-bottom: 6px;
+}
+.inspector-open-issue {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.inspector-open-issue .inspector-status {
+  margin-inline-start: 10px;
+}
+.inspector-open-issue textarea {
+  margin-top: 10px;
+}
 .inspector-dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 20px;
@@ -513,29 +557,51 @@
   color: var(--muted);
 }
 
-/* Steps */
+/* Steps, drawn like the calculator's: numbered, centred and joined by arrows. */
 .inspector-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 22px;
   margin-block: 20px 22px;
 }
 .inspector-steps button {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 9px 14px;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 11px 10px;
   border: 1px solid var(--line);
   border-radius: 11px;
   background: #fff;
-  color: var(--muted);
-  font-weight: 650;
-  text-align: left;
+  color: #314e5c;
+  font-weight: 700;
   cursor: pointer;
 }
-.inspector-steps button:hover {
-  border-color: #9cc7b7;
+.inspector-steps button::after {
+  position: absolute;
+  top: 50%;
+  right: -15px;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid #52746d;
+  border-right: 2px solid #52746d;
+  content: "";
+  pointer-events: none;
+  transform: translateY(-50%) rotate(45deg);
+}
+.inspector-steps button:last-child::after {
+  display: none;
+}
+.inspector-steps button:not(:disabled):hover {
+  border-color: var(--action);
+}
+.inspector-steps button:disabled {
+  cursor: not-allowed;
+}
+.inspector-steps button:disabled:hover {
+  background: #f4f8f7;
 }
 .inspector-steps small {
   display: grid;
@@ -544,21 +610,36 @@
   width: 25px;
   height: 25px;
   border-radius: 50%;
-  background: #edf2f4;
-  font-weight: 650;
+  background: #e8f1ed;
+  color: #174b44;
+  font-size: 12px;
+  font-weight: 800;
 }
 .inspector-steps [data-done] small {
   background: #e1f3ea;
   color: #0a684f;
 }
-.inspector-steps [aria-current] {
-  background: var(--action);
+.inspector-steps button[aria-current] {
   border-color: var(--action);
+  background: var(--action);
+  box-shadow: 0 5px 15px #123b5a20;
   color: #fff;
 }
-.inspector-steps [aria-current] small {
+.inspector-steps button[aria-current] small {
   background: #fff;
-  color: var(--action);
+  color: #07583f;
+}
+@media (max-width: 810px) {
+  .inspector-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .inspector-steps button {
+    justify-content: flex-start;
+  }
+  .inspector-steps button::after {
+    display: none;
+  }
 }
 
 /* What the step shows on the left, and the way forward always at the top right. */
@@ -614,14 +695,275 @@
   gap: 18px;
   margin-top: 20px;
 }
-.inspector-setup-about {
-  display: grid;
-  gap: 18px;
-  align-content: start;
-  min-width: 0;
-}
 .inspector-setup > .inspector-problem {
   margin: 0;
+}
+/* The calculator's flowchart: see .pathway-studio in civanta-workspace/interface.css. */
+.inspector-studio {
+  padding: 23px;
+  border-radius: 19px;
+}
+.inspector-studio > h2 {
+  max-width: 1120px;
+  margin: 3px auto 22px;
+  font-family: inherit;
+  font-size: clamp(22px, 2.8vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.inspector-studio > .inspector-note {
+  max-width: 1120px;
+  margin: 20px auto 0;
+}
+.inspector-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(110px, 0.85fr) repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(22px, 3.5vw, 48px);
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.inspector-flow-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.inspector-flow-lines path {
+  fill: none;
+  stroke: #93b4eb;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.inspector-flow-lines path[data-depth="1"] {
+  stroke: #86b89a;
+}
+.inspector-flow-lines path[data-depth="2"] {
+  stroke: #d6b478;
+}
+.inspector-flow-lines path[data-depth="0"]:is([data-kind="spine"], [data-kind="active"]) {
+  stroke: #1d4ed8;
+}
+.inspector-flow-lines path[data-depth="1"]:is([data-kind="spine"], [data-kind="active"]) {
+  stroke: #166534;
+}
+.inspector-flow-lines path[data-depth="2"]:is([data-kind="spine"], [data-kind="active"]) {
+  stroke: #92400e;
+}
+.inspector-flow-root,
+.inspector-flow-lane {
+  position: relative;
+  min-width: 0;
+}
+.inspector-flow-root {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 55px;
+  padding: 9px 11px;
+  border: 1px solid #96b9ad;
+  border-radius: 12px;
+  background: #e8f2fa;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.inspector-flow-root:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--green);
+}
+.inspector-flow-root strong {
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.inspector-flow-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--green);
+}
+.inspector-flow-sign {
+  color: var(--green);
+}
+.inspector-flow-lane {
+  --level-tint: #dbeafe;
+  --level-accent: #1d4ed8;
+}
+.inspector-flow-lane[data-level="1"] {
+  --level-tint: #dcfce7;
+  --level-accent: #166534;
+}
+.inspector-flow-lane[data-level="2"] {
+  --level-tint: #fef3c7;
+  --level-accent: #92400e;
+}
+.inspector .inspector-flow-lane h3 {
+  margin: 0 0 12px;
+  color: var(--level-accent);
+  font-family: inherit;
+  font-size: clamp(19px, 2.5vw, 23px);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+.inspector .inspector-flow-lane h3:focus {
+  outline: none;
+}
+.inspector-flow-lane ul {
+  display: grid;
+  gap: 12px;
+}
+.inspector-flow-lane button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.inspector-flow-lane button:is(:hover, [data-selected="true"]) {
+  border-color: var(--level-accent);
+  background: var(--level-tint);
+  color: var(--level-accent);
+}
+.inspector-flow-lane button[data-selected="true"] {
+  box-shadow: inset 0 0 0 1px var(--level-accent);
+}
+.inspector .inspector-flow-lane button:focus-visible {
+  outline: 2px solid var(--level-accent);
+  outline-offset: 3px;
+}
+.inspector-flow-copy {
+  flex: 1;
+  min-width: 0;
+}
+.inspector-flow-copy :is(strong, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.inspector-flow-copy strong {
+  font-size: 14px;
+}
+.inspector-flow-copy small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.inspector-flow-lane button[data-selected="true"] small,
+.inspector-flow-lane .inspector-flow-sign {
+  color: var(--level-accent);
+}
+.inspector-flow-tick {
+  color: var(--level-accent);
+  font-weight: 700;
+}
+html:has(.inspector-flow-review[open]) {
+  overflow: hidden;
+}
+.inspector-flow-review {
+  width: min(590px, calc(100% - 32px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(18px, 4vw, 30px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+}
+.inspector-flow-review::backdrop {
+  background: rgb(16 45 64 / 45%);
+}
+.inspector-flow-review h2 {
+  margin-bottom: 18px;
+  font-size: clamp(23px, 4vw, 30px);
+}
+.inspector-flow-review ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.inspector-flow-review li {
+  position: relative;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f5f9f8;
+  overflow-wrap: anywhere;
+}
+.inspector-flow-review li:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 3px);
+  color: var(--green);
+  content: "→";
+  transform: translateY(-50%);
+}
+.inspector-flow-review li :is(small, strong) {
+  display: block;
+}
+.inspector-flow-review li small {
+  margin-bottom: 3px;
+  color: var(--muted);
+}
+.inspector-flow-review li strong {
+  line-height: 1.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inspector-flow-review[open] {
+    animation: inspector-flow-review-enter 210ms ease-out;
+  }
+}
+@keyframes inspector-flow-review-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@media (max-width: 730px) {
+  .inspector-studio {
+    padding: 17px 12px;
+  }
+  .inspector-flow {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+    padding-left: 34px;
+  }
+  .inspector-flow-root {
+    width: min(100%, 235px);
+    min-height: 52px;
+  }
+}
+@media (max-width: 480px) {
+  .inspector-flow-review ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .inspector-flow-review li:not(:last-child)::after {
+    top: 100%;
+    left: 14px;
+    content: "↓";
+    line-height: 14px;
+    transform: none;
+  }
 }
 .inspector-fields {
   display: grid;
@@ -805,6 +1147,9 @@
 }
 .inspector-zoom {
   overflow: auto;
+}
+.inspector-zoom > div {
+  margin-inline: auto;
 }
 .inspector-position {
   display: flex;
@@ -1040,6 +1385,51 @@
 .inspector-skeleton i:first-child {
   grid-column: 1 / -1;
 }
+/* Shows only when loading takes a moment, so a quick one does not flicker. */
+.inspector-loading {
+  display: grid;
+  gap: 12px;
+  animation: inspector-appear 200ms 120ms ease-out backwards;
+}
+.inspector-loading.page {
+  min-height: 78vh;
+  align-content: start;
+}
+.inspector-loading.paper {
+  min-height: 420px;
+  align-content: start;
+  padding: 28px;
+  background: #fff;
+}
+.inspector-loading .steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin-block: 8px 10px;
+}
+.inspector-loading .steps i {
+  height: 52px;
+}
+.inspector-loading i {
+  max-width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #e2ebec 35%, #f4f8f8 50%, #e2ebec 65%) 0 0 / 300% 100%;
+  animation: inspector-shimmer 1.5s linear infinite;
+}
+.inspector-loading.paper i {
+  border-radius: 5px;
+}
+@keyframes inspector-appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 810px) {
+  .inspector-loading .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
 .inspector-status.busy {
   animation: inspector-pulse 1.2s ease-in-out infinite alternate;
 }
@@ -1064,6 +1454,8 @@
 @media (prefers-reduced-motion: reduce) {
   .inspector-viewer[data-scanning]::after,
   .inspector-skeleton i,
+  .inspector-loading,
+  .inspector-loading i,
   .inspector-status.busy {
     animation: none;
   }
@@ -1198,13 +1590,28 @@
 .inspector-sheets table {
   border-collapse: collapse;
 }
-.inspector-sheets caption {
-  padding: 8px;
+/* Like the tabs under a spreadsheet. */
+.inspector-sheet-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  overflow-x: auto;
+}
+.inspector-sheet-tabs button {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  color: #465d6a;
+  font-size: 14px;
   font-weight: 650;
-  text-align: left;
+  cursor: pointer;
+}
+.inspector-sheet-tabs button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--action);
 }
 .inspector-sheets td {
-  padding: 5px 9px;
+  padding: 0.36em 0.64em; /* Follows the zoom. */
   border: 1px solid #e0e8ea;
   white-space: nowrap;
 }
@@ -1213,6 +1620,24 @@
   outline-offset: -2px;
   background: #ffe9cd;
   font-weight: 650;
+}
+/* Names the other file of a repeated figure, above the page and its figures. */
+.inspector-repeat {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px 18px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 1px solid #efc4c4;
+  border-radius: 12px;
+  background: #fdf0f0;
+  overflow-wrap: anywhere;
+}
+.inspector-repeat strong {
+  display: block;
+  color: #9b2226;
 }
 .inspector-evidence-empty {
   min-height: 320px;
@@ -1284,11 +1709,133 @@
   background: #fff;
   color: var(--action);
 }
+/* The calculator's lifecycle inventory: see .inventory-workspace in interface.css. */
+.inspector-lifecycle {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  scroll-margin-top: 122px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.inspector-stages {
+  position: sticky;
+  top: 122px; /* Below the site header and market ticker. */
+  max-height: calc(100vh - 136px);
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f3f7f7;
+}
+.inspector-stages h2 {
+  margin: 2px 0 12px;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+}
+.inspector-stages nav {
+  position: relative;
+  display: grid;
+  gap: 5px;
+}
+.inspector-stages button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.inspector-stages button:hover {
+  background: #e8eff1;
+}
+.inspector-stages button > span:first-child {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 13px;
+}
+.inspector-stages button[data-flagged] > span:first-child {
+  border-color: #e8a15f;
+  background: #fdebdc;
+  color: #8a4106;
+}
+.inspector-stages button[aria-current] {
+  border-color: #93c5fd;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 800;
+}
+.inspector-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.inspector-stage .inspector-empty {
+  margin: 0;
+}
+.inspector-stage-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* The table needs the width, so the stages become one row above it. */
+@media (max-width: 1050px) {
+  .inspector-lifecycle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inspector-stages {
+    position: static;
+    min-width: 0;
+    padding: 8px;
+  }
+  .inspector-stages h2 {
+    display: none;
+  }
+  .inspector-stages nav {
+    display: flex;
+    overflow-x: auto;
+  }
+  .inspector-stages button {
+    flex: none;
+  }
+}
+/* A phone has no room for a box around the box. */
+@media (max-width: 600px) {
+  .inspector-lifecycle {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .inspector-stages {
+    background: #fff;
+  }
+}
+@media (min-width: 720px) {
+  .inspector-figures td {
+    width: 1%; /* The document takes the rest, so Edit is never cut off. */
+  }
+}
 .inspector-figures {
   position: relative; /* Keeps the hidden heading inside. */
 }
 .inspector-figures tbody th {
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 .inspector-figures th .inspector-status {
   margin-inline-start: 10px;
@@ -1425,18 +1972,10 @@
   color: var(--muted);
   font-size: 15px;
 }
-.inspector-issues li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-block: 10px;
-  border-top: 1px solid #e6eeef;
-}
 
 @media (min-width: 1000px) {
-  .inspector-setup-about {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .inspector-cover {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
   /* Two inputs beside each other; every field keeps its own accessible name. */
   .inspector-inputs,
@@ -1466,6 +2005,9 @@
   }
 }
 @media (max-width: 600px) {
+  .inspector-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .civanta-home ul {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1489,9 +2031,6 @@
   .inspector-row-progress {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-  }
-  .inspector-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .inspector-pad {
     padding: 18px 16px;

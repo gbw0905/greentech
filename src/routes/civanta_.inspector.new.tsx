@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { InspectorShell } from "@/features/inspector/components/InspectorShell";
 import { SetupForm } from "@/features/inspector/components/SetupForm";
+import { PageSkeleton } from "@/features/inspector/components/Skeleton";
+import { StepBar } from "@/features/inspector/components/StepBar";
 import { clearNewFileName, readNewFileName } from "@/features/inspector/new-file-name";
 import { createFile } from "@/features/inspector/store";
 
@@ -35,7 +37,7 @@ function NewFilePage() {
         ← Verification files
       </Link>
       {!calculation && !name ? (
-        <p role="status">Loading…</p>
+        <PageSkeleton />
       ) : (
         <>
           <h1>{calculation ? "New verification file" : name}</h1>
@@ -43,6 +45,7 @@ function NewFilePage() {
             {!calculation && "New verification file. "}One file covers one plant and one reporting
             period.
           </p>
+          <StepBar step="setup" finished={[]} onOpen={() => {}} />
           <SetupForm
             name={calculation ? undefined : name}
             calculationId={calculation}

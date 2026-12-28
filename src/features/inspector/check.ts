@@ -42,6 +42,8 @@ export interface InputCheck {
   /** Figures whose unit cannot be converted, so they do not count. */
   wrongUnitIds: string[];
   duplicateIds: string[];
+  /** For each of those, the earlier record it repeats. */
+  duplicateOf: Record<string, string>;
   outsideIds: string[];
   /** Records whose dates contain another record's, such as an annual total beside monthly bills. */
   overlapIds: string[];
@@ -115,15 +117,20 @@ function monthCoverage(
   });
 }
 
-function findDuplicates(records: InspectorRecord[], amounts: Map<string, number>): string[] {
-  const seen = new Set<string>();
-  const duplicates: string[] = [];
+/** Each repeated record's id, with the id of the earlier record it repeats. */
+function findDuplicates(
+  records: InspectorRecord[],
+  amounts: Map<string, number>,
+): Record<string, string> {
+  const seen = new Map<string, string>();
+  const duplicates: Record<string, string> = {};
   for (const record of records) {
     const key = [record.periodStart, record.periodEnd, amounts.get(record.id)!.toPrecision(9)].join(
       "|",
     );
-    if (seen.has(key)) duplicates.push(record.id);
-    seen.add(key);
+    const first = seen.get(key);
+    if (first) duplicates[record.id] = first;
+    else seen.set(key, record.id);
   }
   return duplicates;
 }
@@ -231,7 +238,8 @@ export function checkInput(
   const share = (record: InspectorRecord) => daysWithin(record, first, last) / days(record);
   const proratedIds = inside.filter((record) => share(record) < 1).map((record) => record.id);
   const outsideIds = usable.filter((r) => !inside.includes(r)).map((r) => r.id);
-  const duplicateIds = findDuplicates(inside, amounts);
+  const duplicateOf = findDuplicates(inside, amounts);
+  const duplicateIds = Object.keys(duplicateOf);
   const overlapIds = adds ? findOverlaps(inside) : [];
   const covering = monthCoverage(
     inside.filter((record) => record.amount >= 0),
@@ -306,6 +314,7 @@ export function checkInput(
     figures: usable.length,
     wrongUnitIds,
     duplicateIds,
+    duplicateOf,
     outsideIds,
     overlapIds,
     proratedIds,
@@ -319,6 +328,14 @@ export function checkInput(
 /** A figure left out for its unit has to be fixed, not explained away. */
 export function canExplain({ issues }: Pick<InputCheck, "issues">) {
   return issues.length > 0 && !issues.includes("wrong_unit");
+}
+
+/** An open issue that can make the total itself wrong, not just incomplete. */
+export function mustSettle({ resolved, issues }: Pick<InputCheck, "resolved" | "issues">) {
+  return (
+    !resolved &&
+    issues.some((issue) => issue === "duplicate" || issue === "overlap" || issue === "wrong_unit")
+  );
 }
 
 export function checkFile(

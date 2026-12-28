@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -89,7 +90,12 @@ export function HistoryPanel({
         </p>
       )}
       {loading || (user && query.isLoading) ? (
-        <p role="status">Loading your history…</p>
+        <div role="status" className="grid gap-3">
+          <span className="sr-only">Loading your history…</span>
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
       ) : !user ? (
         <div className="history-empty">
           <Clock3 size={28} />

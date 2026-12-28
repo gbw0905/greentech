@@ -1,25 +1,20 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { checkFile, summarize } from "../check";
 import { checklistFor, pathwayLabel } from "../checklist";
 import { formatPeriod } from "../format";
 import { PROGRAMS } from "../programs";
 import { getFile, updateFile } from "../store";
 import { CheckStep } from "./CheckStep";
+import { ContinueDialog } from "./ContinueDialog";
 import { EvidenceStep } from "./EvidenceStep";
 import { InspectorShell, Problem } from "./InspectorShell";
 import { PackStep } from "./PackStep";
 import { SetupForm } from "./SetupForm";
-
-export const STEPS = ["setup", "evidence", "check", "pack"] as const;
-export type Step = (typeof STEPS)[number];
-const STEP_LABELS: Record<Step, string> = {
-  setup: "Setup",
-  evidence: "Evidence",
-  check: "Check",
-  pack: "Verifier pack",
-};
+import { PageSkeleton } from "./Skeleton";
+import { StepBar } from "./StepBar";
+import { blockedBy, finishedSteps, type Step } from "../steps";
 
 export function FilePage({
   fileId,
@@ -28,14 +23,15 @@ export function FilePage({
 }: {
   fileId: string;
   step: Step;
-  goTo: (step: Step) => void;
+  goTo: (step: Step, replace?: boolean) => void;
 }) {
   /** What the last step asked the next one to show. */
-  const [target, setTarget] = useState<{ recordId?: string; inputKey?: string }>({});
+  const [target, setTarget] = useState<{ recordId?: string }>({});
   const open = (next: Step, show: typeof target = {}) => {
     setTarget(show);
     goTo(next);
   };
+  const [asking, setAsking] = useState(false);
   const queryClient = useQueryClient();
   const queryKey = ["inspector-file", fileId];
   const query = useQuery({
@@ -54,30 +50,29 @@ export function FilePage({
       queryClient.invalidateQueries({ queryKey: ["inspector-files"] }),
     ]);
 
-  if (!detail)
+  const finished = detail ? finishedSteps(detail, checks) : [];
+  // A saved link or the back button can ask for a step that is still closed.
+  const blocker = detail && blockedBy(step, finished);
+  useEffect(() => {
+    if (blocker) goTo(blocker, true);
+  }, [blocker, goTo]);
+
+  if (!detail || blocker)
     return (
       <InspectorShell>
         {query.isError ? (
           <Problem error={query.error} retry={() => void query.refetch()} />
         ) : (
-          <p role="status">Loading verification file…</p>
+          <PageSkeleton />
         )}
       </InspectorShell>
     );
 
   const { file } = detail;
-  const unresolved = summarize(checks).open.length;
-  const done: Record<Step, boolean> = {
-    setup: true,
-    evidence:
-      detail.records.length > 0 &&
-      checks.every(
-        (check) =>
-          check.resolved ||
-          !check.issues.some((issue) => issue === "no_evidence" || issue === "wrong_unit"),
-      ),
-    check: unresolved === 0,
-    pack: false,
+  const hasOpenIssues = summarize(checks).open.length > 0;
+  const openStep: typeof open = (next, show) => {
+    if (next === "pack" && step !== "pack" && hasOpenIssues) setAsking(true);
+    else open(next, show);
   };
   return (
     <InspectorShell>
@@ -89,21 +84,19 @@ export function FilePage({
         {pathwayLabel(file.pathwayId)} · {PROGRAMS[file.program].label} ·{" "}
         {formatPeriod(file.periodStart, file.periodEnd)}
       </p>
-      <nav className="inspector-steps" aria-label="Verification steps">
-        {STEPS.map((name, index) => (
-          <button
-            key={name}
-            type="button"
-            aria-current={name === step ? "step" : undefined}
-            data-done={done[name] || undefined}
-            onClick={() => open(name)}
-          >
-            <small aria-hidden="true">{done[name] ? "✓" : index + 1}</small>
-            {STEP_LABELS[name]}
-            {done[name] && <span className="sr-only">, complete</span>}
-          </button>
-        ))}
-      </nav>
+      <StepBar step={step} finished={finished} hasOpenIssues={hasOpenIssues} onOpen={openStep} />
+      {asking && (
+        <ContinueDialog
+          detail={detail}
+          checks={checks}
+          refresh={refresh}
+          onClose={() => setAsking(false)}
+          onContinue={() => {
+            setAsking(false);
+            open("pack");
+          }}
+        />
+      )}
       {step === "setup" && (
         <SetupForm
           file={file}
@@ -126,21 +119,9 @@ export function FilePage({
         />
       )}
       {step === "check" && (
-        <CheckStep
-          detail={detail}
-          checks={checks}
-          startKey={target.inputKey ?? null}
-          refresh={refresh}
-          goTo={open}
-        />
+        <CheckStep detail={detail} checks={checks} refresh={refresh} goTo={openStep} />
       )}
-      {step === "pack" && (
-        <PackStep
-          detail={detail}
-          checks={checks}
-          onBack={(inputKey) => open("check", inputKey ? { inputKey } : {})}
-        />
-      )}
+      {step === "pack" && <PackStep detail={detail} checks={checks} onBack={() => open("check")} />}
     </InspectorShell>
   );
 }

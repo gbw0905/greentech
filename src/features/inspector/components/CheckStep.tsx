@@ -6,6 +6,7 @@ import type { InspectorFileDetail, InspectorRecord } from "../contracts";
 import {
   explainFinding,
   formatGap,
+  documentName,
   formatMonths,
   formatNumber,
   formatSigned,
@@ -22,14 +23,11 @@ type GoTo = (step: "setup" | "evidence" | "pack", show?: { recordId?: string }) 
 export function CheckStep({
   detail,
   checks,
-  startKey,
   refresh,
   goTo,
 }: {
   detail: InspectorFileDetail;
   checks: InputCheck[];
-  /** The input another step asked to see. */
-  startKey: string | null;
   refresh: () => Promise<unknown>;
   goTo: GoTo;
 }) {
@@ -38,7 +36,7 @@ export function CheckStep({
   const ordered = [...checks].sort((a, b) => Number(a.resolved) - Number(b.resolved));
   const open = checks.filter((check) => !check.resolved).length;
   const comparing = checks.some((check) => check.reported !== null);
-  const [selectedKey, setSelectedKey] = useState(startKey ?? ordered[0]?.key ?? "");
+  const [selectedKey, setSelectedKey] = useState(ordered[0]?.key ?? "");
   const selected = checks.find((check) => check.key === selectedKey) ?? ordered[0];
   return (
     <>
@@ -50,7 +48,12 @@ export function CheckStep({
               : `${open} of ${checks.length} inputs need attention`}
           </strong>
         </p>
-        <button type="button" className="inspector-button next" onClick={() => goTo("pack")}>
+        <button
+          type="button"
+          className="inspector-button next"
+          aria-haspopup={open > 0 ? "dialog" : undefined}
+          onClick={() => goTo("pack")}
+        >
           Continue to Verifier pack
         </button>
       </div>
@@ -173,6 +176,17 @@ function Finding({
     <section className="inspector-card inspector-pad">
       <h2>{check.label}</h2>
       <p>{explainFinding(check)}</p>
+      {Object.entries(check.duplicateOf).map(([copyId, firstId]) => {
+        const copy = records.find((record) => record.id === copyId)!;
+        const first = records.find((record) => record.id === firstId)!;
+        return (
+          <p key={copyId} className="inspector-note">
+            {formatMonths(copy.periodStart, copy.periodEnd)}:{" "}
+            <strong>{documentName(detail.documents, copy.documentId)}</strong> repeats{" "}
+            <strong>{documentName(detail.documents, first.documentId)}</strong>
+          </p>
+        );
+      })}
       <ul className="inspector-months" aria-label="Months with evidence">
         {check.months.map((month) => (
           <li

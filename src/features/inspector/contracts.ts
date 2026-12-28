@@ -88,6 +88,10 @@ export interface InspectorFile {
   aiConsentAt?: string;
   /** The dates to restore when the example files are removed. */
   periodBeforeExamples?: { start: string; end: string } | undefined;
+  /** The setup to restore when example files had to change the pathway. */
+  setupBeforeExamples?:
+    | Pick<InspectorFile, "pathwayId" | "inputs" | "reportedCi" | "ciSource" | "explanations">
+    | undefined;
 }
 
 export interface InspectorDocument {

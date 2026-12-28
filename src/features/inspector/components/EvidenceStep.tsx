@@ -10,7 +10,7 @@ import {
   type InspectorFileDetail,
   type InspectorRecord,
 } from "../contracts";
-import { formatMonths, parseNumber } from "../format";
+import { documentName, formatMonths, parseNumber } from "../format";
 import {
   addDocument,
   addExamples,
@@ -21,6 +21,7 @@ import {
   removeRecord,
   saveRecord,
 } from "../store";
+import { needsWork } from "../steps";
 import { clearDraft, hasDraft, useDraft } from "../use-draft";
 import { readWithAi, ReadingUnavailable } from "../read-with-ai";
 import { aiLimit } from "../readings";
@@ -28,6 +29,7 @@ import { DocumentPreview } from "./DocumentPreview";
 import { FiguresTable } from "./FiguresTable";
 import { Problem } from "./InspectorShell";
 import { ScanAgain, ScanPanel, type Scan } from "./ScanPanel";
+import { DocumentSkeleton } from "./Skeleton";
 
 /** Enough to finish a year of bills quickly without reaching the limit per minute. */
 const SCANS_AT_ONCE = 3;
@@ -62,6 +64,8 @@ export function EvidenceStep({
     setStartEditing(false);
   };
   const [view, setView] = useState<"documents" | "figures">("documents");
+  /** The lifecycle stage open in "All figures", kept while a figure is edited. */
+  const [stage, setStage] = useState(0);
   const [progress, setProgress] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -77,13 +81,21 @@ export function EvidenceStep({
   const agreedBefore = file.aiConsentAt !== undefined;
   const [scanning, setScanning] = useState({ ids: new Set<string>(), done: 0, total: 0 });
   const recordsOf = (id: string) => records.filter((record) => record.documentId === id);
-  const needsWork = (document: InspectorDocument) =>
-    !recordsOf(document.id).length && !document.nothingFound;
+  const unfinished = documents.filter((document) => needsWork(detail, document));
   const selected =
     documents.find((document) => document.id === selectedId) ??
-    documents.find(needsWork) ??
+    unfinished[0] ??
     documents.find((document) => recordsOf(document.id).some((record) => flags.has(record.id))) ??
     documents[0];
+
+  /** Every repeated figure, with the one it repeats. */
+  const repeats = checks.flatMap((check) =>
+    Object.entries(check.duplicateOf).map(([copyId, firstId]) => ({
+      check,
+      copy: records.find((record) => record.id === copyId)!,
+      first: records.find((record) => record.id === firstId)!,
+    })),
+  );
 
   // Keeps the open document visible in its own list without moving the page.
   const list = useRef<HTMLUListElement>(null);
@@ -98,6 +110,12 @@ export function EvidenceStep({
       list.current.scrollBy({ left: row.left - box.left - box.width / 3 });
   }, [openId, view]);
 
+  function duplicateLabel(documentId: string) {
+    const repeat = repeats.find(({ copy }) => copy.documentId === documentId)!;
+    if (repeat.first.documentId === documentId) return "Duplicate";
+    const number = documents.findIndex(({ id }) => id === repeat.first.documentId) + 1;
+    return `Duplicate of ${number}`;
+  }
   async function addFiles(files: File[]) {
     if (!files.length || progress) return;
     setProgress(files.length > 1 ? `Adding ${files.length} files…` : "Adding file…");
@@ -126,10 +144,7 @@ export function EvidenceStep({
     await refresh();
   }
 
-  const unread = documents.filter(
-    (document) =>
-      !recordsOf(document.id).length && !document.nothingFound && aiLimit(document) === null,
-  );
+  const unread = unfinished.filter((document) => aiLimit(document) === null);
   async function scanFiles(targets: InspectorDocument[]) {
     if (progress || !(agreed || agreedBefore)) return;
     setProblems([]);
@@ -177,7 +192,7 @@ export function EvidenceStep({
     agree: setAgreed,
     start: (targets) => void scanFiles(targets),
   };
-  const left = documents.filter(needsWork).length;
+  const left = unfinished.length;
   /** Every file has been scanned or entered, so the next screen is complete. */
   const ready = left === 0 && records.length > 0 && !progress;
 
@@ -240,6 +255,8 @@ export function EvidenceStep({
           detail={detail}
           checks={checks}
           flags={flags}
+          stage={stage}
+          onStage={setStage}
           onEdit={(record) => {
             openDocument(record.documentId);
             setStartId(record.id);
@@ -307,16 +324,23 @@ export function EvidenceStep({
             >
               {progress || "Choose files"}
             </button>
-            {/* The example files are from a corn ethanol plant. */}
-            {!documents.length && file.pathwayId === "ethanol-corn" && (
-              <button
-                type="button"
-                className="inspector-button secondary"
-                disabled={progress !== ""}
-                onClick={() => void changeAll(addExamples, "Loading example files…")}
-              >
-                Load example files
-              </button>
+            {!documents.length && (
+              <>
+                <button
+                  type="button"
+                  className="inspector-button secondary"
+                  disabled={progress !== ""}
+                  onClick={() => void changeAll(addExamples, "Loading example files…")}
+                >
+                  Load example files
+                </button>
+                {file.pathwayId !== "ethanol-corn" && (
+                  <small>
+                    The examples are from a corn ethanol plant, so this file changes to that
+                    pathway. Remove all to change it back.
+                  </small>
+                )}
+              </>
             )}
             <span className="sr-only" role="status">
               {progress}
@@ -354,6 +378,7 @@ export function EvidenceStep({
           {hasExamples(detail) && (
             <p className="inspector-example">
               Fictional example files.
+              {file.setupBeforeExamples && " The pathway was changed to match them."}
               {file.periodBeforeExamples && " The reporting period was changed to match them."}
             </p>
           )}
@@ -381,7 +406,11 @@ export function EvidenceStep({
                       "warn",
                     ]
                   : flag
-                    ? [flag, "bad"]
+                    ? [
+                        // Says where the other copy is, so it does not have to be hunted for.
+                        flag === "Duplicate" ? duplicateLabel(document.id) : flag,
+                        "bad",
+                      ]
                     : own.every((record) => record.origin === "manual")
                       ? ["Entered", "ok"]
                       : ["Scanned", "ok"];
@@ -434,6 +463,35 @@ export function EvidenceStep({
             })}
           </ul>
         </section>
+        {repeats
+          .filter(({ copy, first }) => [copy, first].some((r) => r.documentId === selected?.id))
+          .map(({ check, copy, first }) => {
+            const other = copy.documentId === selected!.id ? first : copy;
+            return (
+              <div key={copy.id} className="inspector-repeat" role="status">
+                <p>
+                  <strong>
+                    Duplicate: {check.label}, {formatMonths(copy.periodStart, copy.periodEnd)}
+                  </strong>
+                  {other.documentId === selected!.id
+                    ? "This file holds the same figure twice."
+                    : `The same figure is also in ${documentName(documents, other.documentId)}.`}{" "}
+                  {check.explanation
+                    ? "You explained it in Check."
+                    : "Remove one copy, or explain in Check why both count."}
+                </p>
+                {other.documentId !== selected!.id && (
+                  <button
+                    type="button"
+                    className="inspector-button secondary"
+                    onClick={() => setSelectedId(other.documentId)}
+                  >
+                    Open that file
+                  </button>
+                )}
+              </div>
+            );
+          })}
         {selected ? (
           <DocumentReview
             key={`${selected.id}:${startId ?? ""}`}
@@ -449,10 +507,8 @@ export function EvidenceStep({
           <div className="inspector-card inspector-empty inspector-evidence-empty">
             <strong>No documents yet</strong>
             <p>
-              Add bills, production records and invoices
-              {file.pathwayId === "ethanol-corn" &&
-                ", or load the example files to see how it works"}
-              . Each document opens here beside the figures taken from it.
+              Add bills, production records and invoices, or load the example files to see how it
+              works. Each document opens here beside the figures taken from it.
             </p>
           </div>
         )}
@@ -560,7 +616,7 @@ function DocumentReview({
             onPage={onPage}
           />
         ) : (
-          <p role="status">Opening document…</p>
+          <DocumentSkeleton />
         )}
       </section>
       <section className="inspector-card inspector-pad inspector-reading">
