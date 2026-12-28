@@ -7,13 +7,15 @@ const CHOICES = [
     to: "/civanta/calculator",
     icon: Calculator,
     title: "CIVanta Calculator",
-    text: "Work out a plant's carbon intensity and compare ways to lower it.",
+    text: "Quantify lifecycle carbon intensity at facility level and evaluate emission reduction scenarios.",
+    action: "Launch Calculator",
   },
   {
     to: "/civanta/inspector",
     icon: FileSearch,
     title: "CIVanta Inspector",
-    text: "Match bills and records with your reported numbers, then make an Excel file for your verifier.",
+    text: "Reconcile source documents with reported data and compile an Excel evidence package for third-party verification.",
+    action: "Launch Inspector",
   },
 ] as const;
 
@@ -30,7 +32,7 @@ export function CivantaHome() {
             <h1>Calculate your carbon intensity, then back it up with evidence</h1>
           </div>
           <ul>
-            {CHOICES.map(({ to, icon: Icon, title, text }) => (
+            {CHOICES.map(({ to, icon: Icon, title, text, action }) => (
               <li key={to}>
                 <Link to={to} className="civanta-choice">
                   <span className="civanta-choice-icon" aria-hidden="true">
@@ -39,7 +41,7 @@ export function CivantaHome() {
                   <strong>{title}</strong>
                   <span className="civanta-choice-text">{text}</span>
                   <span className="inspector-button">
-                    Open <ArrowRight size={17} aria-hidden="true" />
+                    {action} <ArrowRight size={17} aria-hidden="true" />
                   </span>
                 </Link>
               </li>
