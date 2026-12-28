@@ -112,24 +112,35 @@ async function readHeadlines(): Promise<PolicyHeadlines> {
   const [collectedAt, latest, countries] = await Promise.all([
     lastCollectedAt(),
     newestFirst(FEED_COLUMNS, HEADLINE_LIMIT),
-    newestFirst("country_slug", FEED_LIMIT),
+    newestFirst("country_slug,category", FEED_LIMIT),
   ]);
   const fetchedAt = collectedAt ?? "";
   const error = latest.error ?? countries.error;
   if (error) {
     console.error("policy headlines lookup failed", error);
-    return { updates: [], countryCounts: {}, fetchedAt, error: "Could not load policy updates." };
+    return {
+      updates: [],
+      countryCounts: {},
+      marketCounts: {},
+      fetchedAt,
+      error: "Could not load policy updates.",
+    };
   }
 
   const countryCounts: Record<string, number> = {};
-  for (const { country_slug: slug } of (countries.data ?? []) as unknown as {
-    country_slug: string | null;
-  }[]) {
-    if (slug) countryCounts[slug] = (countryCounts[slug] ?? 0) + 1;
+  const marketCounts: Record<string, number> = {};
+  for (const { country_slug: slug, category } of (countries.data ?? []) as unknown as Pick<
+    FeedRow,
+    "country_slug" | "category"
+  >[]) {
+    if (!slug) continue;
+    countryCounts[slug] = (countryCounts[slug] ?? 0) + 1;
+    if (category === "market") marketCounts[slug] = (marketCounts[slug] ?? 0) + 1;
   }
   return {
     updates: ((latest.data ?? []) as unknown as FeedRow[]).map(toUpdate),
     countryCounts,
+    marketCounts,
     fetchedAt,
     error: null,
   };

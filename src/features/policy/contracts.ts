@@ -27,4 +27,5 @@ export interface PolicyFeed {
  */
 export interface PolicyHeadlines extends PolicyFeed {
   countryCounts: Record<string, number>;
+  marketCounts: Record<string, number>;
 }

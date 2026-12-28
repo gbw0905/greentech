@@ -114,7 +114,7 @@ function Dashboard() {
       </section>
 
       <ProgramRibbon />
-      <PolicyMapSection counts={counts} />
+      <PolicyMapSection counts={counts} marketCounts={feed?.marketCounts} />
 
       <LatestUpdatesSection updates={topFive} />
 

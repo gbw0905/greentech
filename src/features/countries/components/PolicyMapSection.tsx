@@ -9,7 +9,13 @@ const WorldPolicyMap = lazy(() =>
   import("./WorldPolicyMap").then((module) => ({ default: module.WorldPolicyMap })),
 );
 
-export function PolicyMapSection({ counts }: { counts: Record<string, number> }) {
+export function PolicyMapSection({
+  counts,
+  marketCounts,
+}: {
+  counts: Record<string, number>;
+  marketCounts: Record<string, number> | undefined;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const opener = useRef<SVGElement | null>(null);
   const { data: liveProfiles } = useQuery(liveCountryProfilesQuery);
@@ -66,6 +72,7 @@ export function PolicyMapSection({ counts }: { counts: Record<string, number> })
               >
                 <WorldPolicyMap
                   counts={counts}
+                  marketCounts={marketCounts}
                   countries={liveProfiles}
                   activeCountry={selected}
                   onSelect={(slug) => {
