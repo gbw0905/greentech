@@ -17,21 +17,22 @@ export interface EiaSeriesDef {
   path: string;
   /** Series id in the open data API (https://api.eia.gov/v2/seriesid/). */
   apiId: string;
+  fredId: string;
 }
 
 export const EIA_SERIES = {
-  wti: { id: "eia:wti", path: "pet/hist/RWTCD.htm", apiId: "PET.RWTC.D" },
-  brent: { id: "eia:brent", path: "pet/hist/RBRTED.htm", apiId: "PET.RBRTE.D" },
-  henryHub: { id: "eia:henry-hub", path: "ng/hist/rngwhhdD.htm", apiId: "NG.RNGWHHD.D" },
+  wti: { id: "eia:wti", path: "pet/hist/RWTCD.htm", apiId: "PET.RWTC.D", fredId: "DCOILWTICO" },
+  brent: { id: "eia:brent", path: "pet/hist/RBRTED.htm", apiId: "PET.RBRTE.D", fredId: "DCOILBRENTEU" },
+  henryHub: { id: "eia:henry-hub", path: "ng/hist/rngwhhdD.htm", apiId: "NG.RNGWHHD.D", fredId: "DHHNGSP" },
   ulsd: {
     id: "eia:nyh-ulsd",
     path: "pet/hist/EER_EPD2DXL0_PF4_Y35NY_DPGD.htm",
-    apiId: "PET.EER_EPD2DXL0_PF4_Y35NY_DPG.D",
+    apiId: "PET.EER_EPD2DXL0_PF4_Y35NY_DPG.D", fredId: "DDFUELNYH",
   },
   jet: {
     id: "eia:usgc-jet",
     path: "pet/hist/EER_EPJK_PF4_RGC_DPGD.htm",
-    apiId: "PET.EER_EPJK_PF4_RGC_DPG.D",
+    apiId: "PET.EER_EPJK_PF4_RGC_DPG.D", fredId: "DJFUELUSGULF",
   },
 } as const satisfies Record<string, EiaSeriesDef>;
 
@@ -140,13 +141,36 @@ async function fetchEiaPageSeries(def: EiaSeriesDef): Promise<OfficialSeries> {
   return { id: def.id, points, releasedAt, sourceUrl: url };
 }
 
+/** FRED republishes these EIA spot prices without an API key. */
+async function fetchFredEiaSeries(def: EiaSeriesDef): Promise<OfficialSeries> {
+  const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${def.fredId}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  if (!res.ok) throw new Error(`FRED ${def.id} returned ${res.status}`);
+  const points: PricePoint[] = [];
+  for (const line of (await res.text()).split(/\r?\n/).slice(1)) {
+    const match = /^(\d{4}-\d{2}-\d{2}),([0-9]+(?:\.[0-9]+)?)$/.exec(line.trim());
+    if (!match) continue;
+    const t = Date.parse(match[1]!);
+    if (Number.isFinite(t)) points.push({ t, c: Number(match[2]) });
+  }
+  if (points.length < 10) throw new Error(`FRED ${def.id}: no prices parsed`);
+  return { id: def.id, points, releasedAt: null,
+    sourceUrl: `https://fred.stlouisfed.org/series/${def.fredId}` };
+}
+
 export async function fetchEiaSeries(def: EiaSeriesDef): Promise<OfficialSeries> {
   const apiKey = process.env["EIA_API_KEY"]?.trim();
-  if (!apiKey) return fetchEiaPageSeries(def);
+  if (apiKey) {
+    try {
+      return await fetchEiaApiSeries(def, apiKey);
+    } catch (error) {
+      console.error(`official-prices: ${def.id} API read failed, trying FRED`, error);
+    }
+  }
   try {
-    return await fetchEiaApiSeries(def, apiKey);
+    return await fetchFredEiaSeries(def);
   } catch (error) {
-    console.error(`official-prices: ${def.id} API read failed, trying the public page`, error);
+    console.error(`official-prices: ${def.id} FRED read failed, trying EIA public page`, error);
     return fetchEiaPageSeries(def);
   }
 }
