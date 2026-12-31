@@ -52,8 +52,8 @@ test("with a key, prices come from the EIA API with every page of history", asyn
   assert.deepEqual(series.points.at(-1), { t: START + 5_019 * DAY, c: 100.19 });
   for (const { url, headers } of calls) {
     assert.equal(url.hostname, "api.eia.gov");
-    assert.equal(headers.get("x-api-key"), "test-key");
-    assert.ok(!url.href.includes("test-key"));
+    assert.equal(url.searchParams.get("api_key"), "test-key");
+    assert.equal(headers.get("x-api-key"), null);
   }
   assert.match(series.sourceUrl, /^https:\/\/www\.eia\.gov\/dnav\//);
 });
