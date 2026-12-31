@@ -29,6 +29,12 @@ function stub({ api }) {
   globalThis.fetch = async (input, init) => {
     const url = new URL(input);
     calls.push({ url, headers: new Headers(init?.headers) });
+    if (url.hostname === "fred.stlouisfed.org") {
+      return new Response("DATE," + url.searchParams.get("id") + "\n" +
+        Array.from({ length: 15 }, (_, i) =>
+          new Date(Date.UTC(2026, 11, 7 + i)).toISOString().slice(0, 10) + "," + (80 + i / 10)
+        ).join("\n"));
+    }
     if (url.hostname !== "api.eia.gov") return new Response(page);
     return api(url);
   };
@@ -58,7 +64,7 @@ test("with a key, prices come from the EIA API with every page of history", asyn
   assert.match(series.sourceUrl, /^https:\/\/www\.eia\.gov\/dnav\//);
 });
 
-test("an API failure or a short history falls back to the public page", async () => {
+test("an API failure or a short history falls back to FRED EIA data", async () => {
   process.env.EIA_API_KEY = "test-key";
   console.error = () => {};
   const short = (url) =>
@@ -69,16 +75,17 @@ test("an API failure or a short history falls back to the public page", async ()
     stub({ api });
     const series = await fetchEiaSeries(EIA_SERIES.brent);
     assert.equal(series.points.length, 15);
-    assert.deepEqual(series.points.at(-1), { t: Date.UTC(2026, 11, 25), c: 82.5 });
+    assert.deepEqual(series.points.at(-1), { t: Date.UTC(2026, 11, 21), c: 81.4 });
+    assert.match(series.sourceUrl, /fred.stlouisfed.org/);
   }
 });
 
-test("without a key, only the public page is read", async () => {
+test("without a key, the FRED EIA series is read", async () => {
   delete process.env.EIA_API_KEY;
   const calls = stub({ api: serve });
   await fetchEiaSeries(EIA_SERIES.henryHub);
   assert.deepEqual(
     calls.map(({ url }) => url.hostname),
-    ["www.eia.gov"],
+    ["fred.stlouisfed.org"],
   );
 });
