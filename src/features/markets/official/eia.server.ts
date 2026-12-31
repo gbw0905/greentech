@@ -90,10 +90,11 @@ async function fetchEiaApiPage(def: EiaSeriesDef, apiKey: string, offset: number
     "sort[0][direction]": "asc",
     offset: String(offset),
     length: String(API_PAGE),
+    api_key: apiKey,
   });
   const res = await fetch(`https://api.eia.gov/v2/seriesid/${def.apiId}?${query}`, {
-    // Sent as a header so the key never appears in a logged URL.
-    headers: { "X-Api-Key": apiKey },
+    // EIA requires api_key in the query string and does not read it from headers.
+    // Avoid logging this URL, including in error reports.
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`EIA API ${def.id} returned ${res.status}`);
