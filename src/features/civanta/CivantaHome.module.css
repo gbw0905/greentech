@@ -20,6 +20,39 @@
   margin-bottom: 38px;
 }
 
+.introTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.motionControl {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  background: #143c42b3;
+  color: #fff;
+  cursor: pointer;
+}
+
+.motionControl:hover {
+  background: #215c60;
+}
+
+.motionControl:focus-visible {
+  outline: 3px solid #b3eadb;
+  outline-offset: 3px;
+}
+
+.hero[data-motion-paused="true"] {
+  --workflow-play-state: paused;
+}
+
 .wordmark {
   margin: 0;
   color: #fff;
@@ -143,8 +176,45 @@
 .gauge {
   display: grid;
   place-items: center;
+  width: min(100%, 96px);
   height: 58px;
-  color: #8ed9c0;
+}
+
+.gauge svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gaugeTrack,
+.gaugeFill {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.gaugeTrack {
+  stroke: #c6f0e44d;
+}
+
+.gaugeFill {
+  stroke: #77dcb9;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 45;
+}
+
+.gaugeNeedle {
+  fill: none;
+  stroke: #e0f9ef;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 50px 48px;
+  transform: rotate(9deg);
+}
+
+.gaugeHub {
+  fill: #77dcb9;
 }
 
 .calculatorDiagram .diagramNode:nth-child(-n+2)::after {
@@ -210,10 +280,6 @@
   border-radius: 4px;
   background: #6aa0cb30;
   color: #81d9bc;
-}
-
-.monthPending {
-  color: #b6d8eb;
 }
 
 .verifierFile {
@@ -371,9 +437,8 @@
   .gauge {
     height: 47px;
   }
-  .gauge svg {
-    width: 43px;
-    height: 43px;
+  .gauge {
+    width: min(100%, 69px);
   }
   .calculatorDiagram .diagramNode:nth-child(-n+2)::after {
     top: 23px;
@@ -412,145 +477,55 @@
   .action {
     transition: none;
   }
+
+  .motionControl {
+    display: none;
+  }
 }
 
+/* Continuous concept animation, using the AeroCommit timing pattern.
+   The diagrams are decorative; no live CI or verification data is shown. */
+@keyframes workflowFlow {
+  to { background-position: -14px 0; }
+}
 
-/* One short, illustrative workflow on load. Hover or keyboard focus replays it
-   without moving the card, copying data, or implying a live calculation. */
-@keyframes ciNodeGlow {
-  0%, 42%, 100% {
-    box-shadow: 0 0 0 0 #83d9bd00;
+@keyframes workflowRing {
+  0%, 100% {
     border-color: #a4decf;
+    box-shadow: 0 0 0 0 #83d9bd00;
   }
-  16% {
-    box-shadow: 0 0 0 5px #83d9bd28, 0 0 18px #83d9bd60;
-    border-color: #e2fff5;
-  }
-}
-
-@keyframes ciSymbolLift {
-  0%, 42%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  16% {
-    transform: translateY(-2px) scale(1.1);
+  50% {
+    border-color: #e1fff6;
+    box-shadow: 0 0 0 3px #83d9bd24, 0 0 14px #83d9bd55;
   }
 }
 
-@keyframes ciGaugeGlow {
-  0%, 42%, 100% {
-    filter: none;
-  }
-  16% {
-    filter: drop-shadow(0 0 6px #83d9bd);
-  }
+@keyframes workflowGauge {
+  0%, 100% { stroke-dashoffset: 22; }
+  55%, 80% { stroke-dashoffset: 72; }
 }
 
-@keyframes ciNeedleSweep {
-  0%, 42%, 100% {
-    transform: rotate(0deg);
-  }
-  12% {
-    transform: rotate(-38deg);
-  }
-  25% {
-    transform: rotate(26deg);
-  }
+@keyframes workflowNeedle {
+  0%, 100% { transform: rotate(50deg); }
+  55%, 80% { transform: rotate(-40deg); }
 }
 
-@keyframes ciConnectorFlow {
-  0% {
-    background-position: 0 0;
-  }
-  36%, 100% {
-    background-position: 24px 0;
-  }
+@keyframes workflowDocument {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(7px); }
 }
 
-@keyframes evidenceDocument {
-  0%, 42%, 100% {
-    transform: translateX(0);
-    box-shadow: 0 0 0 0 #cceaff00;
-  }
-  16% {
-    transform: translateX(4px);
-    box-shadow: 0 0 10px #b4dbff75;
-  }
+@keyframes workflowCheck {
+  0%, 100% { stroke-dashoffset: 24; }
+  12%, 85% { stroke-dashoffset: 0; }
 }
 
-@keyframes evidenceCheck {
-  0%, 42%, 100% {
-    background-color: #6aa0cb30;
-    border-color: #75b3e04d;
-  }
-  16% {
-    background-color: #61ba9c52;
-    border-color: #9be5ce;
-  }
-}
-
-@keyframes evidenceCheckLift {
-  0%, 42%, 100% {
-    transform: scale(1);
-  }
-  16% {
-    transform: scale(1.22);
-  }
-}
-
-@keyframes evidenceExport {
-  0%, 42%, 100% {
-    transform: translateY(0) scale(1);
-    filter: none;
-  }
-  16% {
-    transform: translateY(-3px) scale(1.06);
-    filter: drop-shadow(0 0 5px #b4dbff75);
-  }
+@keyframes workflowExport {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .visual {
-    --diagram-cycle: 2.8s;
-    --diagram-repeat: 1;
-    --diagram-delay: 0s;
-  }
-
-  .card:focus-within .visual {
-    --diagram-repeat: infinite;
-  }
-
-  .calculatorDiagram .diagramNode:nth-child(2) {
-    --diagram-delay: 0.55s;
-  }
-
-  .calculatorDiagram .diagramNode:nth-child(3) {
-    --diagram-delay: 1.1s;
-  }
-
-  .calculatorDiagram .diagramNode:nth-child(4) {
-    --diagram-delay: 1.7s;
-  }
-
-  .circle {
-    animation: ciNodeGlow var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
-  }
-
-  .circle svg {
-    animation: ciSymbolLift var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
-  }
-
-  .gauge svg {
-    animation: ciGaugeGlow var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
-  }
-
-  /* The Lucide Gauge needle pivots at (12, 14) in its 24 × 24 viewBox. */
-  .gauge svg path[d="m12 14 4-4"] {
-    transform-box: view-box;
-    transform-origin: 50% 58.333%;
-    animation: ciNeedleSweep var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
-  }
-
   .calculatorDiagram .diagramNode:nth-child(-n+2)::after,
   .diagramConnector {
     height: 2px;
@@ -558,67 +533,50 @@
     background: repeating-linear-gradient(
       90deg,
       var(--diagram-line) 0 6px,
-      transparent 6px 12px
+      transparent 6px 14px
     );
-    animation: ciConnectorFlow var(--diagram-cycle) linear var(--diagram-delay) var(--diagram-repeat) both;
+    animation: workflowFlow 1.2s linear infinite;
   }
 
-  .calculatorDiagram .diagramNode:nth-child(-n+2)::after {
-    --diagram-delay: 0.28s;
+  .circle {
+    animation: workflowRing 3s ease-in-out infinite;
   }
 
-  .calculatorDiagram .diagramNode:nth-child(2)::after {
-    --diagram-delay: 0.83s;
+  .calculatorDiagram .diagramNode:nth-child(2) .circle {
+    animation-delay: 0.6s;
+  }
+
+  .calculatorDiagram .diagramNode:nth-child(3) .circle {
+    animation-delay: 1.2s;
+  }
+
+  .gaugeFill {
+    animation: workflowGauge 6s ease-in-out infinite;
+  }
+
+  .gaugeNeedle {
+    animation: workflowNeedle 6s ease-in-out infinite;
   }
 
   .document {
-    animation: evidenceDocument var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+    animation: workflowDocument 4s ease-in-out infinite;
   }
 
-  .document:nth-child(2) {
-    --diagram-delay: 0.17s;
-  }
+  .document:nth-child(2) { animation-delay: 0.3s; }
+  .document:nth-child(3) { animation-delay: 0.6s; }
 
-  .document:nth-child(3) {
-    --diagram-delay: 0.34s;
-  }
-
-  .inspectorDiagram > .diagramConnector:nth-child(2) {
-    --diagram-delay: 0.48s;
-  }
-
-  .monthGrid > span:not(:last-child) {
-    --diagram-delay: 0.72s;
-    animation: evidenceCheck var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
-  }
-
-  .monthGrid > span:nth-child(2) { --diagram-delay: 0.80s; }
-  .monthGrid > span:nth-child(3) { --diagram-delay: 0.88s; }
-  .monthGrid > span:nth-child(4) { --diagram-delay: 0.96s; }
-  .monthGrid > span:nth-child(5) { --diagram-delay: 1.04s; }
-  .monthGrid > span:nth-child(6) { --diagram-delay: 1.12s; }
-  .monthGrid > span:nth-child(7) { --diagram-delay: 1.20s; }
-  .monthGrid > span:nth-child(8) { --diagram-delay: 1.28s; }
-  .monthGrid > span:nth-child(9) { --diagram-delay: 1.36s; }
-  .monthGrid > span:nth-child(10) { --diagram-delay: 1.44s; }
-  .monthGrid > span:nth-child(11) { --diagram-delay: 1.52s; }
-
-  .monthGrid > span > svg {
-    animation: evidenceCheckLift var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
-  }
-
-  .inspectorDiagram > .diagramConnector:nth-child(4) {
-    --diagram-delay: 1.7s;
+  .monthGrid svg path {
+    stroke-dasharray: 24;
+    animation: workflowCheck 6s ease var(--check-delay, 0s) infinite backwards;
   }
 
   .verifierFile {
-    --diagram-delay: 1.96s;
-    animation: evidenceExport var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+    animation: workflowExport 4s ease-in-out infinite;
   }
-}
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:hover .visual {
-    --diagram-repeat: infinite;
+  .visual :is(.circle, .gaugeFill, .gaugeNeedle, .document, .diagramConnector, .verifierFile),
+  .visual .monthGrid svg path,
+  .visual .calculatorDiagram .diagramNode:nth-child(-n+2)::after {
+    animation-play-state: var(--workflow-play-state, running);
   }
 }
