@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   Check,
@@ -6,8 +7,9 @@ import {
   Factory,
   File,
   FileSpreadsheet,
-  Gauge,
   Leaf,
+  Pause,
+  Play,
 } from "lucide-react";
 import styles from "./CivantaHome.module.css";
 
@@ -39,15 +41,25 @@ function CalculatorDiagram() {
         { Icon: Leaf, label: "Feedstock" },
         { Icon: Factory, label: "Process" },
         { Icon: Droplet, label: "Fuel" },
-        { Icon: Gauge, label: "gCO₂e/MJ" },
-      ].map(({ Icon, label }, index) => (
+      ].map(({ Icon, label }) => (
         <div className={styles.diagramNode} key={label}>
-          <span className={index === 3 ? styles.gauge : styles.circle}>
-            <Icon size={index === 3 ? 56 : 34} strokeWidth={1.65} />
+          <span className={styles.circle}>
+            <Icon size={34} strokeWidth={1.65} />
           </span>
           <span>{label}</span>
         </div>
       ))}
+      <div className={styles.diagramNode}>
+        <span className={styles.gauge}>
+          <svg viewBox="0 0 100 62" aria-hidden="true">
+            <path d="M10 48a40 40 0 0 1 80 0" className={styles.gaugeTrack} />
+            <path d="M10 48a40 40 0 0 1 80 0" pathLength="100" className={styles.gaugeFill} />
+            <path d="M50 48V17" className={styles.gaugeNeedle} />
+            <circle cx="50" cy="48" r="4.5" className={styles.gaugeHub} />
+          </svg>
+        </span>
+        <span>gCO₂e/MJ</span>
+      </div>
     </div>
   );
 }
@@ -67,8 +79,8 @@ function InspectorDiagram() {
       <div className={styles.diagramNode}>
         <div className={styles.monthGrid}>
           {Array.from({ length: 12 }, (_, index) => (
-            <span key={index}>
-              {index === 11 ? <span className={styles.monthPending}>·</span> : <Check size={15} strokeWidth={2.5} />}
+            <span key={index} style={{ "--check-delay": `${(index * 0.22).toFixed(2)}s` } as CSSProperties}>
+              <Check size={15} strokeWidth={2.5} />
             </span>
           ))}
         </div>
@@ -88,13 +100,26 @@ function InspectorDiagram() {
 
 /** Entry point for CI calculation and supporting verification evidence. */
 export function CivantaHome() {
+  const [motionPaused, setMotionPaused] = useState(false);
+
   return (
-    <main className={styles.hero}>
+    <main className={styles.hero} data-motion-paused={motionPaused ? "true" : undefined}>
       <div className={styles.content}>
         <header className={styles.intro}>
-          <p className={styles.wordmark}>
-            CIVanta<span aria-hidden="true">.</span>
-          </p>
+          <div className={styles.introTop}>
+            <p className={styles.wordmark}>
+              CIVanta<span aria-hidden="true">.</span>
+            </p>
+            <button
+              type="button"
+              className={styles.motionControl}
+              onClick={() => setMotionPaused((paused) => !paused)}
+              aria-label={motionPaused ? "Resume workflow animations" : "Pause workflow animations"}
+              title={motionPaused ? "Resume workflow animations" : "Pause workflow animations"}
+            >
+              {motionPaused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
+            </button>
+          </div>
           <h1>Calculate your carbon intensity, then back it up with evidence</h1>
         </header>
         <div className={styles.choices}>
