@@ -413,3 +413,212 @@
     transition: none;
   }
 }
+
+
+/* One short, illustrative workflow on load. Hover or keyboard focus replays it
+   without moving the card, copying data, or implying a live calculation. */
+@keyframes ciNodeGlow {
+  0%, 42%, 100% {
+    box-shadow: 0 0 0 0 #83d9bd00;
+    border-color: #a4decf;
+  }
+  16% {
+    box-shadow: 0 0 0 5px #83d9bd28, 0 0 18px #83d9bd60;
+    border-color: #e2fff5;
+  }
+}
+
+@keyframes ciSymbolLift {
+  0%, 42%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  16% {
+    transform: translateY(-2px) scale(1.1);
+  }
+}
+
+@keyframes ciGaugeGlow {
+  0%, 42%, 100% {
+    filter: none;
+  }
+  16% {
+    filter: drop-shadow(0 0 6px #83d9bd);
+  }
+}
+
+@keyframes ciNeedleSweep {
+  0%, 42%, 100% {
+    transform: rotate(0deg);
+  }
+  12% {
+    transform: rotate(-38deg);
+  }
+  25% {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes ciConnectorFlow {
+  0% {
+    background-position: 0 0;
+  }
+  36%, 100% {
+    background-position: 24px 0;
+  }
+}
+
+@keyframes evidenceDocument {
+  0%, 42%, 100% {
+    transform: translateX(0);
+    box-shadow: 0 0 0 0 #cceaff00;
+  }
+  16% {
+    transform: translateX(4px);
+    box-shadow: 0 0 10px #b4dbff75;
+  }
+}
+
+@keyframes evidenceCheck {
+  0%, 42%, 100% {
+    background-color: #6aa0cb30;
+    border-color: #75b3e04d;
+  }
+  16% {
+    background-color: #61ba9c52;
+    border-color: #9be5ce;
+  }
+}
+
+@keyframes evidenceCheckLift {
+  0%, 42%, 100% {
+    transform: scale(1);
+  }
+  16% {
+    transform: scale(1.22);
+  }
+}
+
+@keyframes evidenceExport {
+  0%, 42%, 100% {
+    transform: translateY(0) scale(1);
+    filter: none;
+  }
+  16% {
+    transform: translateY(-3px) scale(1.06);
+    filter: drop-shadow(0 0 5px #b4dbff75);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visual {
+    --diagram-cycle: 2.8s;
+    --diagram-repeat: 1;
+    --diagram-delay: 0s;
+  }
+
+  .card:focus-within .visual {
+    --diagram-repeat: infinite;
+  }
+
+  .calculatorDiagram .diagramNode:nth-child(2) {
+    --diagram-delay: 0.55s;
+  }
+
+  .calculatorDiagram .diagramNode:nth-child(3) {
+    --diagram-delay: 1.1s;
+  }
+
+  .calculatorDiagram .diagramNode:nth-child(4) {
+    --diagram-delay: 1.7s;
+  }
+
+  .circle {
+    animation: ciNodeGlow var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  .circle svg {
+    animation: ciSymbolLift var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  .gauge svg {
+    animation: ciGaugeGlow var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  /* The Lucide Gauge needle pivots at (12, 14) in its 24 × 24 viewBox. */
+  .gauge svg path[d="m12 14 4-4"] {
+    transform-box: view-box;
+    transform-origin: 50% 58.333%;
+    animation: ciNeedleSweep var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  .calculatorDiagram .diagramNode:nth-child(-n+2)::after,
+  .diagramConnector {
+    height: 2px;
+    border-top: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--diagram-line) 0 6px,
+      transparent 6px 12px
+    );
+    animation: ciConnectorFlow var(--diagram-cycle) linear var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  .calculatorDiagram .diagramNode:nth-child(-n+2)::after {
+    --diagram-delay: 0.28s;
+  }
+
+  .calculatorDiagram .diagramNode:nth-child(2)::after {
+    --diagram-delay: 0.83s;
+  }
+
+  .document {
+    animation: evidenceDocument var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  .document:nth-child(2) {
+    --diagram-delay: 0.17s;
+  }
+
+  .document:nth-child(3) {
+    --diagram-delay: 0.34s;
+  }
+
+  .inspectorDiagram > .diagramConnector:nth-child(2) {
+    --diagram-delay: 0.48s;
+  }
+
+  .monthGrid > span:not(:last-child) {
+    --diagram-delay: 0.72s;
+    animation: evidenceCheck var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  .monthGrid > span:nth-child(2) { --diagram-delay: 0.80s; }
+  .monthGrid > span:nth-child(3) { --diagram-delay: 0.88s; }
+  .monthGrid > span:nth-child(4) { --diagram-delay: 0.96s; }
+  .monthGrid > span:nth-child(5) { --diagram-delay: 1.04s; }
+  .monthGrid > span:nth-child(6) { --diagram-delay: 1.12s; }
+  .monthGrid > span:nth-child(7) { --diagram-delay: 1.20s; }
+  .monthGrid > span:nth-child(8) { --diagram-delay: 1.28s; }
+  .monthGrid > span:nth-child(9) { --diagram-delay: 1.36s; }
+  .monthGrid > span:nth-child(10) { --diagram-delay: 1.44s; }
+  .monthGrid > span:nth-child(11) { --diagram-delay: 1.52s; }
+
+  .monthGrid > span > svg {
+    animation: evidenceCheckLift var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+
+  .inspectorDiagram > .diagramConnector:nth-child(4) {
+    --diagram-delay: 1.7s;
+  }
+
+  .verifierFile {
+    --diagram-delay: 1.96s;
+    animation: evidenceExport var(--diagram-cycle) ease-in-out var(--diagram-delay) var(--diagram-repeat) both;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .visual {
+    --diagram-repeat: infinite;
+  }
+}
